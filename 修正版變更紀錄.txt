@@ -1,0 +1,16 @@
+ziszzzis00 修正版 V2.1
+
+保留原本 my little archive 的粉綠色／奶油粉色視覺與現有 Cloudflare Pages + Functions + D1 + R2 架構。
+
+修正與補強：
+1. 修正個人檔案編輯按鈕重複 class 屬性，確保未登入時隱藏。
+2. 新增作品編輯介面，可修改名稱、分類、比例及替換圖片。
+3. 新增受管理員 Session 保護的 PUT /api/works 後端 API。
+4. 替換作品圖片成功後清除舊 R2 物件。
+5. 未設定管理員帳密時，伺服器拒絕登入。
+6. 登出 API 增加 Origin 來源檢查。
+
+注意：
+- 仍需在 Cloudflare 建立 D1、R2 並設定 Pages bindings。
+- 必須重新設定全新的 ADMIN_USERNAME / ADMIN_PASSWORD Secrets。
+- 此 ZIP 尚未部署；上線前仍需依 README_上架指南.txt 完成 Cloudflare 設定及測試。
