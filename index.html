@@ -106,7 +106,32 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  .gallery-intro:after{margin-top:8px;font-size:11px}
 }
 
-</style></head>
+
+/* Cute handwritten lettering for the art diary cover */
+.gallery-intro h2{
+ font-family:'Kalam','Patrick Hand',cursive;
+ font-weight:700;
+ font-size:clamp(34px,4.4vw,43px);
+ letter-spacing:.4px;
+ line-height:1.12;
+ transform:rotate(-1deg);
+ transform-origin:left center;
+ text-shadow:0 2px 0 rgba(255,255,255,.72),0 5px 15px rgba(208,143,169,.12);
+}
+.gallery-intro h2 span{font-family:'Patrick Hand',cursive;font-weight:400}
+.gallery-intro p{
+ font-family:'Patrick Hand','Kalam',cursive;
+ font-size:17px;
+ font-style:normal;
+ letter-spacing:.25px;
+}
+@media(max-width:700px){
+ .gallery-intro h2{font-size:31px}
+ .gallery-intro p{font-size:15px}
+}
+
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+</head>
 <body><main class="page">
 <header class="top"><div class="brand">my little <span>archive.</span></div><div class="top-actions"><div class="topnote">A LITTLE SPACE FOR MY ART ✿</div><button class="edit editing-only" id="themeBtn">✿ 配色設定</button><button class="edit-mode" id="editModeBtn" type="button">✿ 管理員登入</button><button class="edit-mode editing-only" id="logoutBtn" type="button">登出</button></div></header>
 <section class="profile"><div class="avatar" id="avatarDisplay">♡</div><div class="bio"><div class="name-row"><div class="name" id="displayName">My Creative World</div><button class="edit editing-only" id="editProfile" type="button">編輯個人檔案</button></div><p id="displayBio">A little place for everything I create.<br>收藏靈感，也收藏每一個創作瞬間。</p><div class="stats"><span><b id="postCount">0</b> posts</span><span><b id="topicCount">4</b> topics</span><span><b>∞</b> ideas</span></div></div></section>
