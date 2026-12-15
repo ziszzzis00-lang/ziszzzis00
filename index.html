@@ -107,30 +107,33 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 }
 
 
-/* Cute handwritten lettering for the art diary cover */
+/* Soft Japanese-style handwritten lettering for the art diary cover */
 .gallery-intro h2{
- font-family:'Kalam','Patrick Hand',cursive;
- font-weight:700;
- font-size:clamp(34px,4.4vw,43px);
- letter-spacing:.4px;
- line-height:1.12;
- transform:rotate(-1deg);
+ font-family:'Klee One',cursive;
+ font-weight:600;
+ font-size:clamp(33px,4.2vw,40px);
+ letter-spacing:.2px;
+ line-height:1.18;
+ transform:rotate(-.35deg);
  transform-origin:left center;
- text-shadow:0 2px 0 rgba(255,255,255,.72),0 5px 15px rgba(208,143,169,.12);
+ color:color-mix(in srgb,var(--ink) 76%,white);
+ text-shadow:0 1px 0 rgba(255,255,255,.5);
 }
-.gallery-intro h2 span{font-family:'Patrick Hand',cursive;font-weight:400}
+.gallery-intro h2 span{font-family:'Klee One',cursive;font-weight:400;color:color-mix(in srgb,var(--accent) 62%,white)}
 .gallery-intro p{
- font-family:'Patrick Hand','Kalam',cursive;
- font-size:17px;
+ font-family:'Klee One',cursive;
+ font-size:15px;
+ font-weight:400;
  font-style:normal;
- letter-spacing:.25px;
+ letter-spacing:.15px;
+ color:#ad9ba3;
 }
 @media(max-width:700px){
- .gallery-intro h2{font-size:31px}
- .gallery-intro p{font-size:15px}
+ .gallery-intro h2{font-size:29px}
+ .gallery-intro p{font-size:14px}
 }
 
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
 <header class="top"><div class="brand">my little <span>archive.</span></div><div class="top-actions"><div class="topnote">A LITTLE SPACE FOR MY ART ✿</div><button class="edit editing-only" id="themeBtn">✿ 配色設定</button><button class="edit-mode" id="editModeBtn" type="button">✿ 管理員登入</button><button class="edit-mode editing-only" id="logoutBtn" type="button">登出</button></div></header>
