@@ -1,84 +1,49 @@
-ziszzzis00｜網站上架指南
-========================
+ziszzzis00｜V3 網站上架指南（免 R2 圖片網址版）
+==============================================
 
-這份專案保留原本「my little archive」的視覺風格，並加入：
-- 公開瀏覽、管理員登入與登出
-- 伺服器端帳密驗證（帳密不寫進前端 HTML）
-- HttpOnly / Secure / SameSite session cookie
-- 登入失敗次數限制
-- D1 儲存網站設定、作品資料與登入 session
-- R2 儲存圖片，手機與其他裝置看到同一份作品
-- 只有登入管理員才能新增、刪除、修改作品（名稱、圖片、分類、比例）與設定
+本版延續原本粉綠、奶油粉設計，並保留管理員登入、登出、Session、D1 資料庫、作品分類、配色設定及作品管理功能。
 
-重要：此資料夾尚未部署，也尚未連接你的 Cloudflare 帳戶。完成以下步驟後才會有正式網址。
+本版不使用 Cloudflare R2，也不需要綁定 Cloudflare 付款方式。
 
-A. 先建立 Cloudflare 帳戶
-1. 前往 https://dash.cloudflare.com/ 建立／登入帳戶。
-2. 左側選 Workers & Pages。
-3. 建立一個 GitHub repository，名稱使用 ziszzzis00。
-4. 把本資料夾內所有檔案上傳到 repository 根目錄（index.html、functions/、migrations/）。
-   注意：必須保留 functions 資料夾結構。不要只上傳 index.html。
+一、目前網站架構
+- GitHub：ziszzzis00-lang/ziszzzis00
+- Cloudflare Pages：ziszzzis00.pages.dev
+- D1 資料庫：ziszzzis00-db
+- Pages Functions 的 D1 綁定名稱：DB
+- 管理員帳號及密碼：由 Cloudflare Production Secrets 的 ADMIN_USERNAME、ADMIN_PASSWORD 提供
+- 圖片：使用外部圖床提供的公開 HTTPS 圖片直連網址，網址存入既有 D1 works.image_key 欄位
 
-B. 建立 D1 資料庫
-1. Cloudflare Dashboard → Storage & databases → D1 SQL Database → Create。
-2. 資料庫名稱可用 ziszzzis00-db。
-3. 建立後進入資料庫的 Console。
-4. 將 migrations/0001_init.sql 全部內容貼上並執行。
+二、更新既有網站時
+1. 更新 repository 根目錄的 index.html。
+2. 更新 functions/api/[[path]].js。
+3. 本次不需修改 migrations/0001_init.sql。
+4. 不要刪除或重建 ziszzzis00-db。
+5. 不要重新執行 SQL Migration。
+6. 不要刪除 ADMIN_USERNAME、ADMIN_PASSWORD。
+7. 不需要新增 ARCHIVE_BUCKET，也不要啟用 R2。
+8. GitHub main 分支更新後，Cloudflare Pages 會自動部署。
 
-C. 建立 R2 圖片儲存桶
-1. Cloudflare Dashboard → R2 Object Storage → Create bucket。
-2. 名稱輸入 ziszzzis00-images。
-3. 建立即可，不需要公開 bucket；圖片由網站 API 讀取。
+三、圖片使用方式
+1. 先將圖片上傳到允許公開顯示及外部網站引用的圖片託管服務。
+2. 複製圖片的公開 HTTPS「直連網址」（通常網址會直接開啟圖片檔）。
+3. 管理員登入作品集，按「新增作品」。
+4. 將圖片直連網址貼入「圖片網址」欄位，再填作品名稱及選擇主題。
+5. 按「加入作品牆」。
+6. 可在「編輯作品」中更換圖片網址；刪除作品只會刪除作品資料，不會刪除外部圖床上的原圖。
 
-D. 建立 Pages 專案
-1. Workers & Pages → Create application → Pages → Connect to Git。
-2. 選擇你已建立的 GitHub repository：ziszzzis00-lang/ziszzzis00。
-3. 專案名稱輸入 ziszzzis00（若可用）。
-4. Framework preset 選 None。
-5. Build command 填：exit 0
-6. Build output directory 填：/
-7. 儲存並部署。
+注意：
+- 圖床的分享頁面網址不一定是圖片直連網址。
+- 圖片必須公開可瀏覽，且使用 HTTPS。
+- 外部圖床若禁止熱連結、刪除圖片或更換網址，網站圖片可能無法顯示。
+- 請保留原始高畫質圖片備份。
+- 頭像也使用公開 HTTPS 圖片直連網址。
 
-E. 綁定 D1 與 R2
-1. Pages 專案 → Settings → Bindings。
-2. Add → D1 database；Variable name 必須填 DB；選擇 ziszzzis00-db。
-3. Add → R2 bucket；Variable name 必須填 ARCHIVE_BUCKET；選擇 ziszzzis00-images。
-4. 儲存後重新部署一次，讓 Functions 讀到綁定。
+四、資料與安全
+- settings、works、sessions、login_attempts 都使用既有 D1。
+- 登入仍由 Pages Functions 在伺服器端驗證。
+- 管理員密碼不可放在 HTML、GitHub 或公開文件。
+- 公開訪客只能瀏覽；作品管理 API 仍要求有效管理員 Session。
+- 不要把任何密碼、Token 或 Secret 傳給他人。
 
-F. 設定管理員帳號密碼（最重要）
-1. Pages 專案 → Settings → Variables and Secrets（或 Settings → Environment variables）。
-2. 在 Production 新增兩個 Secret：
-   ADMIN_USERNAME = 你希望使用的管理員帳號
-   ADMIN_PASSWORD = 你重新設定的一組新密碼
-3. 不要把密碼放在 index.html、GitHub repository、聊天訊息或公開文件中。
-4. 儲存後重新部署。
-
-G. 測試
-1. 打開 https://ziszzzis00.pages.dev （若專案名稱可用；若不是，請使用 Cloudflare 顯示的實際 pages.dev 網址）。
-2. 一般訪客應只能瀏覽，不能看到編輯按鈕。
-3. 點「管理員登入」，輸入在 F 設定的帳密。
-4. 登入後測試新增作品、修改個人檔案、分類與配色，並在另一台裝置確認資料同步。
-
-關於網址：你目前選的是「只有網站名稱，尚未購買網域」。ziszzzis00 是專案名稱，不是已註冊的 .com 網域。Cloudflare 會提供 pages.dev 免費子網域，實際網址取決於專案名稱是否可用。若想要 ziszzzis00.com，需另外向網域註冊商購買，再到 Cloudflare 綁定。
-
-限制與提醒：
-- 圖片單檔上限 8MB。
-- 這份版本將作品和設定存在雲端；不會自動匯入舊瀏覽器 localStorage 裡原有的作品。若舊網站已經有作品，請先從舊網站另存原圖，正式網站上線後再登入重新上傳。
-- 目前只設計單一管理員帳號。要更換帳密，直接修改 Cloudflare Secret 後重新部署。
-- 請先使用全新密碼，不要沿用先前在聊天中貼出的密碼。
-
-Cloudflare 官方說明：
-Pages Functions： https://developers.cloudflare.com/pages/functions/get-started/
-Pages bindings： https://developers.cloudflare.com/pages/functions/bindings/
-靜態網站部署： https://developers.cloudflare.com/pages/framework-guides/deploy-anything/
-
-
-本次修正版補充：
-- 修正個人檔案編輯按鈕的 HTML class，訪客不會看到管理功能按鈕。
-- 新增完整作品編輯：可修改作品名稱、分類、比例，也可選擇替換圖片；圖片替換成功後會刪除舊 R2 圖片。
-- 新增伺服器端 PUT /api/works 編輯 API，與新增、刪除一樣要求有效管理員 Session。
-- 若 ADMIN_USERNAME 或 ADMIN_PASSWORD 尚未設定，登入 API 會拒絕登入，不會允許空白帳密登入。
-- 登出 API 增加來源檢查。
-
-安全提醒：
-正式上線前，請在 Cloudflare Pages 的 Production Secrets 設定全新的 ADMIN_USERNAME 與 ADMIN_PASSWORD。不要把密碼傳給我，也不要放進 GitHub。
+五、固定首頁文字
+首頁已移除原本的兩行介紹標題。其餘個人名稱、個人介紹、標籤及配色仍可透過管理介面調整。

@@ -8,10 +8,26 @@ function getCookie(request, name) { return (request.headers.get('Cookie') || '')
 async function isAdmin(request, env) { const raw = getCookie(request, 'archive_session'); if (!raw) return false; const hash = await sha256(raw); const row = await env.DB.prepare('SELECT expires_at FROM sessions WHERE token_hash = ?').bind(hash).first(); if (!row || row.expires_at < Date.now()) { if (row) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(hash).run(); return false; } return true; }
 function originAllowed(request) { const origin = request.headers.get('Origin'); return !origin || origin === new URL(request.url).origin; }
 async function requireAdmin(request, env) { if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403); if (!(await isAdmin(request, env))) return json({ error: '請先登入管理員帳號' }, 401); return null; }
+function imageUrl(value) {
+  const raw = String(value || '').trim();
+  if (!raw || raw.length > 2048) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || !u.hostname.includes('.') || u.username || u.password) return null;
+    return u.href;
+  } catch { return null; }
+}
+function publicImageUrl(stored) {
+  const value = String(stored || '');
+  if (/^https:\/\//i.test(value)) return value;
+  // Compatibility for older records that were stored in the previous private R2 bucket.
+  return `/api/image/${encodeURIComponent(value)}`;
+}
 async function settings(env) { let row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first(); if (!row) { const initial = { categories: ['All', 'Illustration', 'Photography', 'Daily'], profile: { name: 'My Creative World', bio: 'A little place for everything I create.\n收藏靈感，也收藏每一個創作瞬間。', avatar: '' }, theme: { bg: '#fffaf7', tag: '#e8f2eb', tagText: '#668675', active: '#e9a9bd', activeText: '#ffffff', accent: '#e9a9bd', overrides: {} } }; await env.DB.prepare('INSERT OR IGNORE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(initial)).run(); row = { value: JSON.stringify(initial) }; } return JSON.parse(row.value); }
 export async function onRequest(context) {
   const { request, env } = context; const url = new URL(request.url); const path = url.pathname.replace(/^\/api\/?/, '');
   try {
+    if (!env.DB) return json({ error: '資料庫尚未綁定，請聯絡網站管理者。' }, 503);
     if (path === 'auth' && request.method === 'GET') return json({ authenticated: await isAdmin(request, env) });
     if (path === 'login' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
@@ -19,7 +35,8 @@ export async function onRequest(context) {
       const attempt = await env.DB.prepare('SELECT attempts, window_start FROM login_attempts WHERE ip = ?').bind(ip).first();
       const now = Date.now(); if (attempt && now - attempt.window_start < 15 * 60 * 1000 && attempt.attempts >= 8) return json({ error: '嘗試次數過多，請 15 分鐘後再試。' }, 429);
       let body; try { body = await request.json(); } catch { return json({ error: '登入資料格式錯誤' }, 400); }
-      if (!env.ADMIN_USERNAME || !env.ADMIN_PASSWORD) return json({ error: '管理員尚未完成安全設定，請聯絡網站管理者。' }, 503); const userOk = safeEqual(body.username || '', env.ADMIN_USERNAME); const passOk = safeEqual(body.password || '', env.ADMIN_PASSWORD);
+      if (!env.ADMIN_USERNAME || !env.ADMIN_PASSWORD) return json({ error: '管理員尚未完成安全設定，請聯絡網站管理者。' }, 503);
+      const userOk = safeEqual(body.username || '', env.ADMIN_USERNAME); const passOk = safeEqual(body.password || '', env.ADMIN_PASSWORD);
       if (!userOk || !passOk) {
         if (!attempt || now - attempt.window_start >= 15 * 60 * 1000) await env.DB.prepare('INSERT OR REPLACE INTO login_attempts (ip, attempts, window_start) VALUES (?, 1, ?)').bind(ip, now).run();
         else await env.DB.prepare('UPDATE login_attempts SET attempts = attempts + 1 WHERE ip = ?').bind(ip).run();
@@ -31,35 +48,64 @@ export async function onRequest(context) {
       return json({ authenticated: true }, 200, { 'set-cookie': cookie(token, 7 * 24 * 60 * 60) });
     }
     if (path === 'logout' && request.method === 'POST') { if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403); const raw = getCookie(request, 'archive_session'); if (raw) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(raw)).run(); return json({ ok: true }, 200, { 'set-cookie': clearCookie }); }
-    if (path === 'state' && request.method === 'GET') { const data = await settings(env); const rows = await env.DB.prepare('SELECT id, title, category, ratio, image_key FROM works ORDER BY created_at DESC').all(); return json({ ...data, works: (rows.results || []).map(w => ({ ...w, url: `/api/image/${encodeURIComponent(w.image_key)}` })) }); }
-    if (path === 'state' && request.method === 'PUT') { const denied = await requireAdmin(request, env); if (denied) return denied; const body = await request.json(); const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile: body.profile || {}, theme: body.theme || {} }; await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run(); if (Array.isArray(body.works)) { for (const w of body.works.slice(0, 500)) if (w && typeof w.id === 'string' && typeof w.category === 'string') await env.DB.prepare('UPDATE works SET category = ? WHERE id = ?').bind(w.category.slice(0, 60), w.id).run(); } return json({ ok: true }); }
-    if (path === 'works' && request.method === 'POST') { const denied = await requireAdmin(request, env); if (denied) return denied; const form = await request.formData(); const file = form.get('image'); if (!(file instanceof File) || !file.type.startsWith('image/') || file.size > 8 * 1024 * 1024) return json({ error: '請選擇 8MB 以下的圖片檔案' }, 400); const key = `works/${crypto.randomUUID()}`; await env.ARCHIVE_BUCKET.put(key, file.stream(), { httpMetadata: { contentType: file.type } }); const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').slice(0, 60); await env.DB.prepare('INSERT INTO works (id, title, category, ratio, image_key, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, String(form.get('title') || '').slice(0, 120), category, ['1 / 1', '4 / 5', '3 / 2'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1', key, Date.now()).run(); const cfg = await settings(env); if (!cfg.categories.includes(category)) { cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run(); } return json({ ok: true, id }); }
+    if (path === 'state' && request.method === 'GET') {
+      const data = await settings(env);
+      const rows = await env.DB.prepare('SELECT id, title, category, ratio, image_key FROM works ORDER BY created_at DESC').all();
+      return json({ ...data, works: (rows.results || []).map(w => ({ ...w, url: publicImageUrl(w.image_key) })) });
+    }
+    if (path === 'state' && request.method === 'PUT') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      const body = await request.json();
+      const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
+      if (profile.avatar && !imageUrl(profile.avatar) && !String(profile.avatar).startsWith('/api/image/')) return json({ error: '頭像必須使用有效的 HTTPS 圖片網址。' }, 400);
+      const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile, theme: body.theme || {} };
+      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run();
+      if (Array.isArray(body.works)) { for (const w of body.works.slice(0, 500)) if (w && typeof w.id === 'string' && typeof w.category === 'string') await env.DB.prepare('UPDATE works SET category = ? WHERE id = ?').bind(w.category.slice(0, 60), w.id).run(); }
+      return json({ ok: true });
+    }
+    if (path === 'works' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      const form = await request.formData();
+      const img = imageUrl(form.get('imageUrl'));
+      if (!img) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。圖片需先上傳到公開圖床。' }, 400);
+      const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
+      await env.DB.prepare('INSERT INTO works (id, title, category, ratio, image_key, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, String(form.get('title') || '').slice(0, 120), category, ['1 / 1', '4 / 5', '3 / 2'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1', img, Date.now()).run();
+      const cfg = await settings(env); if (!cfg.categories.includes(category)) { cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run(); }
+      return json({ ok: true, id });
+    }
     if (path === 'works' && request.method === 'PUT') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const id = url.searchParams.get('id'); if (!id) return json({ error: '缺少作品編號' }, 400);
-      const row = await env.DB.prepare('SELECT image_key FROM works WHERE id = ?').bind(id).first();
-      if (!row) return json({ error: '找不到這件作品' }, 404);
+      const row = await env.DB.prepare('SELECT image_key FROM works WHERE id = ?').bind(id).first(); if (!row) return json({ error: '找不到這件作品' }, 404);
       const form = await request.formData();
       const title = String(form.get('title') || '').slice(0, 120);
       const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
       const ratio = ['1 / 1', '4 / 5', '3 / 2'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1';
-      let imageKey = row.image_key;
-      const file = form.get('image');
-      if (file && file instanceof File && file.size > 0) {
-        if (!file.type.startsWith('image/') || file.size > 8 * 1024 * 1024) return json({ error: '請選擇 8MB 以下的圖片檔案' }, 400);
-        const nextKey = `works/${crypto.randomUUID()}`;
-        await env.ARCHIVE_BUCKET.put(nextKey, file.stream(), { httpMetadata: { contentType: file.type } });
-        imageKey = nextKey;
-      }
+      const newUrlRaw = String(form.get('imageUrl') || '').trim();
+      const imageKey = newUrlRaw ? imageUrl(newUrlRaw) : row.image_key;
+      if (newUrlRaw && !imageKey) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。' }, 400);
       await env.DB.prepare('UPDATE works SET title = ?, category = ?, ratio = ?, image_key = ? WHERE id = ?').bind(title, category, ratio, imageKey, id).run();
-      if (imageKey !== row.image_key) await env.ARCHIVE_BUCKET.delete(row.image_key);
-      const cfg = await settings(env);
-      if (!cfg.categories.includes(category)) { cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run(); }
+      const cfg = await settings(env); if (!cfg.categories.includes(category)) { cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run(); }
       return json({ ok: true });
     }
-    if (path === 'avatar' && request.method === 'POST') { const denied = await requireAdmin(request, env); if (denied) return denied; const form = await request.formData(); const file = form.get('image'); if (!(file instanceof File) || !file.type.startsWith('image/') || file.size > 8 * 1024 * 1024) return json({ error: '請選擇 8MB 以下的圖片檔案' }, 400); const key = `avatars/${crypto.randomUUID()}`; await env.ARCHIVE_BUCKET.put(key, file.stream(), { httpMetadata: { contentType: file.type } }); const data = await settings(env); data.profile = { ...(data.profile || {}), avatar: `/api/image/${encodeURIComponent(key)}` }; await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(data)).run(); return json({ ok: true, url: data.profile.avatar }); }
-    if (path.startsWith('image/') && request.method === 'GET') { const key = decodeURIComponent(path.slice(6)); if (!/^(works|avatars)\/[a-f0-9-]+$/.test(key)) return new Response('Not found', { status: 404 }); const obj = await env.ARCHIVE_BUCKET.get(key); if (!obj) return new Response('Not found', { status: 404 }); return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType || 'application/octet-stream', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' } }); }
-    if (path === 'works' && request.method === 'DELETE') { const denied = await requireAdmin(request, env); if (denied) return denied; const id = url.searchParams.get('id'); const row = await env.DB.prepare('SELECT image_key FROM works WHERE id = ?').bind(id).first(); if (row) { await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run(); await env.ARCHIVE_BUCKET.delete(row.image_key); } return json({ ok: true }); }
+    if (path === 'works' && request.method === 'DELETE') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      const id = url.searchParams.get('id'); const row = await env.DB.prepare('SELECT image_key FROM works WHERE id = ?').bind(id).first();
+      if (row) await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run();
+      // External image hosting is intentionally not deleted here; only the work record is removed.
+      return json({ ok: true });
+    }
+    // Compatibility endpoint for old R2-based image records only. New images use direct HTTPS URLs.
+    if (path.startsWith('image/') && request.method === 'GET') {
+      const key = decodeURIComponent(path.slice(6));
+      if (!/^(works|avatars)\/[a-f0-9-]+$/.test(key)) return new Response('Not found', { status: 404 });
+      if (!env.ARCHIVE_BUCKET) return new Response('此為舊版 R2 圖片，尚未連接舊圖片空間。', { status: 503 });
+      const obj = await env.ARCHIVE_BUCKET.get(key); if (!obj) return new Response('Not found', { status: 404 });
+      return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType || 'application/octet-stream', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' } });
+    }
     return json({ error: '找不到這個 API' }, 404);
-  } catch (error) { return json({ error: '伺服器暫時忙碌，請稍後再試。' }, 500); }
+  } catch (error) {
+    // Keep internal exception details out of public responses. Check Pages Functions logs for diagnostics.
+    return json({ error: '伺服器暫時忙碌，請稍後再試。' }, 500);
+  }
 }
