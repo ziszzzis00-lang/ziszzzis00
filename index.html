@@ -64,12 +64,54 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  .footer{margin-top:38px}
 }
 
+
+/* Art diary layout: a quiet vertical chapter rail */
+.gallery-intro{position:relative;flex:1}
+.gallery-intro:after{content:"✧  ·  ✿";display:block;margin-top:12px;color:var(--accent);font:13px Georgia;letter-spacing:7px;opacity:.78}
+.gallery-kicker{letter-spacing:3px}
+.gallery-intro h2{font-size:clamp(29px,4vw,38px);letter-spacing:1px;font-style:normal}
+.gallery-intro h2 span{display:inline-block;animation:diaryTwinkle 3.8s ease-in-out infinite}
+.gallery-intro p{font:italic 13px Georgia,serif;letter-spacing:.45px;color:#9b8790}
+@keyframes diaryTwinkle{0%,100%{transform:rotate(0) scale(1);opacity:.7}50%{transform:rotate(18deg) scale(1.18);opacity:1}}
+.gallery-layout{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:30px;align-items:start}
+.tag-rail{grid-column:2;grid-row:1;position:sticky;top:24px;padding:17px 12px 15px;border:1px solid rgba(255,255,255,.82);border-radius:23px;background:rgba(255,255,255,.48);box-shadow:0 12px 34px rgba(103,82,95,.055);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.tag-rail-title{margin:0 5px 13px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:2.2px}
+.tag-rail-title span{color:var(--accent);font-size:12px;margin-left:3px}
+.tabs-wrap{position:static;display:block;margin:0;min-width:0}
+.tabs{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:none;max-height:min(58vh,520px);overflow-y:auto;overflow-x:hidden;padding:0 2px 3px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 35%,transparent) transparent}
+.tab{position:relative;width:100%;text-align:left;padding:10px 12px 10px 27px;font-size:11px;white-space:normal;line-height:1.35;border-radius:13px;box-shadow:none}
+.tab:before{content:"";position:absolute;left:11px;top:50%;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45;transform:translateY(-50%)}
+.tab.active:before{background:currentColor;opacity:.9;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.tab:hover{transform:translateX(-2px)}
+.tab.addtab{text-align:center;padding:6px 12px;font-size:17px}
+.tab.addtab:before{display:none}
+.tag-manage{text-align:center;margin-top:10px}
+.tag-manage .manage-tags{margin:0;width:100%;justify-content:center;font-size:10px;padding:8px 5px;background:rgba(255,255,255,.6)}
+.rail-note{margin:14px 3px 0;padding-top:11px;border-top:1px solid rgba(180,158,170,.18);color:#b29ca6;text-align:center;font:italic 10px/1.7 Georgia,serif;letter-spacing:.5px}
+.grid{grid-column:1;grid-row:1;min-width:0}
+@media(max-width:700px){
+ .gallery-layout{display:flex;flex-direction:column;gap:15px}
+ .tag-rail{position:static;order:0;width:100%;padding:11px 12px 9px;border-radius:18px}
+ .tag-rail-title{margin:0 3px 8px}
+ .tabs-wrap{display:block;margin:0}
+ .tabs{flex-direction:row;align-items:center;max-height:none;overflow-x:auto;overflow-y:hidden;padding:0 1px 4px}
+ .tab{width:auto;flex:none;text-align:center;padding:8px 13px}
+ .tab:before{display:none}
+ .tab.addtab{width:auto}
+ .tag-manage{text-align:right;margin-top:7px}
+ .tag-manage .manage-tags{width:auto}
+ .rail-note{display:none}
+ .grid{width:100%}
+ .gallery-intro h2{font-size:26px}
+ .gallery-intro:after{margin-top:8px;font-size:11px}
+}
+
 </style></head>
 <body><main class="page">
 <header class="top"><div class="brand">my little <span>archive.</span></div><div class="top-actions"><div class="topnote">A LITTLE SPACE FOR MY ART ✿</div><button class="edit editing-only" id="themeBtn">✿ 配色設定</button><button class="edit-mode" id="editModeBtn" type="button">✿ 管理員登入</button><button class="edit-mode editing-only" id="logoutBtn" type="button">登出</button></div></header>
 <section class="profile"><div class="avatar" id="avatarDisplay">♡</div><div class="bio"><div class="name-row"><div class="name" id="displayName">My Creative World</div><button class="edit editing-only" id="editProfile" type="button">編輯個人檔案</button></div><p id="displayBio">A little place for everything I create.<br>收藏靈感，也收藏每一個創作瞬間。</p><div class="stats"><span><b id="postCount">0</b> posts</span><span><b id="topicCount">4</b> topics</span><span><b>∞</b> ideas</span></div></div></section>
-<section class="intro intro-actions"><div class="gallery-intro"><span class="gallery-kicker">A LITTLE COLLECTION</span><h2>My Gallery <span>✿</span></h2><p>每一份喜歡，都值得被好好收藏。</p></div><button class="add editing-only" id="uploadBtn">＋ 新增作品</button></section>
-<nav class="tabs-wrap"><div class="tabs" id="tabs"></div></nav><div style="text-align:center"><button class="manage-tags editing-only" id="manageTagsBtn" type="button">管理標籤</button></div><section class="grid" id="gallery"></section><div class="footer">Thank you for viewing ♡</div>
+<section class="intro intro-actions"><div class="gallery-intro"><span class="gallery-kicker">A PERSONAL ART JOURNAL</span><h2>MY ART DIARY <span>✧</span></h2><p>A Journey Through My Sketches ♡</p></div><button class="add editing-only" id="uploadBtn">＋ 新增作品</button></section>
+<div class="gallery-layout"><aside class="tag-rail"><div class="tag-rail-title">CHAPTERS <span>✿</span></div><nav class="tabs-wrap"><div class="tabs" id="tabs"></div></nav><div class="tag-manage"><button class="manage-tags editing-only" id="manageTagsBtn" type="button">＋ 管理標籤</button></div><div class="rail-note">little steps<br> & lovely lines</div></aside><section class="grid" id="gallery"></section></div><div class="footer">Thank you for viewing ♡</div>
 </main>
 <div class="overlay" id="loginModal"><div class="dialog"><h2>Welcome back ♡</h2><p style="font-size:12px;color:#947d87">只有管理員可以編輯這個小小作品集。</p><label class="field"><span>管理員帳號</span><input id="loginUser" autocomplete="username" placeholder="輸入管理員帳號"></label><label class="field"><span>管理員密碼</span><input id="loginPass" type="password" autocomplete="current-password" placeholder="輸入密碼"></label><p id="loginError" style="display:none;color:#b34d69;font-size:12px"></p><div class="actions"><button class="secondary close">取消</button><button class="primary" id="loginSubmit">登入</button></div></div></div>
 <div class="overlay" id="uploadModal"><div class="dialog"><h2>Add a little creation</h2><label class="field"><span>圖片網址（HTTPS 直接圖片連結）</span><input id="workImageUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="url"></label><p class="field-hint">先將原圖上傳到圖片空間，再複製「圖片直連網址」貼在這裡。請使用公開可瀏覽的 HTTPS 圖片網址。</p><label class="field"><span>作品名稱</span><input id="workTitle" placeholder="給這份創作一個名字"></label><label class="field"><span>作品比例</span><select id="workRatio"><option value="1 / 1">正方形 1:1</option><option value="4 / 5">直式長方形 4:5</option><option value="5 / 4">橫式長方形 5:4</option><option value="3 / 4">直式長方形 3:4</option><option value="4 / 3">橫式長方形 4:3</option><option value="2 / 3">直式長方形 2:3</option><option value="3 / 2">橫式長方形 3:2</option><option value="16 / 9">寬幅橫式 16:9</option><option value="9 / 16">高幅直式 9:16</option></select></label><label class="field"><span>放進哪個主題？</span><select id="workCategory"></select></label><div class="field-actions"><button class="secondary" id="addWorkCategoryBtn" type="button">＋ 新增主題</button></div><div class="actions"><button class="secondary close">取消</button><button class="primary" id="saveWork">加入作品牆</button></div></div></div>
