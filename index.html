@@ -632,7 +632,7 @@ function appendMixedText(target,value,zhFont,enFont){
 }
 function syncTextRegionPreview(){
  const preview=$('textRegionPreview');if(!preview)return;
- preview.className='text-region-card text-region-'+textRegionOptions.size+' text-scale-'+textRegionOptions.scale+' text-weight-'+textRegionOptions.weight+' text-align-'+textRegionOptions.align+' text-theme-'+textRegionOptions.theme;
+ preview.className='text-region-card text-size-'+textRegionOptions.size+' text-scale-'+textRegionOptions.scale+' text-weight-'+textRegionOptions.weight+' text-align-'+textRegionOptions.align+' text-theme-'+textRegionOptions.theme;
  const zh=textRegionFontStack('zh',textRegionOptions.fontZh),en=textRegionFontStack('en',textRegionOptions.fontEn);
  appendMixedText(preview.querySelector('.text-region-preview-heading'),$('textRegionHeading').value,zh,en);
  appendMixedText(preview.querySelector('.text-region-preview-body'),$('textRegionBody').value,zh,en);
@@ -834,7 +834,7 @@ function renderCollages(){
    head.append(actions);
   }
   if(region.layout==='text'){
-   const card=document.createElement('div');card.className='text-region-card text-region-'+(region.textSize||'medium')+' text-scale-'+(region.textScale||'normal')+' text-weight-'+(region.textWeight||'normal')+' text-align-'+(region.textAlign||'left')+' text-theme-'+(region.textTheme||'cream');
+   const card=document.createElement('div');card.className='text-region-card text-size-'+(region.textSize||'medium')+' text-scale-'+(region.textScale||'normal')+' text-weight-'+(region.textWeight||'normal')+' text-align-'+(region.textAlign||'left')+' text-theme-'+(region.textTheme||'cream');
    const kicker=document.createElement('div');kicker.className='text-region-preview-kicker';kicker.textContent=region.name&&region.name!=='文字卡片'?'✧ '+region.name.toUpperCase():'';
    const heading=document.createElement('div');heading.className='text-region-preview-heading';appendMixedText(heading,region.textHeading||'',textRegionFontStack('zh',region.textFontZh||'zh-serif'),textRegionFontStack('en',region.textFontEn||'en-serif'));
    const body=document.createElement('div');body.className='text-region-preview-body';appendMixedText(body,region.textBody||'',textRegionFontStack('zh',region.textFontZh||'zh-serif'),textRegionFontStack('en',region.textFontEn||'en-serif'));
