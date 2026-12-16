@@ -675,7 +675,7 @@ function openTextRegionEditor(region=null,category=active){
  syncTextRegionChoices();show('textRegionModal');
 }
 ['textRegionName','textRegionHeading','textRegionBody'].forEach(id=>$(id).addEventListener('input',syncTextRegionPreview));
-const textControlMap={Size:'size',Align:'align',FontZh:'fontZh',FontEn:'fontEn',Scale:'scale',Weight:'weight',Theme:'theme',Mode:'mode'};
+const textControlMap={Size:'size',Orientation:'orientation',Align:'align',FontZh:'fontZh',FontEn:'fontEn',Scale:'scale',Weight:'weight',Theme:'theme',Mode:'mode'};
 Object.entries(textControlMap).forEach(([suffix,key])=>{const id='textRegion'+suffix;$(id).addEventListener('change',()=>{textRegionOptions[key]=$(id).value;syncTextRegionPreview()})});
 $('textRegionCustomColor').addEventListener('input',()=>{textRegionOptions.customColor=$('textRegionCustomColor').value;textRegionOptions.theme='custom';$('textRegionTheme').value='custom';syncTextRegionPreview()});
 $('saveTextRegionBtn').onclick=async()=>{
