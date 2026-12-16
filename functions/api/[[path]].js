@@ -90,7 +90,8 @@ export async function onRequest(context) {
       const rows = await env.DB.prepare('SELECT w.id, w.title, w.category, w.ratio, w.image_key, COALESCE(l.likes, 0) AS likes FROM works w LEFT JOIN (SELECT work_id, COUNT(*) AS likes FROM work_likes GROUP BY work_id) l ON l.work_id = w.id ORDER BY w.created_at DESC').all();
       const workRows = rows.results || []; const savedOrder = Array.isArray(data.workOrder) ? data.workOrder : []; const positions = new Map(savedOrder.map((id, index) => [id, index]));
       workRows.sort((a, b) => { const ai = positions.has(a.id) ? positions.get(a.id) : Number.MAX_SAFE_INTEGER; const bi = positions.has(b.id) ? positions.get(b.id) : Number.MAX_SAFE_INTEGER; return ai - bi; });
-      const likeTotal = await env.DB.prepare('SELECT COUNT(*) AS total FROM work_likes').first();
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
+      const likeTotal = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) AS total').first();
       const visuals = data.workVisuals && typeof data.workVisuals === 'object' ? data.workVisuals : {};
       return json({ ...data, totalLikes: Number(likeTotal?.total || 0), works: workRows.map(w => ({ ...w, ...(visuals[w.id] || {}), url: publicImageUrl(w.image_key) })) });
     }
@@ -125,6 +126,20 @@ export async function onRequest(context) {
     if (path === 'likes' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
       const body = await request.json();
+      if(body.kind==='collage'){
+        const regionId=String(body.regionId||'').slice(0,80),normalizedUrl=imageUrl(body.imageUrl);
+        if(!regionId||!normalizedUrl||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId))return json({error:'無效的拼貼愛心資料'},400);
+        const config=await settings(env),regions=Array.isArray(config.collages)?config.collages:[];
+        const region=regions.find(item=>item.id===regionId);
+        const exists=region&&Array.isArray(region.items)&&region.items.some(entry=>entry&&typeof entry==='object'&&entry.url===normalizedUrl);
+        if(!exists)return json({error:'找不到這張拼貼圖片'},404);
+        await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
+        const imageHash=await sha256(normalizedUrl),voterHash=await sha256(voterId);
+        if(action==='unlike')await env.DB.prepare('DELETE FROM collage_likes WHERE region_id=? AND image_hash=? AND voter_hash=?').bind(regionId,imageHash,voterHash).run();
+        else await env.DB.prepare('INSERT OR IGNORE INTO collage_likes (region_id,image_hash,voter_hash,created_at) VALUES (?,?,?,?)').bind(regionId,imageHash,voterHash,Date.now()).run();
+        const count=await env.DB.prepare('SELECT COUNT(*) AS likes FROM collage_likes WHERE region_id=? AND image_hash=?').bind(regionId,imageHash).first();
+        return json({ok:true,liked:action==='like',likes:Number(count?.likes||0)});
+      }
       const workId = String(body.workId || '').slice(0, 80);
       const voterId = String(body.voterId || '');
       const action = body.action === 'unlike' ? 'unlike' : 'like';
@@ -144,7 +159,8 @@ export async function onRequest(context) {
     if (path === 'likes/stats' && request.method === 'GET') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
-      const total = await env.DB.prepare('SELECT COUNT(*) AS total FROM work_likes').first();
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
+      const total = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) AS total').first();
       const top = await env.DB.prepare('SELECT w.id, w.title, w.category, COUNT(l.voter_hash) AS likes FROM works w LEFT JOIN work_likes l ON l.work_id = w.id GROUP BY w.id, w.title, w.category HAVING COUNT(l.voter_hash) > 0 ORDER BY likes DESC, w.created_at DESC LIMIT 20').all();
       const config = await settings(env);
       return json({ total: Number(total?.total || 0), top: top.results || [], categories: config.categories || [], theme: config.theme || {} });
