@@ -452,8 +452,7 @@ async function likeCollageImage(region,item,button){
  button.classList.remove('heart-pop');void button.offsetWidth;button.classList.add('heart-pop');
  try{
   const result=await api('/api/likes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'collage',regionId:region.id,imageUrl:item.url,voterId:getVoterId(),action:wasLiked?'unlike':'like'})});
-  const confirmedLikes=Math.max(0,Number(result.likes)||0),adjustment=confirmedLikes-item.likes;
-  item.likes=confirmedLikes;totalLikes=Math.max(0,totalLikes+adjustment);$('totalLikes').textContent=totalLikes;
+  item.likes=Math.max(0,Number(result.likes)||0);$('totalLikes').textContent=totalLikes;
   syncCollageHeartEverywhere(region,item,button);
  }catch(err){
   if(wasLiked)markLiked(key);else unmarkLiked(key);
