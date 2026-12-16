@@ -259,7 +259,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .collage-cell.is-empty{display:grid;place-items:center;align-content:center;justify-content:center;text-align:center;color:#b49eaa;font:11px 'Klee One',sans-serif;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}.collage-cell.is-empty:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .collage-cell.is-over{background:rgba(233,169,189,.2);box-shadow:inset 0 0 0 2px var(--accent)}
 .collage-cell.is-filled{border:0;cursor:grab}
-.collage-cell.is-filled:active{cursor:grabbing}
+.collage-cell.is-filled:active{cursor:grabbing}.collage-thumb-heart{position:absolute;left:7px;bottom:7px;z-index:4;display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border:1px solid rgba(255,255,255,.78);border-radius:18px;background:rgba(255,255,255,.9);color:#a66f83;font:12px/1.2 inherit;box-shadow:0 2px 9px rgba(55,35,45,.16);cursor:pointer;backdrop-filter:blur(6px)}.collage-thumb-heart .heart-icon{font-size:15px;line-height:1}.collage-thumb-heart.liked{background:rgba(255,245,249,.96);color:#d66f91}.collage-thumb-heart:disabled{opacity:.65;cursor:wait}
 .collage-cell .collage-remove{position:absolute;right:6px;top:6px;width:25px;height:25px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#9c526b;font-size:17px;z-index:2}
 .collage-empty-note{padding:10px 4px 2px;color:#aa96a0;font-size:11px;text-align:center}
 .collage-create-hint{font-size:11px;color:#a58f99;text-align:center}
@@ -764,6 +764,7 @@ function renderCollages(){
     cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label','點擊查看大圖');
     cell.onclick=e=>{if(e.target.closest('button'))return;openCollagePreview(region,item)};
     cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCollagePreview(region,item)}};
+    const heart=document.createElement('button');heart.type='button';heart.className='collage-thumb-heart';heart.innerHTML='<span class="heart-icon">♡</span><span class="heart-count">0</span>';heart.setAttribute('aria-label','喜歡這張拼貼圖片');syncCollageHeart(heart,region,item);heart.onclick=e=>{e.stopPropagation();likeCollageImage(region,item,heart)};cell.append(heart);
     if(isAdmin){const editImage=document.createElement('button');editImage.type='button';editImage.className='collage-image-edit';editImage.textContent='✎';editImage.title='編輯拼貼圖片';editImage.setAttribute('aria-label','編輯拼貼圖片');editImage.onclick=e=>{e.stopPropagation();openCollageImageEditor(region,i,cell)};cell.append(editImage)}
    }else if(isAdmin){cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label','點擊加入圖片');cell.onclick=()=>openCollageImageEditor(region,i,cell);cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCollageImageEditor(region,i,cell)}};}
    canvas.append(cell);
