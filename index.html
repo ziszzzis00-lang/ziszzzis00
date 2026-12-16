@@ -580,7 +580,7 @@ function avatarFilterCss(key){return avatarFilters[key]||avatarFilters.original}
 let avatarDraft={x:50,y:50,scale:1,filter:'original'},avatarDrag=null,avatarOriginalUrl='';
 function updateAvatarEditor(){const url=$('avatarUrlInput').value.trim()||profile.avatar||'';const editor=$('avatarEditor'),img=$('avatarEditorImage');if(!url){editor.style.display='none';return}editor.style.display='grid';if(img.dataset.url!==url){img.dataset.url=url;img.src=url}img.style.objectPosition=avatarDraft.x+'% '+avatarDraft.y+'%';img.style.transform='scale('+avatarDraft.scale+')';img.style.filter=avatarFilterCss(avatarDraft.filter);$('avatarZoom').value=String(avatarDraft.scale);$('avatarFilter').value=avatarDraft.filter}
 $('editProfile').onclick=()=>{$('nameInput').value=profile.name;$('bioInput').value=profile.bio;$('avatarUrlInput').value=profile.avatar||'';avatarOriginalUrl=profile.avatar||'';avatarDraft={x:Number(profile.avatarX??50),y:Number(profile.avatarY??50),scale:Number(profile.avatarScale)||1,filter:profile.avatarFilter||'original'};updateAvatarEditor();show('profileModal')};
-$('avatarUrlInput').addEventListener('input',()=>{if($('avatarUrlInput').value.trim()!==avatarOriginalUrl){avatarDraft={x:50,y:50,scale:1,filter:'original'}}updateAvatarEditor()});
+$('avatarUrlInput').addEventListener('change',()=>{if($('avatarUrlInput').value.trim()!==avatarOriginalUrl){avatarDraft={x:50,y:50,scale:1,filter:'original'}}updateAvatarEditor()});
 $('avatarEditorImage').addEventListener('error',()=>{$('avatarEditor').style.display='none'});
 $('avatarZoom').addEventListener('input',e=>{avatarDraft.scale=Number(e.target.value)||1;updateAvatarEditor()});
 $('avatarFilter').addEventListener('change',e=>{avatarDraft.filter=e.target.value;updateAvatarEditor()});
