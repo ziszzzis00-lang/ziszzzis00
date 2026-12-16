@@ -441,9 +441,11 @@ $('copyContactEmail').onclick=async()=>{
  }catch(error){button.textContent='再試一次';status.textContent='複製未成功，請手動選取信箱地址。'}
 };
 
-let editingCollageId=null,collageCreateCategory='';
+let editingCollageId=null,collageCreateCategory='',editCollagePreviousRatio='4 / 5';
 function syncCollageLayoutFields(){
  const banner=$('collageLayout').value==='banner';
+ if(banner&&$('collageRatio').value!=='16 / 2')editCollagePreviousRatio=$('collageRatio').value;
+ if(!banner&&$('collageRatio').value==='16 / 2')$('collageRatio').value=editCollagePreviousRatio||'4 / 5';
  $('collageRatio').disabled=banner;if(banner)$('collageRatio').value='16 / 2';
  $('collageName').closest('.field').style.display='';
  $('collageNameLabel').textContent=banner?'橫幅標題（僅後台辨識）':'拼貼區域名稱';
@@ -466,7 +468,7 @@ function openCollageEditor(region=null,category=active){
  $('collageModalTitle').textContent=region?'Edit collage ✧':'Create a collage ✧';
  $('collageName').value=region?.name||'';
  $('collageDescription').value=region?.description||'';$('collageCredits').value=region?.credits||'';
- $('collageRatio').value=region?.ratio||'4 / 5';
+ $('collageRatio').value=region?.ratio==='16 / 2'?'4 / 5':(region?.ratio||'4 / 5');editCollagePreviousRatio=$('collageRatio').value;
  $('collageLayout').value=region?.layout||'equal4';syncCollageLayoutFields();syncEditCollageButtons();$('collageModal').querySelectorAll('.optional-fields').forEach(section=>section.open=false);
  $('saveCollageBtn').textContent=region?'儲存版面':'建立拼貼 ✧';
  show('collageModal');
