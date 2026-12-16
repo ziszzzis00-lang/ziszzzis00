@@ -146,12 +146,32 @@ export async function onRequest(context) {
       const config = await settings(env);
       return json({ total: Number(total?.total || 0), top: top.results || [], categories: config.categories || [], theme: config.theme || {} });
     }
+
+    if (path === 'collages' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      let body; try { body = await request.json(); } catch { return json({ error: '拼貼資料格式錯誤' }, 400); }
+      if (!Array.isArray(body.collages) || body.collages.length > 120) return json({ error: '拼貼區域數量無效' }, 400);
+      const cfg = await settings(env); const validCategories = new Set(cfg.categories || []);
+      const validLayouts = new Set(['equal4', 'equal3', 'heroLeft', 'heroRight', 'heroTop']);
+      const validRatios = new Set(['4 / 5', '16 / 9', '5 / 4', '1 / 1']);
+      const existingRows = await env.DB.prepare('SELECT id FROM works').all();
+      const existingIds = new Set((existingRows.results || []).map(row => row.id));
+      const cleaned = [];
+      for (const item of body.collages) {
+        if (!item || typeof item.id !== 'string' || !validCategories.has(item.category) || !validLayouts.has(item.layout) || !validRatios.has(item.ratio)) continue;
+        const ids = Array.isArray(item.items) ? [...new Set(item.items.filter(id => typeof id === 'string' && existingIds.has(id)))].slice(0, 20) : [];
+        cleaned.push({ id: item.id.slice(0, 80), category: item.category, name: String(item.name || 'Little collage ✧').slice(0, 50), ratio: item.ratio, layout: item.layout, items: ids });
+      }
+      cfg.collages = cleaned;
+      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      return json({ ok: true, count: cleaned.length });
+    }
     if (path === 'state' && request.method === 'PUT') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const body = await request.json();
       const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
       if (profile.avatar && !imageUrl(profile.avatar) && !String(profile.avatar).startsWith('/api/image/')) return json({ error: '頭像必須使用有效的 HTTPS 圖片網址。' }, 400);
-      const previous = await settings(env); const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [] };
+      const previous = await settings(env); const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [] };
       await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run();
       if (Array.isArray(body.works)) { for (const w of body.works.slice(0, 500)) if (w && typeof w.id === 'string' && typeof w.category === 'string') await env.DB.prepare('UPDATE works SET category = ? WHERE id = ?').bind(w.category.slice(0, 60), w.id).run(); }
       return json({ ok: true });
