@@ -282,7 +282,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .collage-crop-frame img,.work-image-crop-frame img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none}
 .collage-zoom-field{margin-top:15px}
 .collage-zoom-field input{padding:0!important;accent-color:var(--accent)}
-.collage-image-dialog{width:min(470px,100%)}
+.collage-image-dialog{box-sizing:border-box;width:min(470px,calc(100vw - 32px));max-width:calc(100vw - 32px);overflow-x:hidden}.collage-image-dialog>*{max-width:100%;box-sizing:border-box}.collage-image-dialog .collage-crop-frame{max-width:100%;flex:none}
 .collage-image-dialog .field input[type=url]{font-size:12px}
 @media(max-width:620px){.collage-crop-frame{max-height:42vh}.collage-add-button{width:36px;height:36px}}
 
@@ -571,13 +571,15 @@ function updateCollageCropPreview(){
    normalized pan coordinates land differently after saving. */
 function fitCollageCropFrame(){
  const frame=$('collageCropFrame');if(!frame)return;
- const parent=frame.parentElement,availableWidth=parent?.clientWidth||frame.clientWidth||360;
- const maxHeight=Math.max(180,Math.min(window.innerHeight*.42,420));
+ const parent=frame.parentElement,availableWidth=Math.max(1,(parent?.clientWidth||frame.clientWidth||360)-2);
+ const maxHeight=Math.max(140,Math.min(window.innerHeight*.38,380));
  const ratio=Math.max(.2,Math.min(5,Number(collageCropAspectRatio)||1));
- const width=Math.max(100,Math.min(availableWidth,maxHeight*ratio));
+ const width=Math.max(1,Math.min(availableWidth,maxHeight*ratio));
+ const height=width/ratio;
+ frame.style.boxSizing='border-box';
  frame.style.aspectRatio=String(ratio);
- frame.style.width=width+'px';frame.style.height=(width/ratio)+'px';
- frame.style.maxHeight='none';frame.style.margin='0 auto';
+ frame.style.width=width+'px';frame.style.height=height+'px';
+ frame.style.maxWidth='100%';frame.style.maxHeight='none';frame.style.margin='0 auto';
 }
 function openCollageImageEditor(region,slot,cell){
  editingCollageImage={regionId:region.id,slot};
