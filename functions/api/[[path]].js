@@ -170,7 +170,7 @@ export async function onRequest(context) {
             return { url, x: clamp(entry.x, 50, 0, 100), y: clamp(entry.y, 50, 0, 100), scale: clamp(entry.scale, 1, 1, 3), filter };
           }
           return null;
-        }).filter(Boolean) : [];
+        }) : [];
         cleaned.push({ id: item.id.slice(0, 80), category: item.category, name: String(item.name || 'Little collage ✧').slice(0, 50), ratio: item.ratio, layout: item.layout, items: ids });
       }
       cfg.collages = cleaned;
