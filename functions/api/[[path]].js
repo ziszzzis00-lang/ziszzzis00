@@ -105,6 +105,12 @@ export async function onRequest(context) {
       await env.DB.prepare('INSERT INTO view_events (work_id, viewed_at) VALUES (?, ?)').bind(workId, Date.now()).run();
       return json({ ok: true });
     }
+    if (path === 'views/reset' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL)').run();
+      const result = await env.DB.prepare('DELETE FROM view_events').run();
+      return json({ ok: true, cleared: Number(result.meta?.changes || 0) });
+    }
     if (path === 'views/stats' && request.method === 'GET') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL)').run();
