@@ -167,7 +167,7 @@ export async function onRequest(context) {
             if (!url) return null;
             const clamp = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
             const filter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(entry.filter) ? entry.filter : 'original';
-            return { url, x: clamp(entry.x, 50, 0, 100), y: clamp(entry.y, 50, 0, 100), scale: clamp(entry.scale, 1, 1, 3), filter };
+            return { url, x: clamp(entry.x, 50, 0, 100), y: clamp(entry.y, 50, 0, 100), scale: clamp(entry.scale, 1, 1, 3), filter, color: cleanImageColor(entry.color) };
           }
           return null;
         }) : [];
@@ -183,6 +183,7 @@ export async function onRequest(context) {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const body = await request.json();
       const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
+      profile.avatarColor = cleanImageColor(profile.avatarColor);
       if (profile.avatar && !imageUrl(profile.avatar) && !String(profile.avatar).startsWith('/api/image/')) return json({ error: '頭像必須使用有效的 HTTPS 圖片網址。' }, 400);
       const previous = await settings(env); const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {} };
       await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run();
@@ -204,11 +205,14 @@ export async function onRequest(context) {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const form = await request.formData();
       const img = imageUrl(form.get('imageUrl'));
+      const cleanImageColor = value => { let v={}; try { v=typeof value==='string'?JSON.parse(value):(value||{}); } catch {} const clamp=(n,min,max,d)=>Math.max(min,Math.min(max,Number.isFinite(Number(n))?Number(n):d)); return {brightness:clamp(v.brightness,50,150,100),exposure:clamp(v.exposure,-2,2,0),contrast:clamp(v.contrast,50,160,100),saturation:clamp(v.saturation,0,180,100),temperature:clamp(v.temperature,-50,50,0),hue:clamp(v.hue,-180,180,0)}; };
+      
       if (!img) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。圖片需先上傳到公開圖床。' }, 400);
       const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
       const clampVisual = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
       const cropFilter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
-      const visual = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter };
+      const cropColor = cleanImageColor(form.get('cropColor'));
+      const visual = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter, cropColor };
       await env.DB.prepare('INSERT INTO works (id, title, category, ratio, image_key, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, String(form.get('title') || '').slice(0, 120), category, ['1 / 1', '4 / 5', '5 / 4', '3 / 4', '4 / 3', '2 / 3', '3 / 2', '16 / 9', '9 / 16'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1', img, Date.now()).run();
       const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = visual; if (!cfg.categories.includes(category)) cfg.categories.push(category); const currentRows = await env.DB.prepare('SELECT id FROM works ORDER BY created_at DESC').all(); const currentIds = (currentRows.results || []).map(row => row.id); const previousOrder = Array.isArray(cfg.workOrder) ? cfg.workOrder : []; cfg.workOrder = [id, ...previousOrder.filter(workId => workId !== id && currentIds.includes(workId)), ...currentIds.filter(workId => workId !== id && !previousOrder.includes(workId))]; await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
       return json({ ok: true, id });
@@ -227,7 +231,8 @@ export async function onRequest(context) {
       await env.DB.prepare('UPDATE works SET title = ?, category = ?, ratio = ?, image_key = ? WHERE id = ?').bind(title, category, ratio, imageKey, id).run();
       const clampVisual = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
       const filter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
-      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter: filter }; if (!cfg.categories.includes(category)) cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      const cropColor = cleanImageColor(form.get('cropColor'));
+      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter: filter, cropColor }; if (!cfg.categories.includes(category)) cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
       return json({ ok: true });
     }
     if (path === 'works' && request.method === 'DELETE') {
