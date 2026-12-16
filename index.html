@@ -659,7 +659,7 @@ function setColorDraft(t,v){const c=normalizeImageColor(v);if(t==='work')workCro
 function refreshColorTarget(t){if(t==='work')updateWorkCropPreview();else if(t==='editWork')updateEditWorkCropPreview();else if(t==='collage')updateCollageCropPreview();else updateAvatarEditor()}
 function syncColorStudio(){const c=normalizeImageColor(getColorDraft(colorStudioTarget));document.querySelectorAll('[data-color-control]').forEach(el=>{el.value=c[el.dataset.colorControl];const o=$('colorValue_'+el.dataset.colorControl);if(o)o.textContent=c[el.dataset.colorControl]+(el.dataset.colorControl==='exposure'?' EV':el.dataset.colorControl==='hue'?'°':el.dataset.colorControl==='temperature'?'':'%')});refreshColorTarget(colorStudioTarget)}
 function renderColorPresets(){const root=$('colorPresetList');root.innerHTML='';imageColorPresets.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='color-preset'+(i===colorStudioPreset?' selected':'');b.textContent=p.name;b.onclick=()=>{colorStudioPreset=i;setColorDraft(colorStudioTarget,p.values);syncColorStudio();renderColorPresets()};root.append(b)})}
-function openColorStudio(t){colorStudioTarget=t;colorStudioPreset=-1;syncColorStudio();renderColorPresets();show('colorStudioModal')}
+function openColorStudio(t){colorStudioTarget=t;colorStudioPreset=-1;syncColorStudio();renderColorPresets();const panel=$('colorStudioModal').querySelector('.color-studio-dialog');panel.style.left=window.innerWidth<=620?'12px':'22px';panel.style.top=window.innerWidth<=620?'12px':'22px';show('colorStudioModal')}
 /* Drag the floating color panel by its title bar; keep it within the visible screen. */
 (()=>{
  const panel=$('colorStudioModal').querySelector('.color-studio-dialog');
