@@ -237,16 +237,40 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .collage-empty-note{padding:10px 4px 2px;color:#aa96a0;font-size:11px;text-align:center}
 .collage-create-hint{font-size:11px;color:#a58f99;text-align:center}
 @media(max-width:700px){.collage-board{order:1;width:100%;gap:14px;margin-bottom:8px}.collage-region{padding:9px;border-radius:16px}.collage-region-head{align-items:flex-start;flex-direction:column}.collage-region-actions{width:100%}.collage-region-actions select{max-width:none;flex:1;min-width:0}.collage-canvas{gap:5px;padding:4px}.collage-region-title{font-size:14px}.grid{order:2}}
+
+/* Direct URL collage cells and in-place crop editor. */
+.collage-add-button{width:38px;height:38px;padding:0;border-radius:50%;font-size:23px;display:inline-grid;place-items:center;line-height:1}
+.collage-canvas.layout-equalLong4{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.collage-canvas.layout-heroLeftFourRight,.collage-canvas.layout-heroRightFourLeft{grid-template-columns:1.2fr .82fr;grid-template-rows:repeat(4,minmax(0,1fr))}
+.collage-canvas.layout-heroLeftFourRight .collage-cell:first-child{grid-row:1 / span 4}
+.collage-canvas.layout-heroRightFourLeft{grid-template-columns:.82fr 1.2fr}
+.collage-canvas.layout-heroRightFourLeft .collage-cell:last-child{grid-column:2;grid-row:1 / span 4}
+.collage-canvas.layout-heroTopFourBottom,.collage-canvas.layout-heroBottomFourTop{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.2fr .82fr}
+.collage-canvas.layout-heroTopFourBottom .collage-cell:first-child{grid-column:1 / span 4}
+.collage-canvas.layout-heroBottomFourTop{grid-template-rows:.82fr 1.2fr}
+.collage-canvas.layout-heroBottomFourTop .collage-cell:last-child{grid-column:1 / span 4}
+.collage-cell.is-empty{cursor:pointer;border-style:dashed;transition:background .18s,border-color .18s}
+.collage-cell.is-empty:hover{background:rgba(255,255,255,.9);border-color:var(--accent)}
+.collage-cell.is-filled{cursor:pointer}
+.collage-crop-frame{width:100%;max-height:48vh;aspect-ratio:1/1;overflow:hidden;border-radius:14px;background:#f3e9ed;touch-action:none;cursor:grab;user-select:none}
+.collage-crop-frame:active{cursor:grabbing}
+.collage-crop-frame img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none}
+.collage-zoom-field{margin-top:15px}
+.collage-zoom-field input{padding:0!important;accent-color:var(--accent)}
+.collage-image-dialog{width:min(470px,100%)}
+.collage-image-dialog .field input[type=url]{font-size:12px}
+@media(max-width:620px){.collage-crop-frame{max-height:42vh}.collage-add-button{width:36px;height:36px}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
 <header class="top"><div class="brand brand-only-signature"><small class="brand-signature">love · hope · faith <em>✧</em></small></div><div class="top-actions"><div class="topnote">A LITTLE SPACE FOR MY ART ✿</div><button class="edit editing-only" id="themeBtn">✿ 配色設定</button><button class="edit-mode editing-only" id="securityBtn" type="button">✿ 安全設定</button><button class="edit-mode editing-only" id="likesStatsBtn" type="button">♡ 愛心統計</button><button class="edit-mode editing-only" id="viewsStatsBtn" type="button">◷ 瀏覽統計</button><a class="contact-link" href="mailto:ziszzzis00@gmail.com" aria-label="寄送工作聯絡信件" title="工作聯絡">✉ 聯絡</a><button class="edit-mode" id="editModeBtn" type="button">✿ 管理員登入</button><button class="edit-mode editing-only" id="logoutBtn" type="button">登出</button></div></header>
 <section class="profile"><div class="avatar" id="avatarDisplay">♡</div><div class="bio"><div class="name-row"><div class="name" id="displayName">My Creative World</div><button class="edit editing-only" id="editProfile" type="button">編輯個人檔案</button></div><p id="displayBio">A little place for everything I create.<br>收藏靈感，也收藏每一個創作瞬間。</p><div class="stats"><span><b id="postCount">0</b> posts</span><span><b id="topicCount">4</b> topics</span><span><b id="totalLikes">0</b> likes</span></div></div></section>
-<section class="intro intro-actions"><div class="gallery-intro"><span class="gallery-kicker">A PERSONAL ART JOURNAL</span><h2>MY ART DIARY <span>✧</span></h2><p>A Journey Through My Sketches ♡</p></div><button class="add editing-only" id="collageAddBtn" type="button">＋ 拼貼區域</button><button class="add editing-only" id="uploadBtn">＋ 新增作品</button></section>
+<section class="intro intro-actions"><div class="gallery-intro"><span class="gallery-kicker">A PERSONAL ART JOURNAL</span><h2>MY ART DIARY <span>✧</span></h2><p>A Journey Through My Sketches ♡</p></div><button class="add editing-only collage-add-button" id="collageAddBtn" type="button" title="增加區域" aria-label="增加區域">＋</button><button class="add editing-only" id="uploadBtn">＋ 新增作品</button></section>
 <div class="gallery-layout"><aside class="tag-rail"><div class="tag-rail-title">CHAPTERS <span>✿</span></div><nav class="tabs-wrap"><div class="tabs" id="tabs"></div></nav><div class="tag-manage"><button class="manage-tags editing-only" id="manageTagsBtn" type="button">＋ 管理標籤</button></div><div class="rail-note">little steps<br> & lovely lines</div></aside><section class="collage-board" id="collageBoard"></section><section class="grid" id="gallery"></section></div><div class="footer">Thank you for viewing ♡</div>
 </main>
 <div class="overlay" id="createTagModal"><div class="dialog create-tag-dialog" role="dialog" aria-modal="true" aria-labelledby="createTagTitle"><div class="create-tag-flower">✿</div><div class="create-tag-kicker">A NEW LITTLE CHAPTER</div><h2 id="createTagTitle">新增標籤</h2><label class="field create-tag-field"><span>標籤名稱</span><input id="createTagInput" maxlength="60" autocomplete="off"></label><p class="create-tag-error" id="createTagError" role="alert"></p><div class="create-tag-actions"><button class="primary" id="createTagSubmit" type="button">建立標籤 <span>✧</span></button></div><div class="create-tag-footnote">made with a little love ♡</div></div></div>
-<div class="overlay" id="collageModal"><div class="dialog collage-dialog"><h2 id="collageModalTitle">Create a collage ✧</h2><label class="field"><span>拼貼區域名稱</span><input id="collageName" maxlength="50" placeholder="例如：Favorite Moments"></label><label class="field"><span>畫布比例</span><select id="collageRatio"><option value="4 / 5">直式 4:5</option><option value="16 / 9">橫式 16:9</option><option value="5 / 4">橫式 5:4</option><option value="1 / 1">正方形 1:1</option></select></label><label class="field"><span>自動排版</span><select id="collageLayout"><option value="equal4">四格平均排列</option><option value="equal3">三格平均排列</option><option value="heroLeft">左大右兩格</option><option value="heroTop">上方大圖、下方兩格</option><option value="heroRight">右大左兩格</option></select></label><p class="field-hint">建立後可把作品拖進格子；也能在每個格子間拖曳交換位置。作品原本在作品牆的排序不會改變。</p><div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveCollageBtn" type="button">建立拼貼 ✧</button></div></div></div>
+<div class="overlay" id="collageModal"><div class="dialog collage-dialog"><h2 id="collageModalTitle">Create a collage ✧</h2><label class="field"><span>拼貼區域名稱</span><input id="collageName" maxlength="50" placeholder="例如：Favorite Moments"></label><label class="field"><span>畫布比例</span><select id="collageRatio"><option value="4 / 5">直式 4:5</option><option value="16 / 9">橫式 16:9</option><option value="5 / 4">橫式 5:4</option><option value="1 / 1">正方形 1:1</option></select></label><label class="field"><span>自動排版</span><select id="collageLayout"><option value="equal4">十字四格</option><option value="equal3">三格長方平均</option><option value="equalLong4">四格長方平均</option><option value="heroLeft">左大右兩格</option><option value="heroRight">右大左兩格</option><option value="heroLeftFourRight">左一大格右四小格</option><option value="heroRightFourLeft">右一大格左四小格</option><option value="heroTop">上大下兩格</option><option value="heroTopFourBottom">上大下四小格</option><option value="heroBottomFourTop">下大上四小格</option></select></label><p class="field-hint">建立後直接點擊任一格子，貼上已上傳圖片的 HTTPS 網址即可加入；圖片可在預覽中拖曳裁切並縮放。</p><div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveCollageBtn" type="button">建立拼貼 ✧</button></div></div></div>
+<div class="overlay" id="collageImageModal"><div class="dialog collage-image-dialog"><h2 id="collageImageTitle">加入圖片 ✧</h2><label class="field"><span>已上傳圖片的 HTTPS 網址</span><input id="collageImageUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="url"></label><p class="field-hint" id="collageImageHint">貼上圖片直連網址，下面可以拖曳圖片調整顯示範圍。</p><div class="collage-crop-frame" id="collageCropFrame"><img id="collageCropImage" alt="圖片裁切預覽"></div><label class="field collage-zoom-field"><span>圖片縮放</span><input id="collageImageZoom" type="range" min="1" max="3" step="0.05" value="1"></label><div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveCollageImageBtn" type="button">放入格子 ✧</button></div></div></div>
 <div class="overlay" id="likesStatsModal"><div class="dialog likes-dialog"><h2>Little Hearts ♡</h2><p class="security-hint">這裡收藏訪客對作品留下的喜歡。</p><div class="likes-total"><strong id="likesTotal">0</strong><span>total hearts</span></div><div class="likes-ranking-title">MOST LOVED WORKS ✧</div><ol class="likes-ranking" id="likesRanking"><li class="likes-empty">還沒有收到愛心，慢慢來 ♡</li></ol><div class="actions"><button class="secondary close" type="button">完成</button></div></div></div>
 <div class="overlay" id="viewsStatsModal"><div class="dialog likes-dialog"><h2>Little Visits ✧</h2><p class="security-hint">看看這個小小作品集被造訪、被欣賞的次數。</p><div class="views-summary"><div class="likes-total"><strong id="siteViewTotal">0</strong><span>website visits</span></div><div class="likes-total"><strong id="workViewTotal">0</strong><span>artwork views</span></div></div><div class="likes-ranking-title">MOST VIEWED WORKS ✧</div><ol class="likes-ranking" id="viewsRanking"><li class="likes-empty">還沒有作品瀏覽紀錄 ♡</li></ol><div class="actions"><button class="secondary" id="resetViewsBtn" type="button">清除舊紀錄</button><button class="secondary close" type="button">完成</button></div></div></div>
 <div class="overlay" id="loginModal><div class="dialog"><h2>Welcome back ♡</h2><p style="font-size:12px;color:#947d87">只有管理員可以編輯這個小小作品集。</p><label class="field"><span>管理員帳號</span><input id="loginUser" autocomplete="username" placeholder="輸入管理員帳號"></label><label class="field"><span>管理員密碼</span><input id="loginPass" type="password" autocomplete="current-password" placeholder="輸入密碼"></label><p id="loginError" style="display:none;color:#b34d69;font-size:12px"></p><div class="actions"><button class="secondary close">取消</button><button class="primary" id="loginSubmit">登入</button></div></div></div>
@@ -351,7 +375,7 @@ function openCollageEditor(region=null){
  show('collageModal');
 }
 async function saveCollages(){await api('/api/collages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({collages})})}
-$('collageAddBtn').onclick=()=>{if(active==='All'){alert('請先選擇一個標籤，再新增拼貼區域喔！');return}openCollageEditor()};
+$('collageAddBtn').onclick=()=>{if(active==='All'){alert('請先選擇一個標籤，再增加區域喔！');return}openCollageEditor()};
 $('saveCollageBtn').onclick=async()=>{
  if(active==='All'&&!editingCollageId){alert('請先選擇一個標籤。');return}
  const name=$('collageName').value.trim()||'Little collage ✧';
@@ -359,11 +383,68 @@ $('saveCollageBtn').onclick=async()=>{
  else collages.push({id:crypto.randomUUID(),category:active,name,ratio:$('collageRatio').value,layout:$('collageLayout').value,items:[]});
  const btn=$('saveCollageBtn');btn.disabled=true;try{await saveCollages();hide();render()}catch(e){alert('拼貼設定儲存失敗：'+e.message)}finally{btn.disabled=false}
 };
+let editingCollageImage=null,collageCrop={x:50,y:50,scale:1},collageCropPointer=null;
+function collageImageInfo(item){
+ if(item&&typeof item==='object'&&typeof item.url==='string')return {url:item.url,x:Number(item.x??50),y:Number(item.y??50),scale:Number(item.scale??1)};
+ if(typeof item==='string'){const work=works.find(w=>w.id===item);if(work)return {url:work.url,x:50,y:50,scale:1,legacyId:item}}
+ return null;
+}
+function updateCollageCropPreview(){
+ const img=$('collageCropImage');if(!img)return;
+ img.style.objectPosition=collageCrop.x+'% '+collageCrop.y+'%';
+ img.style.transform='scale('+collageCrop.scale+')';
+ $('collageImageZoom').value=String(collageCrop.scale);
+}
+function openCollageImageEditor(region,slot,cell){
+ editingCollageImage={regionId:region.id,slot};
+ const current=collageImageInfo(region.items?.[slot]);
+ collageCrop={x:current?.x??50,y:current?.y??50,scale:current?.scale??1};
+ $('collageImageTitle').textContent=current?'調整拼貼圖片 ✧':'加入圖片 ✧';
+ $('collageImageUrl').value=current?.url||'';
+ $('collageImageHint').textContent='貼上已上傳圖片的 HTTPS 網址；在圖片上拖曳可調整取景，滑桿可縮放。';
+ const frame=$('collageCropFrame');
+ if(cell){const rect=cell.getBoundingClientRect();if(rect.width&&rect.height)frame.style.aspectRatio=rect.width+'/'+rect.height}
+ $('collageCropImage').src=current?.url||'';
+ $('collageCropImage').onerror=()=>{$('collageImageHint').textContent='目前無法載入這張圖片，請確認網址是公開可讀取的圖片直連。'};
+ $('collageCropImage').onload=()=>{$('collageImageHint').textContent='可以拖曳圖片調整取景，滑桿可縮放。'};
+ updateCollageCropPreview();show('collageImageModal');
+}
+$('collageImageUrl').addEventListener('input',()=>{
+ const value=$('collageImageUrl').value.trim();if(/^https:\/\//i.test(value)){$('collageCropImage').src=value}
+});
+$('collageImageZoom').addEventListener('input',e=>{collageCrop.scale=Number(e.target.value)||1;updateCollageCropPreview()});
+$('collageCropFrame').addEventListener('pointerdown',e=>{
+ if(!$('collageCropImage').src)return;
+ collageCropPointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:collageCrop.x,startY:collageCrop.y};
+ $('collageCropFrame').setPointerCapture(e.pointerId);e.preventDefault();
+});
+$('collageCropFrame').addEventListener('pointermove',e=>{
+ if(!collageCropPointer||collageCropPointer.id!==e.pointerId)return;
+ const rect=$('collageCropFrame').getBoundingClientRect();
+ collageCrop.x=Math.max(0,Math.min(100,collageCropPointer.startX+(e.clientX-collageCropPointer.x)/Math.max(1,rect.width)*100));
+ collageCrop.y=Math.max(0,Math.min(100,collageCropPointer.startY+(e.clientY-collageCropPointer.y)/Math.max(1,rect.height)*100));
+ updateCollageCropPreview();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(type=>$('collageCropFrame').addEventListener(type,()=>{collageCropPointer=null}));
+$('saveCollageImageBtn').onclick=async()=>{
+ const url=$('collageImageUrl').value.trim();
+ try{const parsed=new URL(url);if(parsed.protocol!=='https:'||!parsed.hostname.includes('.'))throw new Error('網址格式不正確')}
+ catch{alert('請貼上有效的 HTTPS 圖片直連網址喔。');return}
+ const region=collages.find(c=>c.id===editingCollageImage?.regionId);if(!region)return;
+ region.items=Array.isArray(region.items)?region.items:[];
+ while(region.items.length<=editingCollageImage.slot)region.items.push(null);
+ region.items[editingCollageImage.slot]={url:parsed.href,x:Math.round(collageCrop.x*10)/10,y:Math.round(collageCrop.y*10)/10,scale:Math.round(collageCrop.scale*100)/100};
+ const btn=$('saveCollageImageBtn');btn.disabled=true;
+ try{await saveCollages();hide();render()}catch(e){alert('圖片儲存失敗：'+e.message)}
+ finally{btn.disabled=false}
+};
 let draggedCollageItem=null;
 $('collageBoard').addEventListener('dragstart',e=>{
  const cell=e.target.closest('.collage-cell.is-filled');if(!isAdmin||!cell)return;
- draggedCollageItem={regionId:cell.dataset.regionId,workId:collages.find(c=>c.id===cell.dataset.regionId)?.items?.[Number(cell.dataset.slot)]};
- if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',draggedCollageItem.workId||'')}
+ const item=collages.find(c=>c.id===cell.dataset.regionId)?.items?.[Number(cell.dataset.slot)];
+ if(typeof item!=='string')return;
+ draggedCollageItem={regionId:cell.dataset.regionId,workId:item};
+ if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',item)}
 });
 $('collageBoard').addEventListener('dragover',e=>{const cell=e.target.closest('.collage-cell');if((draggedWorkId||draggedCollageItem)&&cell){e.preventDefault();cell.classList.add('is-over')}});
 $('collageBoard').addEventListener('dragleave',e=>{const cell=e.target.closest('.collage-cell');if(cell&&!cell.contains(e.relatedTarget))cell.classList.remove('is-over')});
@@ -385,34 +466,31 @@ function renderCollages(){
  if(active==='All')return;
  const list=collages.filter(c=>c.category===active);
  if(!list.length)return;
- const slotCount=layout=>layout==='equal4'?4:3;
+ const slotCount=layout=>({equal4:4,equal3:3,equalLong4:4,heroLeft:3,heroRight:3,heroTop:3,heroLeftFourRight:5,heroRightFourLeft:5,heroTopFourBottom:5,heroBottomFourTop:5}[layout]||4);
  list.forEach(region=>{
   const article=document.createElement('article');article.className='collage-region';article.dataset.regionId=region.id;
   const head=document.createElement('div');head.className='collage-region-head';
   const title=document.createElement('div');title.className='collage-region-title';title.textContent=region.name||'Little collage ✧';head.append(title);
   if(isAdmin){
    const actions=document.createElement('div');actions.className='collage-region-actions';
-   const picker=document.createElement('select');picker.setAttribute('aria-label','選擇要加入拼貼的作品');const empty=document.createElement('option');empty.value='';empty.textContent='選擇作品加入';picker.append(empty);
-   works.filter(w=>w.category===active).forEach(w=>{const opt=document.createElement('option');opt.value=w.id;opt.textContent=w.title||'Untitled';picker.append(opt)});
-   const add=document.createElement('button');add.type='button';add.textContent='加入';add.onclick=async()=>{if(!picker.value)return;region.items=Array.isArray(region.items)?region.items:[];region.items=region.items.filter(id=>id!==picker.value);region.items.push(picker.value);await saveCollages();render()};
    const edit=document.createElement('button');edit.type='button';edit.textContent='版面設定';edit.onclick=()=>openCollageEditor(region);
-   const del=document.createElement('button');del.type='button';del.textContent='刪除區域';del.onclick=async()=>{if(!confirm('確定刪除這個拼貼區域嗎？作品本身不會被刪除。'))return;collages=collages.filter(x=>x.id!==region.id);try{await saveCollages();render()}catch(e){alert('刪除失敗：'+e.message)}};
-   actions.append(picker,add,edit,del);head.append(actions);
+   const del=document.createElement('button');del.type='button';del.textContent='刪除區域';del.onclick=async()=>{if(!confirm('確定刪除這個拼貼區域嗎？'))return;collages=collages.filter(x=>x.id!==region.id);try{await saveCollages();render()}catch(e){alert('刪除失敗：'+e.message)}};
+   actions.append(edit,del);head.append(actions);
   }
-  const canvas=document.createElement('div');canvas.className='collage-canvas layout-'+(region.layout||'equal4');canvas.style.setProperty('--collage-ratio',(region.ratio||'4 / 5').replace(' / ',' / '));canvas.dataset.regionId=region.id;
-  const ids=Array.isArray(region.items)?region.items:[];const count=Math.max(slotCount(region.layout),ids.length);
+  const canvas=document.createElement('div');canvas.className='collage-canvas layout-'+(region.layout||'equal4');canvas.style.setProperty('--collage-ratio',region.ratio||'4 / 5');canvas.dataset.regionId=region.id;
+  const items=Array.isArray(region.items)?region.items:[];const count=Math.max(slotCount(region.layout),items.length);
   for(let i=0;i<count;i++){
-   const cell=document.createElement('div');cell.className='collage-cell'+(ids[i]?' is-filled':' is-empty');cell.dataset.regionId=region.id;cell.dataset.slot=String(i);cell.draggable=!!(isAdmin&&ids[i]);
-   if(ids[i]){
-    const work=works.find(w=>w.id===ids[i]);
-    if(work){const img=document.createElement('img');img.src=work.url;img.alt=work.title||'作品';img.loading='lazy';img.decoding='async';cell.append(img)}
-    else cell.textContent='作品已不存在';
-    if(isAdmin){const remove=document.createElement('button');remove.className='collage-remove';remove.type='button';remove.textContent='×';remove.title='從拼貼移除';remove.onclick=async e=>{e.stopPropagation();region.items=ids.filter((id,index)=>index!==i);await saveCollages();render()};cell.append(remove)}
-   }else cell.textContent='＋ 拖曳作品至此';
+   const item=collageImageInfo(items[i]);
+   const cell=document.createElement('div');cell.className='collage-cell'+(item?' is-filled':' is-empty');cell.dataset.regionId=region.id;cell.dataset.slot=String(i);cell.draggable=!!(isAdmin&&item?.legacyId);
+   if(item){
+    const img=document.createElement('img');img.src=item.url;img.alt='拼貼圖片';img.loading='lazy';img.decoding='async';img.style.objectPosition=item.x+'% '+item.y+'%';img.style.transform='scale('+item.scale+')';cell.append(img);
+    if(isAdmin){const remove=document.createElement('button');remove.className='collage-remove';remove.type='button';remove.textContent='×';remove.title='從拼貼移除';remove.onclick=async e=>{e.stopPropagation();region.items=items.filter((entry,index)=>index!==i);await saveCollages();render()};cell.append(remove)}
+   }else cell.textContent=isAdmin?'＋ 點擊加入圖片':'';
+   if(isAdmin)cell.addEventListener('click',e=>{if(e.target.closest('.collage-remove'))return;openCollageImageEditor(region,i,cell)});
    canvas.append(cell);
   }
   article.append(head,canvas);
-  if(isAdmin){const note=document.createElement('div');note.className='collage-empty-note';note.textContent='拖曳作品到格子中，或使用上方選單加入；作品牆原排序不受影響。';article.append(note)}
+  if(isAdmin){const note=document.createElement('div');note.className='collage-empty-note';note.textContent='點擊任一格子貼上圖片網址；拖曳圖片可調整取景，原作品牆不受影響。';article.append(note)}
   root.append(article);
  });
 }

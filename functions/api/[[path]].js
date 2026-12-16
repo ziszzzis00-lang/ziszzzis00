@@ -152,14 +152,23 @@ export async function onRequest(context) {
       let body; try { body = await request.json(); } catch { return json({ error: '拼貼資料格式錯誤' }, 400); }
       if (!Array.isArray(body.collages) || body.collages.length > 120) return json({ error: '拼貼區域數量無效' }, 400);
       const cfg = await settings(env); const validCategories = new Set(cfg.categories || []);
-      const validLayouts = new Set(['equal4', 'equal3', 'heroLeft', 'heroRight', 'heroTop']);
+      const validLayouts = new Set(['equal4', 'equal3', 'equalLong4', 'heroLeft', 'heroRight', 'heroTop', 'heroLeftFourRight', 'heroRightFourLeft', 'heroTopFourBottom', 'heroBottomFourTop']);
       const validRatios = new Set(['4 / 5', '16 / 9', '5 / 4', '1 / 1']);
       const existingRows = await env.DB.prepare('SELECT id FROM works').all();
       const existingIds = new Set((existingRows.results || []).map(row => row.id));
       const cleaned = [];
       for (const item of body.collages) {
         if (!item || typeof item.id !== 'string' || !validCategories.has(item.category) || !validLayouts.has(item.layout) || !validRatios.has(item.ratio)) continue;
-        const ids = Array.isArray(item.items) ? [...new Set(item.items.filter(id => typeof id === 'string' && existingIds.has(id)))].slice(0, 20) : [];
+        const ids = Array.isArray(item.items) ? item.items.slice(0, 20).map(entry => {
+          if (typeof entry === 'string' && existingIds.has(entry)) return entry;
+          if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+            const url = imageUrl(entry.url);
+            if (!url) return null;
+            const clamp = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
+            return { url, x: clamp(entry.x, 50, 0, 100), y: clamp(entry.y, 50, 0, 100), scale: clamp(entry.scale, 1, 1, 3) };
+          }
+          return null;
+        }).filter(Boolean) : [];
         cleaned.push({ id: item.id.slice(0, 80), category: item.category, name: String(item.name || 'Little collage ✧').slice(0, 50), ratio: item.ratio, layout: item.layout, items: ids });
       }
       cfg.collages = cleaned;
