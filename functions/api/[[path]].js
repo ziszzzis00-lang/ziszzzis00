@@ -93,14 +93,19 @@ export async function onRequest(context) {
       const body = await request.json();
       const workId = String(body.workId || '').slice(0, 80);
       const voterId = String(body.voterId || '');
+      const action = body.action === 'unlike' ? 'unlike' : 'like';
       if (!workId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId)) return json({ error: '無效的愛心資料' }, 400);
       const work = await env.DB.prepare('SELECT id FROM works WHERE id = ?').bind(workId).first();
       if (!work) return json({ error: '找不到這件作品' }, 404);
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
       const voterHash = await sha256(voterId);
-      await env.DB.prepare('INSERT OR IGNORE INTO work_likes (work_id, voter_hash, created_at) VALUES (?, ?, ?)').bind(workId, voterHash, Date.now()).run();
+      if (action === 'unlike') {
+        await env.DB.prepare('DELETE FROM work_likes WHERE work_id = ? AND voter_hash = ?').bind(workId, voterHash).run();
+      } else {
+        await env.DB.prepare('INSERT OR IGNORE INTO work_likes (work_id, voter_hash, created_at) VALUES (?, ?, ?)').bind(workId, voterHash, Date.now()).run();
+      }
       const count = await env.DB.prepare('SELECT COUNT(*) AS likes FROM work_likes WHERE work_id = ?').bind(workId).first();
-      return json({ ok: true, likes: Number(count?.likes || 0) });
+      return json({ ok: true, liked: action === 'like', likes: Number(count?.likes || 0) });
     }
     if (path === 'likes/stats' && request.method === 'GET') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
