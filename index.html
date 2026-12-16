@@ -653,7 +653,7 @@ function renderCollages(){
    canvas.append(cell);
   }
   article.append(head);article.append(canvas);
-  if(isAdmin){const note=document.createElement('div');note.className='collage-empty-note';note.textContent='點擊任一格子貼上圖片網址；拖曳圖片可調整取景，原作品牆不受影響。';article.append(note)}
+  
   root.append(article);canvas.querySelectorAll('.collage-cell.is-filled').forEach(cell=>{const item=collageImageInfo(items[Number(cell.dataset.slot)]);if(item)setPanImage(cell.querySelector('img'),cell,item)});
  });
 }
