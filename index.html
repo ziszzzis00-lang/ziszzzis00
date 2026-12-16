@@ -473,7 +473,6 @@ async function removeCollageFromOrder(regionId){
  const isAll=active==='All';
  const region=collages.find(item=>item.id===regionId);
  if(!region)return;
- if(!confirm(isAll?'確定要將這個區域從 All 移除嗎？原標籤中的區域會保留。':'確定刪除這個拼貼區域嗎？原本作品牆的圖片與排序不會受到影響。'))return;
  const previousCollages=[...collages],previousAll=[...allCollageOrder],previousCategories={...categoryCollageOrder};
  if(isAll){allCollageOrder=allCollageOrder.filter(id=>id!==regionId)}
  else{collages=collages.filter(item=>item.id!==regionId);allCollageOrder=allCollageOrder.filter(id=>id!==regionId);Object.keys(categoryCollageOrder).forEach(category=>categoryCollageOrder[category]=(categoryCollageOrder[category]||[]).filter(id=>id!==regionId))}
