@@ -789,7 +789,7 @@ function renderCollages(){
  if(!list.length)return;
  const slotCount=layout=>({banner:1,equal4:4,equal3:3,equalLong4:4,heroLeft:3,heroRight:3,heroTop:3,heroLeftFourRight:5,heroRightFourLeft:5,heroTopFourBottom:5,heroBottomFourTop:5}[layout]||4);
  list.forEach(region=>{
-  const article=document.createElement('article');article.className='collage-region'+(region.layout==='banner'?' collage-region-banner':region.layout==='text'?' collage-region-text':'');article.dataset.regionId=region.id;article.draggable=!!isAdmin;
+  const article=document.createElement('article');article.className='collage-region'+(region.layout==='banner'?' collage-region-banner':'');article.dataset.regionId=region.id;article.draggable=!!isAdmin;
   const head=document.createElement('div');head.className='collage-region-head';
   const title=document.createElement('div');title.className='collage-region-title';const regionName=document.createElement('span');regionName.textContent=region.name||'Little collage ✧';title.append(regionName);appendInlineAnnotations(title,region.description,region.credits);if(region.layout!=='banner')head.append(title);
   if(isAdmin){
@@ -797,13 +797,6 @@ function renderCollages(){
    const edit=document.createElement('button');edit.type='button';edit.textContent='版面設定';edit.onclick=()=>openCollageEditor(region);
    if(active==='All'){const remove=document.createElement('button');remove.type='button';remove.textContent='從 All 移除';remove.onclick=async()=>{const previous=[...allCollageOrder];allCollageOrder=allCollageOrder.filter(id=>id!==region.id);try{await saveCollages();render()}catch(e){allCollageOrder=previous;alert('移除失敗：'+e.message)}};actions.append(edit,remove)}else{const del=document.createElement('button');del.type='button';del.textContent='刪除區域';del.onclick=async()=>{if(!confirm('確定刪除這個拼貼區域嗎？原本作品牆的圖片與排序不會受到影響。'))return;const previous=[...collages],previousOrder=[...allCollageOrder],previousCategoryOrders={...categoryCollageOrder};collages=collages.filter(x=>x.id!==region.id);allCollageOrder=allCollageOrder.filter(id=>id!==region.id);Object.keys(categoryCollageOrder).forEach(cat=>categoryCollageOrder[cat]=(categoryCollageOrder[cat]||[]).filter(id=>id!==region.id));try{await saveCollages();render()}catch(e){collages=previous;allCollageOrder=previousOrder;categoryCollageOrder=previousCategoryOrders;alert('刪除失敗：'+e.message)}};actions.append(edit,del)}
    head.append(actions);
-  }
-  if(region.layout==='text'){
-   const colorOnly=region.textMode==='color';const card=document.createElement('div');card.className='text-region-card text-size-'+(region.textSize||'medium')+' text-orientation-'+(region.textOrientation||'horizontal')+' text-scale-'+(region.textScale||'normal')+' text-weight-'+(region.textWeight||'normal')+' text-align-'+(region.textAlign||'left')+' text-theme-'+(region.textTheme||'cream')+(colorOnly?' text-color-only':'');if(region.textTheme==='custom')card.style.background=region.textCustomColor||'#f5eee7';article.classList.add('text-card-size-'+(region.textSize||'medium'),'text-card-'+(region.textOrientation||'horizontal'));
-   const kicker=document.createElement('div');kicker.className='text-region-preview-kicker';kicker.textContent=region.name&&region.name!=='文字卡片'?'✧ '+region.name.toUpperCase():'';
-   const heading=document.createElement('div');heading.className='text-region-preview-heading';appendMixedText(heading,region.textHeading||'',textRegionFontStack('zh',region.textFontZh||'zh-serif'),textRegionFontStack('en',region.textFontEn||'en-serif'));
-   const body=document.createElement('div');body.className='text-region-preview-body';appendMixedText(body,region.textBody||'',textRegionFontStack('zh',region.textFontZh||'zh-serif'),textRegionFontStack('en',region.textFontEn||'en-serif'));
-   if(!colorOnly)card.append(kicker,heading,body);article.append(head,card);root.append(article);return;
   }
   const canvas=document.createElement('div');canvas.className='collage-canvas layout-'+(region.layout||'equal4');canvas.style.setProperty('--collage-ratio',region.ratio||'4 / 5');canvas.dataset.regionId=region.id;
   const items=Array.isArray(region.items)?region.items:[];const count=Math.max(slotCount(region.layout),items.length);
