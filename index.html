@@ -460,7 +460,7 @@ function renderCollageOrderList(){
  if(!list.length){root.innerHTML='<p class="field-hint">這個標籤目前還沒有區域。</p>';return}
  list.forEach((region,index)=>{
   const row=document.createElement('div');row.className='collage-order-item';
-  const name=document.createElement('span');name.className='collage-order-name';name.textContent=region.name||'Little collage ✧';
+  const name=document.createElement('span');name.className='collage-order-name';name.textContent=region.layout==='banner'?'16:2':(region.name||'Little collage ✧');
   const up=document.createElement('button');up.type='button';up.className='collage-order-move';up.textContent='↑';up.title='往上移';up.disabled=index===0;
   const down=document.createElement('button');down.type='button';down.className='collage-order-move';down.textContent='↓';down.title='往下移';down.disabled=index===list.length-1;
   up.onclick=()=>moveCollageRegion(index,-1);down.onclick=()=>moveCollageRegion(index,1);
