@@ -94,7 +94,17 @@ export async function onRequest(context) {
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run();
       const likeTotal = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) + (SELECT COUNT(*) FROM collage_slot_likes) AS total').first();
       const visuals = data.workVisuals && typeof data.workVisuals === 'object' ? data.workVisuals : {};
-      return json({ ...data, totalLikes: Number(likeTotal?.total || 0), works: workRows.map(w => ({ ...w, ...(visuals[w.id] || {}), url: publicImageUrl(w.image_key) })) });
+      const admin = await isAdmin(request, env);
+      const privateCategories = Array.isArray(data.privateCategories) ? data.privateCategories : [];
+      const visibleWorkRows = admin ? workRows : workRows.filter(w => !privateCategories.includes(w.category));
+      const visibleCollages = admin ? (data.collages || []) : (data.collages || []).filter(item => !privateCategories.includes(item.category));
+      const visibleCategories = admin ? (data.categories || []) : (data.categories || []).filter(category => !privateCategories.includes(category));
+      const visibleIds = new Set(visibleWorkRows.map(w => w.id));
+      const visibleCollageIds = new Set(visibleCollages.map(item => item.id));
+      const visibleTheme = { ...(data.theme || {}), overrides: Object.fromEntries(Object.entries((data.theme || {}).overrides || {}).filter(([category]) => admin || !privateCategories.includes(category))) };
+      const response = { ...data, categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: visibleWorkRows.map(w => ({ ...w, ...(visuals[w.id] || {}), url: publicImageUrl(w.image_key) })) };
+      if (!admin) delete response.privateCategories;
+      return json(response);
     }
     if (path === 'views' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
@@ -228,7 +238,7 @@ export async function onRequest(context) {
       const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
       profile.avatarColor = cleanImageColor(profile.avatarColor);
       if (profile.avatar && !imageUrl(profile.avatar) && !String(profile.avatar).startsWith('/api/image/')) return json({ error: '頭像必須使用有效的 HTTPS 圖片網址。' }, 400);
-      const previous = await settings(env); const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], categoryOrders: previous.categoryOrders && typeof previous.categoryOrders === 'object' ? previous.categoryOrders : {}, workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {} };
+      const previous = await settings(env); const nextCategories = Array.isArray(body.categories) ? body.categories.slice(0, 80) : []; const privateCategories = Array.isArray(body.privateCategories) ? [...new Set(body.privateCategories.filter(category => typeof category === 'string' && category !== 'All' && nextCategories.includes(category)))].slice(0, 80) : (Array.isArray(previous.privateCategories) ? previous.privateCategories : []); const value = { categories: nextCategories, privateCategories, profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], categoryOrders: previous.categoryOrders && typeof previous.categoryOrders === 'object' ? previous.categoryOrders : {}, workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {} };
       await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run();
       if (Array.isArray(body.works)) { for (const w of body.works.slice(0, 500)) if (w && typeof w.id === 'string' && typeof w.category === 'string') await env.DB.prepare('UPDATE works SET category = ? WHERE id = ?').bind(w.category.slice(0, 60), w.id).run(); }
       return json({ ok: true });
