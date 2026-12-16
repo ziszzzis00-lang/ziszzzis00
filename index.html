@@ -303,11 +303,11 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .crop-grid-toggle[aria-pressed="true"],.crop-grid-tone{border-color:#e6b5c8;background:linear-gradient(110deg,#fff0f5,#edf8f1);color:#946b7d}
 .crop-grid-toggle[aria-pressed="true"]{box-shadow:0 3px 10px rgba(214,164,185,.14)}
 /* Floating color studio: always above the editor, movable like a desktop tool panel. */
-#colorStudioModal{z-index:10000!important;justify-content:flex-start;align-items:flex-start;padding:0;background:transparent;pointer-events:none}
-#colorStudioModal .color-studio-dialog{position:fixed;left:22px;top:22px;margin:0;transform:none;width:min(440px,calc(100vw - 32px));max-width:440px;max-height:calc(100vh - 44px);overflow:auto;pointer-events:auto;box-shadow:0 18px 55px rgba(73,52,61,.24);border:1px solid rgba(255,255,255,.94)}
+#colorStudioModal{z-index:10000!important;justify-content:flex-start;align-items:flex-start;padding:0;background:transparent;pointer-events:auto}
+#colorStudioModal .color-studio-dialog{position:fixed;left:auto;right:22px;top:50%;margin:0;transform:translateY(-50%);width:min(440px,calc(100vw - 32px));max-width:440px;max-height:calc(100vh - 44px);overflow:auto;pointer-events:auto;box-shadow:0 18px 55px rgba(73,52,61,.24);border:1px solid rgba(255,255,255,.94)}
 #colorStudioModal .color-studio-dialog h2{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;padding:2px 0 8px;border-bottom:1px solid #f0e5e9}
 #colorStudioModal .color-studio-dialog h2:active{cursor:grabbing}
-@media(max-width:620px){#colorStudioModal .color-studio-dialog{left:12px;top:12px;width:calc(100vw - 24px);max-height:calc(100vh - 24px)}}
+@media(max-width:620px){#colorStudioModal .color-studio-dialog{right:12px;top:50%;width:calc(100vw - 24px);max-height:calc(100vh - 24px)}}
 .color-studio-dialog{max-width:440px}.color-preset-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 16px}.color-preset{border:1px solid var(--line);border-radius:11px;padding:9px 7px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}.color-preset.selected{border-color:#d99ab2;background:linear-gradient(110deg,#fff0f5,#edf8f1);color:#946b7d}.color-studio-controls{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}.color-range-field{margin:0 0 7px}.color-range-field>span{display:flex;justify-content:space-between}.color-range-field b{font-size:11px;color:#a47789;font-weight:600}.color-studio-open{width:100%;margin:5px 0 10px;font-size:12px}@media(max-width:420px){.color-studio-controls{grid-template-columns:1fr}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
@@ -659,7 +659,7 @@ function setColorDraft(t,v){const c=normalizeImageColor(v);if(t==='work')workCro
 function refreshColorTarget(t){if(t==='work')updateWorkCropPreview();else if(t==='editWork')updateEditWorkCropPreview();else if(t==='collage')updateCollageCropPreview();else updateAvatarEditor()}
 function syncColorStudio(){const c=normalizeImageColor(getColorDraft(colorStudioTarget));document.querySelectorAll('[data-color-control]').forEach(el=>{el.value=c[el.dataset.colorControl];const o=$('colorValue_'+el.dataset.colorControl);if(o)o.textContent=c[el.dataset.colorControl]+(el.dataset.colorControl==='exposure'?' EV':el.dataset.colorControl==='hue'?'°':el.dataset.colorControl==='temperature'?'':'%')});refreshColorTarget(colorStudioTarget)}
 function renderColorPresets(){const root=$('colorPresetList');root.innerHTML='';imageColorPresets.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='color-preset'+(i===colorStudioPreset?' selected':'');b.textContent=p.name;b.onclick=()=>{colorStudioPreset=i;setColorDraft(colorStudioTarget,p.values);syncColorStudio();renderColorPresets()};root.append(b)})}
-function openColorStudio(t){colorStudioTarget=t;colorStudioPreset=-1;syncColorStudio();renderColorPresets();const panel=$('colorStudioModal').querySelector('.color-studio-dialog');panel.style.left=window.innerWidth<=620?'12px':'22px';panel.style.top=window.innerWidth<=620?'12px':'22px';show('colorStudioModal')}
+function openColorStudio(t){colorStudioTarget=t;colorStudioPreset=-1;syncColorStudio();renderColorPresets();const panel=$('colorStudioModal').querySelector('.color-studio-dialog');panel.style.left='auto';panel.style.right=window.innerWidth<=620?'12px':'22px';panel.style.top='50%';panel.style.transform='translateY(-50%)';show('colorStudioModal')}
 /* Drag the floating color panel by its title bar; keep it within the visible screen. */
 (()=>{
  const panel=$('colorStudioModal').querySelector('.color-studio-dialog');
@@ -678,7 +678,7 @@ function openColorStudio(t){colorStudioTarget=t;colorStudioPreset=-1;syncColorSt
   const maxTop=Math.max(0,window.innerHeight-panel.offsetHeight);
   const left=Math.max(0,Math.min(maxLeft,drag.left+e.clientX-drag.startX));
   const top=Math.max(0,Math.min(maxTop,drag.top+e.clientY-drag.startY));
-  panel.style.left=left+'px';panel.style.top=top+'px';
+  panel.style.left=left+'px';panel.style.right='auto';panel.style.top=top+'px';panel.style.transform='none';
  });
  const stop=e=>{if(drag&&e.pointerId===drag.pointerId)drag=null};
  handle.addEventListener('pointerup',stop);
