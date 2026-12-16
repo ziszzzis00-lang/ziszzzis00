@@ -435,24 +435,11 @@ function openCollagePreview(region,item){
  $('largeCaption').replaceChildren();syncCollageHeart(heart,region,item);
  show('imageModal');if(large.complete&&large.naturalWidth)setPanImage(large,large,visual);
 }
-const collageLikePending=new Set();
 async function likeCollageImage(region,item,button){
- const key=collageLikeKey(region,item);if(collageLikePending.has(key))return;
- const wasLiked=hasLiked(key),oldLikes=Number(item.likes)||0,delta=wasLiked?-1:1;
- collageLikePending.add(key);
- if(wasLiked)unmarkLiked(key);else markLiked(key);
- item.likes=Math.max(0,oldLikes+delta);totalLikes=Math.max(0,totalLikes+delta);
- $('totalLikes').textContent=totalLikes;syncCollageHeart(button,region,item);
- button.classList.remove('heart-pop');void button.offsetWidth;button.classList.add('heart-pop');
- try{
-  const result=await api('/api/likes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'collage',regionId:region.id,imageUrl:item.url,voterId:getVoterId(),action:wasLiked?'unlike':'like'})});
-  item.likes=Number(result.likes)||0;syncCollageHeart(button,region,item);
- }catch(err){
-  if(wasLiked)markLiked(key);else unmarkLiked(key);
-  item.likes=oldLikes;totalLikes=Math.max(0,totalLikes-delta);$('totalLikes').textContent=totalLikes;
-  syncCollageHeart(button,region,item);
-  alert(err.message);
- }finally{collageLikePending.delete(key)}
+ const key=collageLikeKey(region,item),wasLiked=hasLiked(key);button.disabled=true;
+ try{const result=await api('/api/likes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'collage',regionId:region.id,imageUrl:item.url,voterId:getVoterId(),action:wasLiked?'unlike':'like'})});
+ if(wasLiked)unmarkLiked(key);else markLiked(key);item.likes=result.likes;totalLikes=Math.max(0,totalLikes+(wasLiked?-1:1));$('totalLikes').textContent=totalLikes;syncCollageHeart(button,region,item);
+ }catch(err){alert(err.message)}finally{button.disabled=false}
 }
 async function likeWork(w,button){const wasLiked=hasLiked(w.id);button.disabled=true;try{const result=await api('/api/likes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:w.id,voterId:getVoterId(),action:wasLiked?'unlike':'like'})});if(wasLiked)unmarkLiked(w.id);else markLiked(w.id);w.likes=result.likes;totalLikes=Math.max(0,totalLikes+(wasLiked?-1:1));$('totalLikes').textContent=totalLikes;document.querySelectorAll('.work-heart[data-work-id]').forEach(b=>{if(b.dataset.workId===w.id)syncHeartButton(b,w)});if(previewWork?.id===w.id)syncHeartButton($('largeHeartBtn'),w);button.classList.add('heart-pop');setTimeout(()=>button.classList.remove('heart-pop'),520)}catch(err){alert(err.message)}finally{button.disabled=false}}
 $('largeHeartBtn').onclick=e=>{e.stopPropagation();if(previewCollage)likeCollageImage(previewCollage.region,previewCollage.item,$('largeHeartBtn'));else if(previewWork)likeWork(previewWork,$('largeHeartBtn'))};
@@ -775,7 +762,7 @@ function renderCollages(){
    }else cell.textContent=isAdmin?'＋ 點擊加入圖片':'';
    if(item){
     cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label','點擊查看大圖');
-    const openThisCollageImage=e=>{if(e)e.stopPropagation();openCollagePreview(region,item)};cell.onclick=e=>{if(e.target.closest('button'))return;openThisCollageImage(e)};img.addEventListener('click',openThisCollageImage);
+    cell.onclick=e=>{if(e.target.closest('button'))return;openCollagePreview(region,item)};
     cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCollagePreview(region,item)}};
     const heart=document.createElement('button');heart.type='button';heart.className='collage-thumb-heart';heart.innerHTML='<span class="heart-icon">♡</span><span class="heart-count">0</span>';heart.setAttribute('aria-label','喜歡這張拼貼圖片');syncCollageHeart(heart,region,item);heart.onclick=e=>{e.stopPropagation();likeCollageImage(region,item,heart)};cell.append(heart);
     if(isAdmin){const editImage=document.createElement('button');editImage.type='button';editImage.className='collage-image-edit';editImage.textContent='✎';editImage.title='編輯拼貼圖片';editImage.setAttribute('aria-label','編輯拼貼圖片');editImage.onclick=e=>{e.stopPropagation();openCollageImageEditor(region,i,cell)};cell.append(editImage)}
