@@ -141,6 +141,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 }
 body:not(.editing) #collageAddBtn,body:not(.editing) #collageOrderBtn{display:none!important}
 
+/* Mobile: stack region sorting directly above the add-region control. */
+@media(max-width:620px){
+ .intro-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:8px;row-gap:6px;align-items:center}
+ .intro-actions .gallery-intro{grid-column:1;grid-row:1 / span 3;min-width:0}
+ .intro-actions .collage-order-button{grid-column:2;grid-row:1;justify-self:stretch;margin:0;min-width:82px;text-align:center}
+ .intro-actions .collage-add-button{grid-column:2;grid-row:2;justify-self:stretch;margin:0}
+ .intro-actions #uploadBtn{grid-column:2;grid-row:3;justify-self:stretch;margin:0}
+}
+ 
 /* Soft Japanese-style handwritten lettering for the art diary cover */
 .gallery-intro h2{
  font-family:'Klee One',cursive;
