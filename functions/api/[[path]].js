@@ -93,6 +93,8 @@ export async function onRequest(context) {
     }
     if (path === 'views' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
+      // Admin previewing or browsing their own site should not inflate public view counts.
+      if (await isAdmin(request, env)) return json({ ok: true, ignored: true });
       let body; try { body = await request.json(); } catch { return json({ error: '瀏覽資料格式錯誤' }, 400); }
       const workId = body.workId ? String(body.workId).slice(0, 80) : null;
       if (workId) {
