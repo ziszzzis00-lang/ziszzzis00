@@ -155,8 +155,8 @@ export async function onRequest(context) {
       let body; try { body = await request.json(); } catch { return json({ error: '拼貼資料格式錯誤' }, 400); }
       if (!Array.isArray(body.collages) || body.collages.length > 120) return json({ error: '拼貼區域數量無效' }, 400);
       const cfg = await settings(env); const validCategories = new Set(cfg.categories || []);
-      const validLayouts = new Set(['equal4', 'equal3', 'equalLong4', 'heroLeft', 'heroRight', 'heroTop', 'heroLeftFourRight', 'heroRightFourLeft', 'heroTopFourBottom', 'heroBottomFourTop']);
-      const validRatios = new Set(['4 / 5', '3 / 4', '2 / 3', '9 / 16', '16 / 9', '4 / 3', '3 / 2', '5 / 4', '1 / 1']);
+      const validLayouts = new Set(['equal4', 'equal3', 'equalLong4', 'heroLeft', 'heroRight', 'heroTop', 'heroLeftFourRight', 'heroRightFourLeft', 'heroTopFourBottom', 'heroBottomFourTop', 'banner']);
+      const validRatios = new Set(['4 / 5', '3 / 4', '2 / 3', '9 / 16', '16 / 9', '4 / 3', '3 / 2', '5 / 4', '1 / 1', '16 / 2']);
       const existingRows = await env.DB.prepare('SELECT id FROM works').all();
       const existingIds = new Set((existingRows.results || []).map(row => row.id));
       const cleaned = [];
@@ -178,6 +178,13 @@ export async function onRequest(context) {
       cfg.collages = cleaned;
       const validCollageIds = new Set(cleaned.map(item => item.id));
       cfg.allOrder = Array.isArray(body.allOrder) ? [...new Set(body.allOrder.filter(id => typeof id === 'string' && validCollageIds.has(id)))].slice(0, 120) : (Array.isArray(cfg.allOrder) ? cfg.allOrder.filter(id => validCollageIds.has(id)) : []);
+      const categoryOrders = body.categoryOrders && typeof body.categoryOrders === 'object' && !Array.isArray(body.categoryOrders) ? body.categoryOrders : (cfg.categoryOrders || {});
+      cfg.categoryOrders = {};
+      for (const category of validCategories) {
+        const validIds = new Set(cleaned.filter(item => item.category === category).map(item => item.id));
+        const order = Array.isArray(categoryOrders[category]) ? categoryOrders[category] : [];
+        cfg.categoryOrders[category] = [...new Set(order.filter(id => typeof id === 'string' && validIds.has(id)))].slice(0, 120);
+      }
       await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
       return json({ ok: true, count: cleaned.length });
     }
@@ -187,7 +194,7 @@ export async function onRequest(context) {
       const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
       profile.avatarColor = cleanImageColor(profile.avatarColor);
       if (profile.avatar && !imageUrl(profile.avatar) && !String(profile.avatar).startsWith('/api/image/')) return json({ error: '頭像必須使用有效的 HTTPS 圖片網址。' }, 400);
-      const previous = await settings(env); const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {} };
+      const previous = await settings(env); const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], categoryOrders: previous.categoryOrders && typeof previous.categoryOrders === 'object' ? previous.categoryOrders : {}, workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {} };
       await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run();
       if (Array.isArray(body.works)) { for (const w of body.works.slice(0, 500)) if (w && typeof w.id === 'string' && typeof w.category === 'string') await env.DB.prepare('UPDATE works SET category = ? WHERE id = ?').bind(w.category.slice(0, 60), w.id).run(); }
       return json({ ok: true });
