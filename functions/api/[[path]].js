@@ -145,7 +145,7 @@ export async function onRequest(context) {
       if (!img) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。圖片需先上傳到公開圖床。' }, 400);
       const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
       await env.DB.prepare('INSERT INTO works (id, title, category, ratio, image_key, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, String(form.get('title') || '').slice(0, 120), category, ['1 / 1', '4 / 5', '5 / 4', '3 / 4', '4 / 3', '2 / 3', '3 / 2', '16 / 9', '9 / 16'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1', img, Date.now()).run();
-      const cfg = await settings(env); if (!cfg.categories.includes(category)) cfg.categories.push(category); const currentRows = await env.DB.prepare('SELECT id FROM works ORDER BY created_at DESC').all(); cfg.workOrder = (currentRows.results || []).map(row => row.id); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      const cfg = await settings(env); if (!cfg.categories.includes(category)) cfg.categories.push(category); const currentRows = await env.DB.prepare('SELECT id FROM works ORDER BY created_at DESC').all(); const currentIds = (currentRows.results || []).map(row => row.id); const previousOrder = Array.isArray(cfg.workOrder) ? cfg.workOrder : []; cfg.workOrder = [id, ...previousOrder.filter(workId => workId !== id && currentIds.includes(workId)), ...currentIds.filter(workId => workId !== id && !previousOrder.includes(workId))]; await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
       return json({ ok: true, id });
     }
     if (path === 'works' && request.method === 'PUT') {
