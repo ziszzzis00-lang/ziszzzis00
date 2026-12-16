@@ -476,18 +476,24 @@ function openCollageImageEditor(region,slot,cell){
  const cellRect=cell?.getBoundingClientRect();
  collageCropAspectRatio=cellRect?.width&&cellRect?.height?cellRect.width/cellRect.height:1;
  frame.style.aspectRatio=String(collageCropAspectRatio);
- $('collageCropImage').src=current?.url||'';
- $('collageCropImage').onerror=()=>{$('collageImageHint').textContent='目前無法載入這張圖片，請確認網址是公開可讀取的圖片直連。'};
- $('collageCropImage').onload=()=>{$('collageImageHint').textContent='可以拖曳圖片調整取景，滑桿可縮放。';fitCollageCropFrame();updateCollageCropPreview()};
+ const cropImage=$('collageCropImage');
+ cropImage.onload=()=>{$('collageImageHint').textContent='可以拖曳圖片調整取景，滑桿可縮放。';fitCollageCropFrame();updateCollageCropPreview()};
+ cropImage.onerror=()=>{$('collageImageHint').textContent='目前無法載入這張圖片，請確認網址是公開可讀取的圖片直連。'};
+ cropImage.removeAttribute('src');
  show('collageImageModal');
- requestAnimationFrame(()=>{fitCollageCropFrame();updateCollageCropPreview()});
+ requestAnimationFrame(()=>{
+  fitCollageCropFrame();
+  if(cropImage.complete&&cropImage.naturalWidth)updateCollageCropPreview();
+ });
+ if(current?.url)cropImage.src=current.url;
 }
 $('collageImageUrl').addEventListener('input',()=>{
  const value=$('collageImageUrl').value.trim();if(/^https:\/\//i.test(value)){$('collageCropImage').src=value}
 });
 $('collageImageZoom').addEventListener('input',e=>{collageCrop.scale=Number(e.target.value)||1;updateCollageCropPreview()});$('collageImageFilter').addEventListener('change',e=>{collageCrop.filter=e.target.value;updateCollageCropPreview()});
 $('collageCropFrame').addEventListener('pointerdown',e=>{
- if(!$('collageCropImage').src)return;
+ const cropImage=$('collageCropImage');
+ if(!cropImage.src||!cropImage.complete||!cropImage.naturalWidth)return;
  collageCropPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
  $('collageCropFrame').setPointerCapture(e.pointerId);e.preventDefault();
 });
