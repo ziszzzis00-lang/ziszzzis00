@@ -126,6 +126,8 @@ export async function onRequest(context) {
     if (path === 'likes' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
       const body = await request.json();
+      const voterId = String(body.voterId || '');
+      const action = body.action === 'unlike' ? 'unlike' : 'like';
       if(body.kind==='collage'){
         const regionId=String(body.regionId||'').slice(0,80),normalizedUrl=imageUrl(body.imageUrl);
         if(!regionId||!normalizedUrl||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId))return json({error:'無效的拼貼愛心資料'},400);
@@ -141,8 +143,6 @@ export async function onRequest(context) {
         return json({ok:true,liked:action==='like',likes:Number(count?.likes||0)});
       }
       const workId = String(body.workId || '').slice(0, 80);
-      const voterId = String(body.voterId || '');
-      const action = body.action === 'unlike' ? 'unlike' : 'like';
       if (!workId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId)) return json({ error: '無效的愛心資料' }, 400);
       const work = await env.DB.prepare('SELECT id FROM works WHERE id = ?').bind(workId).first();
       if (!work) return json({ error: '找不到這件作品' }, 404);
