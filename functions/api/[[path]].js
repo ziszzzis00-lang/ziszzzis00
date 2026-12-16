@@ -173,7 +173,7 @@ export async function onRequest(context) {
           }
           return null;
         }) : [];
-        cleaned.push({ id: item.id.slice(0, 80), category: item.category, name: String(item.name || 'Little collage ✧').slice(0, 50), ratio: item.ratio, layout: item.layout, items: ids });
+        cleaned.push({ id: item.id.slice(0, 80), category: item.category, name: String(item.name || 'Little collage ✧').slice(0, 50), description: String(item.description || '').trim().slice(0, 1500), credits: String(item.credits || '').trim().slice(0, 300), ratio: item.ratio, layout: item.layout, items: ids });
       }
       cfg.collages = cleaned;
       const validCollageIds = new Set(cleaned.map(item => item.id));
