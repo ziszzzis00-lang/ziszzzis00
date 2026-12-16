@@ -243,7 +243,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 @media(max-width:700px){.collage-board{order:1;width:100%;gap:14px;margin-bottom:8px}.collage-region{padding:9px;border-radius:16px}.collage-region-head{align-items:flex-start;flex-direction:column}.collage-region-actions{width:100%}.collage-region-actions select{max-width:none;flex:1;min-width:0}.collage-canvas{gap:5px;padding:4px}.collage-region-title{font-size:14px}.grid{order:2}}
 
 /* Direct URL collage cells and in-place crop editor. */
-.collage-add-button{width:38px;height:38px;padding:0;border-radius:50%;font-size:23px;display:inline-grid;place-items:center;line-height:1}
+.collage-add-button{position:relative;width:38px;height:38px;min-width:38px;flex:0 0 38px;padding:0!important;margin:0;box-sizing:border-box;border-radius:50%;font-size:0!important;line-height:0;display:inline-flex;align-items:center;justify-content:center;text-align:center;vertical-align:middle;overflow:hidden}.collage-add-button::before{content:'';display:block;width:16px;height:16px;background:linear-gradient(#fff,#fff) center/2px 16px no-repeat,linear-gradient(#fff,#fff) center/16px 2px no-repeat;flex:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .collage-canvas.layout-equalLong4{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
 .collage-canvas.layout-heroLeftFourRight,.collage-canvas.layout-heroRightFourLeft{grid-template-columns:1.2fr .82fr;grid-template-rows:repeat(4,minmax(0,1fr))}
 .collage-canvas.layout-heroLeftFourRight .collage-cell:first-child{grid-row:1 / span 4}
@@ -435,15 +435,30 @@ $('collageCropFrame').addEventListener('pointermove',e=>{
 ['pointerup','pointercancel','lostpointercapture'].forEach(type=>$('collageCropFrame').addEventListener(type,()=>{collageCropPointer=null}));
 $('saveCollageImageBtn').onclick=async()=>{
  const url=$('collageImageUrl').value.trim();
- try{const parsed=new URL(url);if(parsed.protocol!=='https:'||!parsed.hostname.includes('.'))throw new Error('網址格式不正確')}
+ let parsed;
+ try{parsed=new URL(url);if(parsed.protocol!=='https:'||!parsed.hostname.includes('.')||parsed.username||parsed.password)throw new Error('網址格式不正確')}
  catch{alert('請貼上有效的 HTTPS 圖片直連網址喔。');return}
- const region=collages.find(c=>c.id===editingCollageImage?.regionId);if(!region)return;
- region.items=Array.isArray(region.items)?region.items:[];
- while(region.items.length<=editingCollageImage.slot)region.items.push(null);
- region.items[editingCollageImage.slot]={url:parsed.href,x:Math.round(collageCrop.x*10)/10,y:Math.round(collageCrop.y*10)/10,scale:Math.round(collageCrop.scale*100)/100};
- const btn=$('saveCollageImageBtn');btn.disabled=true;
- try{await saveCollages();hide();render()}catch(e){alert('圖片儲存失敗：'+e.message)}
- finally{btn.disabled=false}
+ const region=collages.find(c=>c.id===editingCollageImage?.regionId);
+ if(!region){alert('找不到目前要編輯的拼貼區域，請重新開啟格子。');return}
+ const preview=$('collageCropImage');
+ if(!preview.src||preview.src!==parsed.href||!preview.complete||!preview.naturalWidth){
+  $('collageImageHint').textContent='圖片尚未成功載入，請確認網址可公開讀取，等預覽出現後再放入格子。';
+  alert('圖片還沒有載入完成，請等預覽圖片顯示後再按「放入格子」。');return;
+ }
+ const btn=$('saveCollageImageBtn');if(btn.disabled)return;
+ const previousItems=JSON.parse(JSON.stringify(Array.isArray(region.items)?region.items:[]));
+ btn.disabled=true;btn.textContent='正在儲存…';
+ try{
+  region.items=Array.isArray(region.items)?region.items:[];
+  while(region.items.length<=editingCollageImage.slot)region.items.push(null);
+  region.items[editingCollageImage.slot]={url:parsed.href,x:Math.round(collageCrop.x*10)/10,y:Math.round(collageCrop.y*10)/10,scale:Math.round(collageCrop.scale*100)/100};
+  await saveCollages();
+  hide();render();
+ }catch(e){
+  region.items=previousItems;
+  $('collageImageHint').textContent='儲存沒有成功，圖片仍保留在編輯視窗中，可以再試一次。';
+  alert('圖片儲存失敗：'+(e?.message||'請稍後再試'));
+ }finally{btn.disabled=false;btn.textContent='放入格子 ✧'}
 };
 let draggedCollageItem=null,draggedAllRegionId=null;
 $('collageBoard').addEventListener('dragstart',e=>{const regionCard=e.target.closest('.collage-region[draggable="true"]');if(isAdmin&&active==='All'&&regionCard){draggedAllRegionId=regionCard.dataset.regionId;regionCard.classList.add('is-region-dragging');if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','collage-region:'+draggedAllRegionId)}return;}
