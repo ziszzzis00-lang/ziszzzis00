@@ -358,6 +358,13 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 @media(max-width:620px){.collage-board{gap:9px}.collage-board>.collage-region-text.text-card-size-mini{flex:0 1 42%}.collage-board>.collage-region-text.text-card-size-small{flex:0 1 50%}.collage-board>.collage-region-text.text-card-size-medium{flex:0 1 66%}.collage-board>.collage-region-text.text-card-size-large,.collage-board>.collage-region-text.text-card-size-wide{flex:0 1 100%}.collage-board>.collage-region-text.text-card-square{min-height:0}
 .collage-board>.collage-region-text.text-card-square .text-region-card{height:auto;min-height:0;aspect-ratio:1 / 1}
 .collage-board>.collage-region-text.text-card-vertical{flex:0 1 48%;min-height:280px}.collage-board>.collage-region-text .text-region-card{padding:clamp(8px,2vw,14px)}}
+
+/* Mobile compact collage heart: keep the artwork visible in narrow cells. */
+@media(max-width:700px){
+ .collage-cell .collage-thumb-heart{left:5px;bottom:5px;padding:3px 5px;gap:2px;font-size:10px;line-height:1.1;border-radius:14px}
+ .collage-cell .collage-thumb-heart .heart-icon{font-size:12px;line-height:1}
+ .collage-cell .collage-thumb-heart .heart-count{font-size:9px;line-height:1}
+}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
