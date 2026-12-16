@@ -39,6 +39,8 @@ function publicImageUrl(stored) {
   return `/api/image/${encodeURIComponent(value)}`;
 }
 async function settings(env) { let row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first(); if (!row) { const initial = { categories: ['All', 'Illustration', 'Photography', 'Daily'], profile: { name: 'My Creative World', bio: 'A little place for everything I create.\n收藏靈感，也收藏每一個創作瞬間。', avatar: '' }, theme: { bg: '#fffaf7', tag: '#e8f2eb', tagText: '#668675', active: '#e9a9bd', activeText: '#ffffff', accent: '#e9a9bd', overrides: {} } }; await env.DB.prepare('INSERT OR IGNORE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(initial)).run(); row = { value: JSON.stringify(initial) }; } return JSON.parse(row.value); }
+const cleanImageColor = value => { let v={}; try { v=typeof value==='string'?JSON.parse(value):(value||{}); } catch {} const clamp=(n,min,max,d)=>Math.max(min,Math.min(max,Number.isFinite(Number(n))?Number(n):d)); return {brightness:clamp(v.brightness,50,150,100),exposure:clamp(v.exposure,-2,2,0),contrast:clamp(v.contrast,50,160,100),saturation:clamp(v.saturation,0,180,100),temperature:clamp(v.temperature,-50,50,0),hue:clamp(v.hue,-180,180,0)}; };
+
 export async function onRequest(context) {
   const { request, env } = context; const url = new URL(request.url); const path = url.pathname.replace(/^\/api\/?/, '');
   try {
@@ -205,7 +207,6 @@ export async function onRequest(context) {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const form = await request.formData();
       const img = imageUrl(form.get('imageUrl'));
-      const cleanImageColor = value => { let v={}; try { v=typeof value==='string'?JSON.parse(value):(value||{}); } catch {} const clamp=(n,min,max,d)=>Math.max(min,Math.min(max,Number.isFinite(Number(n))?Number(n):d)); return {brightness:clamp(v.brightness,50,150,100),exposure:clamp(v.exposure,-2,2,0),contrast:clamp(v.contrast,50,160,100),saturation:clamp(v.saturation,0,180,100),temperature:clamp(v.temperature,-50,50,0),hue:clamp(v.hue,-180,180,0)}; };
       
       if (!img) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。圖片需先上傳到公開圖床。' }, 400);
       const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
