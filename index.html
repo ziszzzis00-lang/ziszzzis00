@@ -211,7 +211,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 @media(max-width:520px){.create-tag-dialog{padding:27px 20px 20px;border-radius:20px}.create-tag-desc{font-size:12px}}
 
 /* Independent collage canvases: isolated from the ordinary artwork order. */
-.collage-board{grid-column:1;grid-row:1;min-width:0;display:grid;gap:22px;margin-bottom:22px}
+.collage-board{grid-column:1;grid-row:1;min-width:0;display:grid;gap:22px;margin-bottom:22px}.collage-board:empty{display:none}.gallery-layout>.grid{grid-row:2}
 .collage-region{min-width:0;padding:14px;border:1px solid rgba(255,255,255,.82);border-radius:20px;background:rgba(255,255,255,.43);box-shadow:0 9px 28px rgba(103,82,95,.055);backdrop-filter:blur(8px)}
 .collage-region-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 11px}
 .collage-region-title{font:600 15px 'Klee One',sans-serif;color:var(--ink)}
