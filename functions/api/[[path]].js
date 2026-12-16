@@ -166,7 +166,7 @@ export async function onRequest(context) {
             const url = imageUrl(entry.url);
             if (!url) return null;
             const clamp = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
-            const filter = ['original','cream','soft','pink','vintage','mono'].includes(entry.filter) ? entry.filter : 'original';
+            const filter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(entry.filter) ? entry.filter : 'original';
             return { url, x: clamp(entry.x, 50, 0, 100), y: clamp(entry.y, 50, 0, 100), scale: clamp(entry.scale, 1, 1, 3), filter };
           }
           return null;
@@ -207,7 +207,7 @@ export async function onRequest(context) {
       if (!img) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。圖片需先上傳到公開圖床。' }, 400);
       const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
       const clampVisual = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
-      const cropFilter = ['original','cream','soft','pink','vintage','mono'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
+      const cropFilter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
       const visual = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter };
       await env.DB.prepare('INSERT INTO works (id, title, category, ratio, image_key, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, String(form.get('title') || '').slice(0, 120), category, ['1 / 1', '4 / 5', '5 / 4', '3 / 4', '4 / 3', '2 / 3', '3 / 2', '16 / 9', '9 / 16'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1', img, Date.now()).run();
       const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = visual; if (!cfg.categories.includes(category)) cfg.categories.push(category); const currentRows = await env.DB.prepare('SELECT id FROM works ORDER BY created_at DESC').all(); const currentIds = (currentRows.results || []).map(row => row.id); const previousOrder = Array.isArray(cfg.workOrder) ? cfg.workOrder : []; cfg.workOrder = [id, ...previousOrder.filter(workId => workId !== id && currentIds.includes(workId)), ...currentIds.filter(workId => workId !== id && !previousOrder.includes(workId))]; await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
@@ -226,7 +226,7 @@ export async function onRequest(context) {
       if (newUrlRaw && !imageKey) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。' }, 400);
       await env.DB.prepare('UPDATE works SET title = ?, category = ?, ratio = ?, image_key = ? WHERE id = ?').bind(title, category, ratio, imageKey, id).run();
       const clampVisual = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
-      const filter = ['original','cream','soft','pink','vintage','mono'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
+      const filter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
       const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter: filter }; if (!cfg.categories.includes(category)) cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
       return json({ ok: true });
     }
