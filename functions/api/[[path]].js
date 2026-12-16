@@ -88,7 +88,28 @@ export async function onRequest(context) {
       const rows = await env.DB.prepare('SELECT w.id, w.title, w.category, w.ratio, w.image_key, COALESCE(l.likes, 0) AS likes FROM works w LEFT JOIN (SELECT work_id, COUNT(*) AS likes FROM work_likes GROUP BY work_id) l ON l.work_id = w.id ORDER BY w.created_at DESC').all();
       const workRows = rows.results || []; const savedOrder = Array.isArray(data.workOrder) ? data.workOrder : []; const positions = new Map(savedOrder.map((id, index) => [id, index]));
       workRows.sort((a, b) => { const ai = positions.has(a.id) ? positions.get(a.id) : Number.MAX_SAFE_INTEGER; const bi = positions.has(b.id) ? positions.get(b.id) : Number.MAX_SAFE_INTEGER; return ai - bi; });
-      return json({ ...data, works: workRows.map(w => ({ ...w, url: publicImageUrl(w.image_key) })) });
+      const likeTotal = await env.DB.prepare('SELECT COUNT(*) AS total FROM work_likes').first();
+      return json({ ...data, totalLikes: Number(likeTotal?.total || 0), works: workRows.map(w => ({ ...w, url: publicImageUrl(w.image_key) })) });
+    }
+    if (path === 'views' && request.method === 'POST') {
+      if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
+      let body; try { body = await request.json(); } catch { return json({ error: '瀏覽資料格式錯誤' }, 400); }
+      const workId = body.workId ? String(body.workId).slice(0, 80) : null;
+      if (workId) {
+        const work = await env.DB.prepare('SELECT id FROM works WHERE id = ?').bind(workId).first();
+        if (!work) return json({ error: '找不到這件作品' }, 404);
+      }
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL)').run();
+      await env.DB.prepare('INSERT INTO view_events (work_id, viewed_at) VALUES (?, ?)').bind(workId, Date.now()).run();
+      return json({ ok: true });
+    }
+    if (path === 'views/stats' && request.method === 'GET') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL)').run();
+      const site = await env.DB.prepare('SELECT COUNT(*) AS total FROM view_events WHERE work_id IS NULL').first();
+      const work = await env.DB.prepare('SELECT COUNT(*) AS total FROM view_events WHERE work_id IS NOT NULL').first();
+      const top = await env.DB.prepare('SELECT w.id, w.title, w.category, COUNT(v.id) AS views FROM view_events v INNER JOIN works w ON w.id = v.work_id GROUP BY w.id, w.title, w.category ORDER BY views DESC, w.created_at DESC LIMIT 20').all();
+      return json({ siteViews: Number(site?.total || 0), workViews: Number(work?.total || 0), top: top.results || [] });
     }
     if (path === 'likes' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
