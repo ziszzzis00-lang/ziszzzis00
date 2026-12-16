@@ -111,8 +111,9 @@ export async function onRequest(context) {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
       const total = await env.DB.prepare('SELECT COUNT(*) AS total FROM work_likes').first();
-      const top = await env.DB.prepare('SELECT w.id, w.title, COUNT(l.voter_hash) AS likes FROM works w LEFT JOIN work_likes l ON l.work_id = w.id GROUP BY w.id, w.title HAVING COUNT(l.voter_hash) > 0 ORDER BY likes DESC, w.created_at DESC LIMIT 20').all();
-      return json({ total: Number(total?.total || 0), top: top.results || [] });
+      const top = await env.DB.prepare('SELECT w.id, w.title, w.category, COUNT(l.voter_hash) AS likes FROM works w LEFT JOIN work_likes l ON l.work_id = w.id GROUP BY w.id, w.title, w.category HAVING COUNT(l.voter_hash) > 0 ORDER BY likes DESC, w.created_at DESC LIMIT 20').all();
+      const config = await settings(env);
+      return json({ total: Number(total?.total || 0), top: top.results || [], categories: config.categories || [], theme: config.theme || {} });
     }
     if (path === 'state' && request.method === 'PUT') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
