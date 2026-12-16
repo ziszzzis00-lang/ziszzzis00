@@ -810,7 +810,7 @@ function renderCollages(){
  if(!list.length)return;
  const slotCount=layout=>({banner:1,equal4:4,equal3:3,equalLong4:4,heroLeft:3,heroRight:3,heroTop:3,heroLeftFourRight:5,heroRightFourLeft:5,heroTopFourBottom:5,heroBottomFourTop:5}[layout]||4);
  list.forEach(region=>{
-  const article=document.createElement('article');article.className='collage-region'+(region.layout==='banner'?' collage-region-banner':'');article.dataset.regionId=region.id;article.draggable=!!(isAdmin&&active==='All');
+  const article=document.createElement('article');article.className='collage-region'+(region.layout==='banner'?' collage-region-banner':region.layout==='text'?' collage-region-text':'');article.dataset.regionId=region.id;article.draggable=!!(isAdmin&&active==='All');
   const head=document.createElement('div');head.className='collage-region-head';
   const title=document.createElement('div');title.className='collage-region-title';const regionName=document.createElement('span');regionName.textContent=region.name||'Little collage ✧';title.append(regionName);appendInlineAnnotations(title,region.description,region.credits);if(region.layout!=='banner')head.append(title);
   if(isAdmin){
