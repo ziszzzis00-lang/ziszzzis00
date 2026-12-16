@@ -152,6 +152,10 @@ body:not(.editing) #collageAddBtn,body:not(.editing) #collageOrderBtn{display:no
  .intro-actions #collageAddBtn.is-all-add::before{display:block!important;visibility:visible!important;opacity:1!important}
  .intro-actions #uploadBtn{grid-column:3;grid-row:2;justify-self:start;margin:0;padding:6px 8px;font-size:9px;min-width:0;max-width:100%;white-space:nowrap;box-sizing:border-box}
 }
+/* Keep the mobile plus button admin-only; the mobile layout's !important display must not expose it to visitors. */
+@media(max-width:620px){
+ body:not(.editing) .intro-actions #collageAddBtn,body.visitor-preview .intro-actions #collageAddBtn{display:none!important;visibility:hidden!important}
+}
  
 /* Soft Japanese-style handwritten lettering for the art diary cover */
 .gallery-intro h2{
