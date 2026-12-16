@@ -91,7 +91,8 @@ export async function onRequest(context) {
       const workRows = rows.results || []; const savedOrder = Array.isArray(data.workOrder) ? data.workOrder : []; const positions = new Map(savedOrder.map((id, index) => [id, index]));
       workRows.sort((a, b) => { const ai = positions.has(a.id) ? positions.get(a.id) : Number.MAX_SAFE_INTEGER; const bi = positions.has(b.id) ? positions.get(b.id) : Number.MAX_SAFE_INTEGER; return ai - bi; });
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
-      const likeTotal = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) AS total').first();
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run();
+      const likeTotal = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) + (SELECT COUNT(*) FROM collage_slot_likes) AS total').first();
       const visuals = data.workVisuals && typeof data.workVisuals === 'object' ? data.workVisuals : {};
       return json({ ...data, totalLikes: Number(likeTotal?.total || 0), works: workRows.map(w => ({ ...w, ...(visuals[w.id] || {}), url: publicImageUrl(w.image_key) })) });
     }
@@ -176,7 +177,8 @@ export async function onRequest(context) {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
-      const total = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) AS total').first();
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run();
+      const total = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) + (SELECT COUNT(*) FROM collage_slot_likes) AS total').first();
       const top = await env.DB.prepare('SELECT w.id, w.title, w.category, COUNT(l.voter_hash) AS likes FROM works w LEFT JOIN work_likes l ON l.work_id = w.id GROUP BY w.id, w.title, w.category HAVING COUNT(l.voter_hash) > 0 ORDER BY likes DESC, w.created_at DESC LIMIT 20').all();
       const config = await settings(env);
       return json({ total: Number(total?.total || 0), top: top.results || [], categories: config.categories || [], theme: config.theme || {} });
