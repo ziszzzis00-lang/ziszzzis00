@@ -225,7 +225,9 @@ export async function onRequest(context) {
       const imageKey = newUrlRaw ? imageUrl(newUrlRaw) : row.image_key;
       if (newUrlRaw && !imageKey) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。' }, 400);
       await env.DB.prepare('UPDATE works SET title = ?, category = ?, ratio = ?, image_key = ? WHERE id = ?').bind(title, category, ratio, imageKey, id).run();
-      const cfg = await settings(env); if (!cfg.categories.includes(category)) { cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run(); }
+      const clampVisual = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
+      const filter = ['original','cream','soft','pink','vintage','mono'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
+      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter: filter }; if (!cfg.categories.includes(category)) cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
       return json({ ok: true });
     }
     if (path === 'works' && request.method === 'DELETE') {
