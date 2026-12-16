@@ -129,17 +129,33 @@ export async function onRequest(context) {
       const voterId = String(body.voterId || '');
       const action = body.action === 'unlike' ? 'unlike' : 'like';
       if(body.kind==='collage'){
-        const regionId=String(body.regionId||'').slice(0,80),normalizedUrl=imageUrl(body.imageUrl);
-        if(!regionId||!normalizedUrl||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId))return json({error:'無效的拼貼愛心資料'},400);
+        const regionId=String(body.regionId||'').slice(0,80),normalizedUrl=imageUrl(body.imageUrl),slotIndex=Number(body.slotIndex);
+        if(!regionId||!normalizedUrl||!Number.isInteger(slotIndex)||slotIndex<0||slotIndex>100||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId))return json({error:'無效的拼貼愛心資料'},400);
         const config=await settings(env),regions=Array.isArray(config.collages)?config.collages:[];
-        const region=regions.find(item=>item.id===regionId);
-        const exists=region&&Array.isArray(region.items)&&region.items.some(entry=>entry&&typeof entry==='object'&&entry.url===normalizedUrl);
-        if(!exists)return json({error:'找不到這張拼貼圖片'},404);
+        const region=regions.find(item=>item.id===regionId),entry=region&&Array.isArray(region.items)?region.items[slotIndex]:null;
+        if(!entry||typeof entry!=='object'||imageUrl(entry.url)!==normalizedUrl)return json({error:'找不到這個拼貼格子'},404);
         await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
-        const imageHash=await sha256(normalizedUrl),voterHash=await sha256(voterId);
-        if(action==='unlike')await env.DB.prepare('DELETE FROM collage_likes WHERE region_id=? AND image_hash=? AND voter_hash=?').bind(regionId,imageHash,voterHash).run();
-        else await env.DB.prepare('INSERT OR IGNORE INTO collage_likes (region_id,image_hash,voter_hash,created_at) VALUES (?,?,?,?)').bind(regionId,imageHash,voterHash,Date.now()).run();
-        const count=await env.DB.prepare('SELECT COUNT(*) AS likes FROM collage_likes WHERE region_id=? AND image_hash=?').bind(regionId,imageHash).first();
+        await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run();
+        const legacy=await env.DB.prepare('SELECT image_hash,voter_hash,created_at FROM collage_likes WHERE region_id=?').bind(regionId).all();
+        if(legacy.results?.length){
+          const firstSlotByHash=new Map();
+          for(let index=0;index<region.items.length;index++){
+            const image=region.items[index];
+            if(image&&typeof image==='object'&&typeof image.url==='string'){
+              const hash=await sha256(imageUrl(image.url));
+              if(!firstSlotByHash.has(hash))firstSlotByHash.set(hash,index);
+            }
+          }
+          for(const row of legacy.results){
+            const index=firstSlotByHash.get(row.image_hash);
+            if(index!==undefined)await env.DB.prepare('INSERT OR IGNORE INTO collage_slot_likes (region_id,slot_index,voter_hash,created_at) VALUES (?,?,?,?)').bind(regionId,index,row.voter_hash,row.created_at).run();
+          }
+          await env.DB.prepare('DELETE FROM collage_likes WHERE region_id=?').bind(regionId).run();
+        }
+        const voterHash=await sha256(voterId);
+        if(action==='unlike')await env.DB.prepare('DELETE FROM collage_slot_likes WHERE region_id=? AND slot_index=? AND voter_hash=?').bind(regionId,slotIndex,voterHash).run();
+        else await env.DB.prepare('INSERT OR IGNORE INTO collage_slot_likes (region_id,slot_index,voter_hash,created_at) VALUES (?,?,?,?)').bind(regionId,slotIndex,voterHash,Date.now()).run();
+        const count=await env.DB.prepare('SELECT COUNT(*) AS likes FROM collage_slot_likes WHERE region_id=? AND slot_index=?').bind(regionId,slotIndex).first();
         return json({ok:true,liked:action==='like',likes:Number(count?.likes||0)});
       }
       const workId = String(body.workId || '').slice(0, 80);
