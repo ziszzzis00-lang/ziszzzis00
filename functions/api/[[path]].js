@@ -199,7 +199,7 @@ export async function onRequest(context) {
       let body; try { body = await request.json(); } catch { return json({ error: '拼貼資料格式錯誤' }, 400); }
       if (!Array.isArray(body.collages) || body.collages.length > 120) return json({ error: '拼貼區域數量無效' }, 400);
       const cfg = await settings(env); const validCategories = new Set(cfg.categories || []);
-      const validLayouts = new Set(['equal4', 'equal3', 'equalLong4', 'heroLeft', 'heroRight', 'heroTop', 'heroLeftFourRight', 'heroRightFourLeft', 'heroTopFourBottom', 'heroBottomFourTop', 'banner']);
+      const validLayouts = new Set(['equal4', 'equal3', 'equalLong4', 'heroLeft', 'heroRight', 'heroTop', 'heroLeftFourRight', 'heroRightFourLeft', 'heroTopFourBottom', 'heroBottomFourTop', 'banner', 'text']);
       const validRatios = new Set(['4 / 5', '3 / 4', '2 / 3', '9 / 16', '16 / 9', '4 / 3', '3 / 2', '5 / 4', '1 / 1', '16 / 2']);
       const existingRows = await env.DB.prepare('SELECT id FROM works').all();
       const existingIds = new Set((existingRows.results || []).map(row => row.id));
@@ -217,7 +217,7 @@ export async function onRequest(context) {
           }
           return null;
         }) : [];
-        cleaned.push({ id: item.id.slice(0, 80), category: item.category, name: String(item.name || 'Little collage ✧').slice(0, 50), description: String(item.description || '').trim().slice(0, 1500), credits: String(item.credits || '').trim().slice(0, 300), ratio: item.ratio, layout: item.layout, items: ids });
+        cleaned.push({ id: item.id.slice(0, 80), category: item.category, name: String(item.name || 'Little collage ✧').slice(0, 50), description: String(item.description || '').trim().slice(0, 1500), credits: String(item.credits || '').trim().slice(0, 300), ratio: item.ratio, layout: item.layout, textHeading: String(item.textHeading || '').trim().slice(0, 100), textBody: String(item.textBody || '').trim().slice(0, 3000), textSize: ['small','medium','wide'].includes(item.textSize) ? item.textSize : 'medium', textFont: ['serif','sans','hand'].includes(item.textFont) ? item.textFont : 'serif', textAlign: ['left','center','right'].includes(item.textAlign) ? item.textAlign : 'left', textTheme: ['cream','pink','mint','white'].includes(item.textTheme) ? item.textTheme : 'cream', items: ids });
       }
       cfg.collages = cleaned;
       const validCollageIds = new Set(cleaned.map(item => item.id));
