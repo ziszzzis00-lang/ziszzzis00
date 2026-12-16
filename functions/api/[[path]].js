@@ -86,7 +86,9 @@ export async function onRequest(context) {
       const data = await settings(env);
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
       const rows = await env.DB.prepare('SELECT w.id, w.title, w.category, w.ratio, w.image_key, COALESCE(l.likes, 0) AS likes FROM works w LEFT JOIN (SELECT work_id, COUNT(*) AS likes FROM work_likes GROUP BY work_id) l ON l.work_id = w.id ORDER BY w.created_at DESC').all();
-      return json({ ...data, works: (rows.results || []).map(w => ({ ...w, url: publicImageUrl(w.image_key) })) });
+      const workRows = rows.results || []; const savedOrder = Array.isArray(data.workOrder) ? data.workOrder : []; const positions = new Map(savedOrder.map((id, index) => [id, index]));
+      workRows.sort((a, b) => { const ai = positions.has(a.id) ? positions.get(a.id) : Number.MAX_SAFE_INTEGER; const bi = positions.has(b.id) ? positions.get(b.id) : Number.MAX_SAFE_INTEGER; return ai - bi; });
+      return json({ ...data, works: workRows.map(w => ({ ...w, url: publicImageUrl(w.image_key) })) });
     }
     if (path === 'likes' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
@@ -120,9 +122,20 @@ export async function onRequest(context) {
       const body = await request.json();
       const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
       if (profile.avatar && !imageUrl(profile.avatar) && !String(profile.avatar).startsWith('/api/image/')) return json({ error: '頭像必須使用有效的 HTTPS 圖片網址。' }, 400);
-      const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile, theme: body.theme || {} };
+      const previous = await settings(env); const value = { categories: Array.isArray(body.categories) ? body.categories.slice(0, 80) : [], profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [] };
       await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run();
       if (Array.isArray(body.works)) { for (const w of body.works.slice(0, 500)) if (w && typeof w.id === 'string' && typeof w.category === 'string') await env.DB.prepare('UPDATE works SET category = ? WHERE id = ?').bind(w.category.slice(0, 60), w.id).run(); }
+      return json({ ok: true });
+    }
+    if (path === 'works/reorder' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      let body; try { body = await request.json(); } catch { return json({ error: '排序資料格式錯誤' }, 400); }
+      if (!Array.isArray(body.order) || body.order.length > 500 || body.order.some(id => typeof id !== 'string')) return json({ error: '排序資料無效' }, 400);
+      const rows = await env.DB.prepare('SELECT id FROM works').all();
+      const existing = (rows.results || []).map(row => row.id); const valid = [...new Set(body.order.filter(id => existing.includes(id)))];
+      for (const id of existing) if (!valid.includes(id)) valid.push(id);
+      const cfg = await settings(env); cfg.workOrder = valid;
+      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
       return json({ ok: true });
     }
     if (path === 'works' && request.method === 'POST') {
@@ -132,7 +145,7 @@ export async function onRequest(context) {
       if (!img) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。圖片需先上傳到公開圖床。' }, 400);
       const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
       await env.DB.prepare('INSERT INTO works (id, title, category, ratio, image_key, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, String(form.get('title') || '').slice(0, 120), category, ['1 / 1', '4 / 5', '5 / 4', '3 / 4', '4 / 3', '2 / 3', '3 / 2', '16 / 9', '9 / 16'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1', img, Date.now()).run();
-      const cfg = await settings(env); if (!cfg.categories.includes(category)) { cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run(); }
+      const cfg = await settings(env); if (!cfg.categories.includes(category)) cfg.categories.push(category); const currentRows = await env.DB.prepare('SELECT id FROM works ORDER BY created_at DESC').all(); cfg.workOrder = (currentRows.results || []).map(row => row.id); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
       return json({ ok: true, id });
     }
     if (path === 'works' && request.method === 'PUT') {
@@ -153,7 +166,7 @@ export async function onRequest(context) {
     if (path === 'works' && request.method === 'DELETE') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const id = url.searchParams.get('id'); const row = await env.DB.prepare('SELECT image_key FROM works WHERE id = ?').bind(id).first();
-      if (row) { await env.DB.prepare('DELETE FROM work_likes WHERE work_id = ?').bind(id).run(); await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run(); }
+      if (row) { await env.DB.prepare('DELETE FROM work_likes WHERE work_id = ?').bind(id).run(); await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run(); const cfg = await settings(env); cfg.workOrder = (Array.isArray(cfg.workOrder) ? cfg.workOrder : []).filter(workId => workId !== id); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run(); }
       // External image hosting is intentionally not deleted here; only the work record is removed.
       return json({ ok: true });
     }
