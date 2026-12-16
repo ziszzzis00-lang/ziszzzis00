@@ -141,13 +141,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 }
 body:not(.editing) #collageAddBtn,body:not(.editing) #collageOrderBtn{display:none!important}
 
-/* Mobile: sorting above add-region; add-region and add-work stay side by side. */
+/* Mobile: sorting spans both add buttons; add-region keeps its original compact size. */
 @media(max-width:620px){
  .intro-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:7px;row-gap:6px;align-items:center}
  .intro-actions .gallery-intro{grid-column:1;grid-row:1 / span 2;min-width:0}
- .intro-actions .collage-order-button{grid-column:2;grid-row:1;justify-self:stretch;margin:0;min-width:0;text-align:center}
- .intro-actions .collage-add-button{grid-column:2;grid-row:2;justify-self:stretch;margin:0}
- .intro-actions #uploadBtn{grid-column:3;grid-row:2;justify-self:stretch;margin:0}
+ .intro-actions .collage-order-button{grid-column:2 / 4;grid-row:1;justify-self:stretch;margin:0;min-width:0;text-align:center}
+ .intro-actions .collage-add-button{grid-column:2;grid-row:2;justify-self:start;margin:0}
+ .intro-actions #uploadBtn{grid-column:3;grid-row:2;justify-self:start;margin:0}
 }
  
 /* Soft Japanese-style handwritten lettering for the art diary cover */
