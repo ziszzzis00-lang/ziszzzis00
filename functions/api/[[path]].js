@@ -3,6 +3,21 @@ const cookie = (value, maxAge) => `archive_session=${value}; Path=/; HttpOnly; S
 const clearCookie = 'archive_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0';
 const encoder = new TextEncoder();
 async function sha256(value) { const digest = await crypto.subtle.digest('SHA-256', encoder.encode(value)); return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function getAdminCredential(env) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_credentials (id INTEGER PRIMARY KEY CHECK (id = 1), username TEXT NOT NULL, salt TEXT NOT NULL, password_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)').run();
+  return await env.DB.prepare('SELECT username, salt, password_hash FROM admin_credentials WHERE id = 1').first();
+}
+async function derivePasswordHash(password, saltHex) {
+  const salt = Uint8Array.from((saltHex.match(/.{2}/g) || []).map(x => parseInt(x, 16)));
+  const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, key, 256);
+  return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function verifyAdminCredentials(env, username, password) {
+  const stored = await getAdminCredential(env);
+  if (stored) return safeEqual(username || '', stored.username) && safeEqual(await derivePasswordHash(password || '', stored.salt), stored.password_hash);
+  return !!env.ADMIN_USERNAME && !!env.ADMIN_PASSWORD && safeEqual(username || '', env.ADMIN_USERNAME) && safeEqual(password || '', env.ADMIN_PASSWORD);
+}
 function safeEqual(a, b) { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let out = 0; for (let i = 0; i < a.length; i++) out |= a.charCodeAt(i) ^ b.charCodeAt(i); return out === 0; }
 function getCookie(request, name) { return (request.headers.get('Cookie') || '').split(';').map(v => v.trim()).find(v => v.startsWith(name + '='))?.slice(name.length + 1) || ''; }
 async function isAdmin(request, env) { const raw = getCookie(request, 'archive_session'); if (!raw) return false; const hash = await sha256(raw); const row = await env.DB.prepare('SELECT expires_at FROM sessions WHERE token_hash = ?').bind(hash).first(); if (!row || row.expires_at < Date.now()) { if (row) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(hash).run(); return false; } return true; }
@@ -35,9 +50,8 @@ export async function onRequest(context) {
       const attempt = await env.DB.prepare('SELECT attempts, window_start FROM login_attempts WHERE ip = ?').bind(ip).first();
       const now = Date.now(); if (attempt && now - attempt.window_start < 15 * 60 * 1000 && attempt.attempts >= 8) return json({ error: '嘗試次數過多，請 15 分鐘後再試。' }, 429);
       let body; try { body = await request.json(); } catch { return json({ error: '登入資料格式錯誤' }, 400); }
-      if (!env.ADMIN_USERNAME || !env.ADMIN_PASSWORD) return json({ error: '管理員尚未完成安全設定，請聯絡網站管理者。' }, 503);
-      const userOk = safeEqual(body.username || '', env.ADMIN_USERNAME); const passOk = safeEqual(body.password || '', env.ADMIN_PASSWORD);
-      if (!userOk || !passOk) {
+      const credentialsOk = await verifyAdminCredentials(env, body.username || '', body.password || '');
+      if (!credentialsOk) {
         if (!attempt || now - attempt.window_start >= 15 * 60 * 1000) await env.DB.prepare('INSERT OR REPLACE INTO login_attempts (ip, attempts, window_start) VALUES (?, 1, ?)').bind(ip, now).run();
         else await env.DB.prepare('UPDATE login_attempts SET attempts = attempts + 1 WHERE ip = ?').bind(ip).run();
         return json({ error: '帳號或密碼不正確' }, 401);
@@ -48,6 +62,26 @@ export async function onRequest(context) {
       return json({ authenticated: true }, 200, { 'set-cookie': cookie(token, 7 * 24 * 60 * 60) });
     }
     if (path === 'logout' && request.method === 'POST') { if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403); const raw = getCookie(request, 'archive_session'); if (raw) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(raw)).run(); return json({ ok: true }, 200, { 'set-cookie': clearCookie }); }
+    if (path === 'security/password' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      let body; try { body = await request.json(); } catch { return json({ error: '資料格式錯誤' }, 400); }
+      const credential = await getAdminCredential(env);
+      const username = credential?.username || env.ADMIN_USERNAME || '';
+      if (!(await verifyAdminCredentials(env, username, body.currentPassword || ''))) return json({ error: '目前密碼不正確' }, 401);
+      const nextPassword = String(body.newPassword || '');
+      if (nextPassword.length < 12 || nextPassword.length > 256) return json({ error: '新密碼請設定為 12 至 256 個字元。' }, 400);
+      if (safeEqual(nextPassword, String(body.currentPassword || ''))) return json({ error: '新密碼不能與目前密碼相同。' }, 400);
+      const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+      const password_hash = await derivePasswordHash(nextPassword, salt);
+      await env.DB.prepare('INSERT OR REPLACE INTO admin_credentials (id, username, salt, password_hash, updated_at) VALUES (1, ?, ?, ?, ?)').bind(username, salt, password_hash, Date.now()).run();
+      await env.DB.prepare('DELETE FROM sessions').run();
+      return json({ ok: true }, 200, { 'set-cookie': clearCookie });
+    }
+    if (path === 'security/revoke-sessions' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      await env.DB.prepare('DELETE FROM sessions').run();
+      return json({ ok: true }, 200, { 'set-cookie': clearCookie });
+    }
     if (path === 'state' && request.method === 'GET') {
       const data = await settings(env);
       const rows = await env.DB.prepare('SELECT id, title, category, ratio, image_key FROM works ORDER BY created_at DESC').all();
