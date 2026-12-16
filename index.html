@@ -660,7 +660,7 @@ function syncTextRegionPreview(){
  preview.querySelector('.text-region-preview-kicker').textContent=textRegionOptions.mode==='color'?'':($('textRegionName').value?'✧ '+$('textRegionName').value.toUpperCase():'A LITTLE NOTE');preview.querySelector('.text-region-preview-heading').hidden=textRegionOptions.mode==='color';preview.querySelector('.text-region-preview-body').hidden=textRegionOptions.mode==='color';$('textRegionTextFields').hidden=textRegionOptions.mode==='color';
 }
 function syncTextRegionChoices(){
- const map={size:'Size',orientation:'Orientation',align:'Align',fontZh:'FontZh',fontEn:'FontEn',scale:'Scale',weight:'Weight',theme:'Theme'};
+ const map={size:'Size',orientation:'Orientation',align:'Align',fontZh:'FontZh',fontEn:'FontEn',scale:'Scale',weight:'Weight',theme:'Theme',mode:'Mode'};
  Object.entries(map).forEach(([key,suffix])=>{const el=$('textRegion'+suffix);if(el)el.value=textRegionOptions[key]});
  syncTextRegionPreview();
 }
