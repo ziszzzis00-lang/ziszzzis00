@@ -84,8 +84,30 @@ export async function onRequest(context) {
     }
     if (path === 'state' && request.method === 'GET') {
       const data = await settings(env);
-      const rows = await env.DB.prepare('SELECT id, title, category, ratio, image_key FROM works ORDER BY created_at DESC').all();
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
+      const rows = await env.DB.prepare('SELECT w.id, w.title, w.category, w.ratio, w.image_key, COALESCE(l.likes, 0) AS likes FROM works w LEFT JOIN (SELECT work_id, COUNT(*) AS likes FROM work_likes GROUP BY work_id) l ON l.work_id = w.id ORDER BY w.created_at DESC').all();
       return json({ ...data, works: (rows.results || []).map(w => ({ ...w, url: publicImageUrl(w.image_key) })) });
+    }
+    if (path === 'likes' && request.method === 'POST') {
+      if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
+      const body = await request.json();
+      const workId = String(body.workId || '').slice(0, 80);
+      const voterId = String(body.voterId || '');
+      if (!workId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId)) return json({ error: '無效的愛心資料' }, 400);
+      const work = await env.DB.prepare('SELECT id FROM works WHERE id = ?').bind(workId).first();
+      if (!work) return json({ error: '找不到這件作品' }, 404);
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
+      const voterHash = await sha256(voterId);
+      await env.DB.prepare('INSERT OR IGNORE INTO work_likes (work_id, voter_hash, created_at) VALUES (?, ?, ?)').bind(workId, voterHash, Date.now()).run();
+      const count = await env.DB.prepare('SELECT COUNT(*) AS likes FROM work_likes WHERE work_id = ?').bind(workId).first();
+      return json({ ok: true, likes: Number(count?.likes || 0) });
+    }
+    if (path === 'likes/stats' && request.method === 'GET') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
+      const total = await env.DB.prepare('SELECT COUNT(*) AS total FROM work_likes').first();
+      const top = await env.DB.prepare('SELECT w.id, w.title, COUNT(l.voter_hash) AS likes FROM works w LEFT JOIN work_likes l ON l.work_id = w.id GROUP BY w.id, w.title HAVING COUNT(l.voter_hash) > 0 ORDER BY likes DESC, w.created_at DESC LIMIT 20').all();
+      return json({ total: Number(total?.total || 0), top: top.results || [] });
     }
     if (path === 'state' && request.method === 'PUT') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
@@ -125,7 +147,7 @@ export async function onRequest(context) {
     if (path === 'works' && request.method === 'DELETE') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const id = url.searchParams.get('id'); const row = await env.DB.prepare('SELECT image_key FROM works WHERE id = ?').bind(id).first();
-      if (row) await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run();
+      if (row) { await env.DB.prepare('DELETE FROM work_likes WHERE work_id = ?').bind(id).run(); await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run(); }
       // External image hosting is intentionally not deleted here; only the work record is removed.
       return json({ ok: true });
     }
