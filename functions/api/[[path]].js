@@ -34,32 +34,32 @@ function imageUrl(value) {
 }
 function cleanTextHtml(value) {
   let html = String(value || '').slice(0, 24000);
-  html = html.replace(/<!--[\\s\\S]*?-->/g, '').replace(/<(script|style|iframe|object|svg|math)[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, '');
+  html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|iframe|object|svg|math)[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
   const allowed = new Set(['p','div','br','strong','b','em','i','u','s','span','font','img','ul','ol','li','blockquote','h1','h2','h3']);
-  html = html.replace(/<\\/?([a-z0-9-]+)\\b([^>]*)>/gi, (tag, rawName, rawAttrs) => {
+  html = html.replace(/<\/?([a-z0-9-]+)\b([^>]*)>/gi, (tag, rawName, rawAttrs) => {
     const name = rawName.toLowerCase();
     if (!allowed.has(name)) return '';
-    const closing = /^<\\//.test(tag);
+    const closing = /^<\//.test(tag);
     if (closing) return name === 'br' || name === 'img' ? '' : '</' + name + '>';
     if (name === 'br') return '<br>';
     if (name === 'img') {
-      const srcMatch = rawAttrs.match(/\\bsrc\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+      const srcMatch = rawAttrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
       const src = imageUrl(srcMatch && (srcMatch[1] || srcMatch[2] || srcMatch[3]));
       if (!src) return '';
-      const altMatch = rawAttrs.match(/\\balt\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+      const altMatch = rawAttrs.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
       const alt = String(altMatch && (altMatch[1] || altMatch[2] || altMatch[3]) || '').replace(/[&<>"']/g, '');
       return '<img src="' + src.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="' + alt.slice(0,100) + '">';
     }
     const styles = [];
-    const styleMatch = rawAttrs.match(/\\bstyle\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i);
+    const styleMatch = rawAttrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
     const style = styleMatch ? (styleMatch[1] || styleMatch[2] || '') : '';
-    const align = style.match(/text-align\\s*:\\s*(left|center|right)\\b/i);
+    const align = style.match(/text-align\s*:\s*(left|center|right)\b/i);
     if (align) styles.push('text-align:' + align[1].toLowerCase());
-    const color = style.match(/(?:^|;)\\s*color\\s*:\\s*(#[0-9a-f]{3,8}|rgb\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*\\))\\s*(?:;|$)/i);
+    const color = style.match(/(?:^|;)\s*color\s*:\s*(#[0-9a-f]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))\s*(?:;|$)/i);
     if (color) styles.push('color:' + color[1]);
-    const sizeMatch = rawAttrs.match(/\\bsize\\s*=\\s*["']?([1-7])\\b/i);
-    const colorMatch = rawAttrs.match(/\\bcolor\\s*=\\s*["']?(#[0-9a-f]{3,8})["']?/i);
-    const faceMatch = rawAttrs.match(/\\bface\\s*=\\s*["']?(Georgia|Arial|sans-serif|serif|Noto Sans TC|Noto Serif TC|Klee One|Zen Maru Gothic)["']?/i);
+    const sizeMatch = rawAttrs.match(/\bsize\s*=\s*["']?([1-7])\b/i);
+    const colorMatch = rawAttrs.match(/\bcolor\s*=\s*["']?(#[0-9a-f]{3,8})["']?/i);
+    const faceMatch = rawAttrs.match(/\bface\s*=\s*["']?(Georgia|Arial|sans-serif|serif|Noto Sans TC|Noto Serif TC|Klee One|Zen Maru Gothic)["']?/i);
     let attrs = styles.length ? ' style="' + styles.join(';') + '"' : '';
     if (name === 'font') {
       if (sizeMatch) attrs += ' size="' + sizeMatch[1] + '"';
@@ -70,7 +70,6 @@ function cleanTextHtml(value) {
   });
   return html.slice(0, 16000);
 }
-
 function publicImageUrl(stored) {
   const value = String(stored || '');
   if (/^https:\/\//i.test(value)) return value;
