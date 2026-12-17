@@ -449,6 +449,13 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-workspace-toolbar button:hover{background:#f8edf1}
 .text-workspace-toolbar .toolbar-separator{height:22px;width:1px;background:#d9cbd2;margin:0 3px}
 .text-workspace-toolbar input[type=color]{width:29px;height:29px;padding:2px;border:1px solid #eadfe5;border-radius:8px;background:#fff}
+.text-workspace-toolbar input[type=range]{width:72px;min-width:58px;accent-color:#d99bb1;cursor:pointer}
+.text-workspace-toolbar button[aria-pressed="false"]{background:#f4eef1;color:#b5a4ac;border-color:#eee7eb}
+.text-workspace-toolbar button[aria-pressed="true"]{background:#f8edf1;border-color:#e7c7d3;color:#946c7c}
+.text-workspace-hint{margin:0 0 9px;color:#a18d96;font-size:10px;line-height:1.6}
+.text-workspace-toolbar .toolbar-separator{font-size:0}
+@media(max-width:620px){.text-workspace-toolbar input[type=range]{width:56px;min-width:48px}}
+
 .text-workspace-decoration-icon{position:relative;width:19px;height:19px;display:inline-block}
 .text-workspace-decoration-icon:before,.text-workspace-decoration-icon:after{content:"";position:absolute;width:11px;height:14px;border:1px solid #c48da4;border-radius:2px;background:#f4dce5;left:1px;top:1px;transform:rotate(-9deg)}
 .text-workspace-decoration-icon:after{left:7px;top:4px;background:#dceee4;border-color:#9abca9;transform:rotate(9deg)}
@@ -471,7 +478,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-workspace-image-preview{min-height:48px;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:9px;background:#fbf7f8;color:#aa969f;font-size:11px}
 .text-workspace-image-preview img{display:block;max-width:100%;max-height:190px;object-fit:contain;border-radius:7px}
 .text-workspace-image-panel .actions{margin-top:9px}
-.text-workspace-editor.has-decoration{background-image:linear-gradient(135deg,transparent 0 91%,rgba(233,169,189,.20) 91% 95%,transparent 95%),linear-gradient(135deg,transparent 0 87%,rgba(169,205,184,.25) 87% 91%,transparent 91%)}
+.text-workspace-editor{background-image:none!important}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
@@ -525,8 +532,9 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
    <div class="text-workspace-tool-group">
     <input id="textWorkspaceBg" type="color" value="#e8f2eb" title="卡片底色" aria-label="卡片底色">
     <button type="button" id="textWorkspaceBorder" aria-pressed="true" title="切換卡片邊框" aria-label="切換卡片邊框">▢</button>
-    <button type="button" id="textWorkspaceRadius" aria-pressed="true" title="卡片圓角" aria-label="卡片圓角"><svg class="text-workspace-radius-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 L14 4 Q20 4 20 10 L20 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4 L4 19 L20 19" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 2" opacity=".45"/></svg></button>
-    <button type="button" id="textWorkspaceDecor" aria-pressed="true" title="兩張色卡裝飾" aria-label="兩張色卡裝飾"><span class="text-workspace-decoration-icon" aria-hidden="true"></span></button>
+    <button type="button" id="textWorkspaceRadius" aria-pressed="true" title="切換圓角（點擊可開關）" aria-label="切換卡片圓角"><svg class="text-workspace-radius-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 L14 4 Q20 4 20 10 L20 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4 L4 19 L20 19" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 2" opacity=".45"/></svg></button>
+    <input type="range" id="textWorkspaceRadiusValue" min="0" max="32" value="18" title="調整圓角大小" aria-label="調整卡片圓角大小">
+    <button type="button" id="textWorkspaceDecor" aria-pressed="true" title="切換兩張色卡裝飾" aria-label="兩張色卡裝飾"><span class="text-workspace-decoration-icon" aria-hidden="true"></span></button>
    </div>
   </div>
   <div class="text-workspace-image-panel" id="textWorkspaceImagePanel" hidden>
@@ -534,12 +542,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
    <div class="text-workspace-image-preview"><img id="textWorkspaceImagePreview" alt="圖片預覽" hidden><span id="textWorkspaceImageHint">貼上網址後會先顯示圖片預覽。</span></div>
    <div class="actions"><button type="button" class="secondary" id="cancelTextWorkspaceImage">取消</button><button type="button" class="primary" id="insertTextWorkspaceImage" disabled>插入圖片</button></div>
   </div>
-  <div class="text-workspace-style-row">
-   <label><input type="checkbox" id="textWorkspaceBorderEnabled" checked> 顯示邊框</label>
-   <label><input type="checkbox" id="textWorkspaceDecorEnabled" checked> 色卡裝飾</label>
-   <label>圓角 <input type="range" id="textWorkspaceRadiusValue" min="0" max="32" value="18"></label>
-   <span class="field-hint" style="margin:0">圖片請貼上 HTTPS 直連網址，會直接插入文字內容。</span>
-  </div>
+  <p class="text-workspace-hint">卡片顏色、邊框、圓角與裝飾可直接從上方調整；插入圖片時請使用 HTTPS 圖片直連網址。</p>
   <div id="textWorkspaceEditor" class="text-workspace-editor" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true"></div>
   <div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveTextWorkspace" type="button">儲存文字卡片 ✧</button></div>
  </div>
@@ -994,7 +997,7 @@ function openTextWorkspaceEditor(region=null){
  $('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImageUrl').value='';$('textWorkspaceImagePreview').removeAttribute('src');$('textWorkspaceImagePreview').hidden=true;$('textWorkspaceImageHint').hidden=false;$('insertTextWorkspaceImage').disabled=true;updateTextWorkspaceEditorStyle();$('textWorkspaceEditor').focus();show('textWorkspaceModal');
 }
 function textWorkspaceCommand(command,value=null){$('textWorkspaceEditor').focus();document.execCommand(command,false,value);$('textWorkspaceEditor').focus()}
-function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor');editor.style.background=$('textWorkspaceBg').value;editor.style.border=$('textWorkspaceBorderEnabled').checked?'1px solid #eadfe5':'1px solid transparent';editor.style.borderRadius=Number($('textWorkspaceRadiusValue').value)+'px';editor.classList.toggle('has-decoration',$('textWorkspaceDecorEnabled').checked)}
+function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor');editor.style.background=$('textWorkspaceBg').value;editor.style.border=$('textWorkspaceBorderEnabled').checked?'1px solid #eadfe5':'1px solid transparent';editor.style.borderRadius=Number($('textWorkspaceRadiusValue').value)+'px'}
 $('textWorkspaceBg').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceBorderEnabled').onchange=()=>{$('textWorkspaceBorder').setAttribute('aria-pressed',String($('textWorkspaceBorderEnabled').checked));updateTextWorkspaceEditorStyle()};
 $('textWorkspaceDecorEnabled').onchange=()=>{$('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked));updateTextWorkspaceEditorStyle()};
