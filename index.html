@@ -520,7 +520,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
  <div class="dialog text-workspace-dialog" role="dialog" aria-modal="true" aria-labelledby="textWorkspaceTitle">
   <h2 id="textWorkspaceTitle">新增文字卡片</h2>
   <label class="field"><span>卡片標題（選填）</span><input id="textWorkspaceName" maxlength="50" placeholder="例如：Little notes ✧"></label>
-  <div class="field text-workspace-category-field"><div class="text-workspace-category-head"><span class="text-workspace-category-label">放在哪個標籤</span><span class="text-workspace-category-summary" id="textWorkspaceCategorySummary"></span><button type="button" class="text-workspace-category-toggle" id="textWorkspaceCategoryToggle" aria-expanded="true" aria-label="收起標籤選擇"><span aria-hidden="true">⌃</span></button></div><div class="text-workspace-category-buttons" id="textWorkspaceCategoryButtons"></div><select id="textWorkspaceCategory" class="all-category-native" aria-hidden="true" tabindex="-1"></select></div>
+  <div class="field text-workspace-category-field"><div class="text-workspace-category-head"><span class="text-workspace-category-label">放在哪個標籤</span><span class="text-workspace-category-summary" id="textWorkspaceCategorySummary"></span><button type="button" class="text-workspace-category-toggle" id="textWorkspaceCategoryToggle" aria-expanded="false" aria-label="展開標籤選擇"><span aria-hidden="true">⌃</span></button></div><div class="text-workspace-category-buttons" id="textWorkspaceCategoryButtons"></div><select id="textWorkspaceCategory" class="all-category-native" aria-hidden="true" tabindex="-1"></select></div>
   <div class="text-workspace-toolbar" aria-label="文字編輯工具">
    <div class="text-workspace-tool-group">
     <select id="textWorkspaceFont" title="字體" aria-label="字體"><option value="Noto Serif TC">典雅襯線體</option><option value="Zen Maru Gothic">可愛圓體</option><option value="Klee One">手寫日記體</option><option value="Shippori Mincho">藝術明朝體</option><option value="Bodoni MT, Didot, Noto Serif TC, serif">時尚藝術體</option><option value="Georgia">經典襯線體</option><option value="Courier New">復古打字體</option></select>
@@ -563,7 +563,6 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
    <div class="text-workspace-image-preview"><img id="textWorkspaceImagePreview" alt="圖片預覽" hidden><span id="textWorkspaceImageHint">貼上網址後會先顯示圖片預覽。</span></div>
    <div class="actions"><button type="button" class="secondary" id="cancelTextWorkspaceImage">取消</button><button type="button" class="primary" id="insertTextWorkspaceImage" disabled>插入圖片</button></div>
   </div>
-  <p class="text-workspace-hint">點擊邊框或圓角圖示展開滑軌；卡片顏色可從顏色選單調整。文字顏色仍在文字格式區。</p>
   <input type="checkbox" id="textWorkspaceBorderEnabled" checked hidden>
   <div id="textWorkspaceEditor" class="text-workspace-editor" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true"></div>
   <div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveTextWorkspace" type="button">儲存文字卡片 ✧</button></div>
@@ -1024,7 +1023,7 @@ function openTextWorkspaceEditor(region=null){
  if(!isAdmin)return;editingTextWorkspaceId=region?.id||null;
  $('textWorkspaceTitle').textContent=region?'編輯文字卡片':'新增文字卡片';
  $('textWorkspaceName').value=region?.name||'';const categorySelect=$('textWorkspaceCategory');categorySelect.replaceChildren();categories.forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;categorySelect.append(option)});categorySelect.value=region?.category||(categories.includes(active)?active:(categories[1]||'All'));
- $('textWorkspaceCategory').disabled=!!region;renderTextWorkspaceCategoryButtons();
+ $('textWorkspaceCategory').disabled=!!region;const categoryField=$('textWorkspaceCategoryButtons').closest('.text-workspace-category-field');categoryField?.classList.add('is-collapsed');$('textWorkspaceCategoryToggle').setAttribute('aria-expanded','false');$('textWorkspaceCategoryToggle').setAttribute('aria-label','展開標籤選擇');renderTextWorkspaceCategoryButtons();
  $('textWorkspaceEditor').innerHTML=region?.textBody||'';
  $('textWorkspaceBg').value=region?.textCardBg||textWorkspaceTagColor(region?.category||$('textWorkspaceCategory').value);
  $('textWorkspaceBorderEnabled').checked=region?.textCardBorder!==false;
