@@ -459,7 +459,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-workspace-range-panel label{display:flex;align-items:center;gap:8px;color:#806b75;font-size:10px;white-space:nowrap}
 .text-workspace-range-panel input[type=range]{flex:1;width:100px;min-width:80px}
 .text-workspace-range-panel span{min-width:30px;color:#a18b95;text-align:right}
-.text-workspace-background-control{position:relative}.text-workspace-background-control>button{min-height:34px;padding:7px 11px;border:1px solid #eadfe5;border-radius:10px;background:#fff;color:#8b747e;font-size:11px;white-space:nowrap}.text-workspace-background-panel{position:absolute;z-index:10;top:calc(100% + 7px);right:0;box-sizing:border-box;width:min(290px,calc(100vw - 44px));max-width:calc(100vw - 24px);padding:12px;border:1px solid #eadfe5;border-radius:14px;background:#fffdfc;box-shadow:0 10px 28px rgba(73,52,61,.14);overflow:hidden}.text-workspace-background-panel[hidden]{display:none}.text-workspace-background-title{margin:0 0 9px;color:#806b75;font-size:11px}.text-workspace-background-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0;width:100%}.text-workspace-background-option{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:5px;border:1px solid #eee3e8;border-radius:10px;background:#fff;color:#806b75;text-align:center;overflow:hidden}.text-workspace-background-option.is-selected{border-color:#d99bb1;box-shadow:0 0 0 2px rgba(217,155,177,.16)}.text-workspace-background-option b{display:block;max-width:100%;margin-top:5px;font-size:10px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.text-workspace-background-swatch{display:block;box-sizing:border-box;width:100%;max-width:100%;height:55px;border-radius:7px;overflow:hidden}.text-workspace-background-swatch.bg-plain{background:linear-gradient(135deg,#e8f2eb,#fffaf7)}.text-workspace-background-swatch.bg-cocoa{background:radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.92) 0 8%,transparent 31%),radial-gradient(ellipse at 88% 12%,rgba(177,124,88,.3) 0 9%,transparent 34%),radial-gradient(ellipse at 78% 86%,rgba(205,166,129,.48) 0 12%,transparent 38%),radial-gradient(ellipse at 18% 92%,rgba(232,207,178,.82) 0 13%,transparent 39%),linear-gradient(135deg,#f8eee2,#ead6c2 48%,#f7eee4)}.text-workspace-background-swatch.bg-petal{background:radial-gradient(ellipse at 10% 12%,rgba(255,255,255,.94) 0 9%,transparent 34%),radial-gradient(ellipse at 92% 16%,rgba(213,191,235,.65) 0 11%,transparent 37%),radial-gradient(ellipse at 76% 92%,rgba(244,197,213,.72) 0 13%,transparent 40%),radial-gradient(ellipse at 16% 82%,rgba(255,226,211,.75) 0 12%,transparent 37%),linear-gradient(135deg,#fff4f3,#eee5f7 52%,#fce9ed)}.text-workspace-background-panel>p{margin:8px 0 0;color:#a18d96;font-size:10px;line-height:1.5}.text-workspace-color-panel{left:auto;right:0;display:grid;gap:9px;min-width:170px}
+.text-workspace-color-panel{left:auto;right:0;display:grid;gap:9px;min-width:170px}
 .text-workspace-color-panel label{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#806b75;font-size:11px;white-space:nowrap}
 .text-workspace-color-panel input[type=color]{width:34px;height:27px;padding:2px;border:1px solid #eadfe5;border-radius:7px;background:#fff}
 .text-workspace-image-icon{display:block;width:18px;height:18px}
@@ -558,26 +558,12 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
      </div>
     </div>
    </div>
-   <div class="text-workspace-control text-workspace-background-control">
-    <button type="button" id="textWorkspaceBackgrounds" aria-expanded="false" title="背景素材" aria-label="選擇卡片背景素材">背景素材</button>
-    <div class="text-workspace-background-panel" id="textWorkspaceBackgroundPanel" hidden>
-     <div class="text-workspace-background-title">卡片背景素材</div>
-     <div class="text-workspace-background-options">
-      <button type="button" class="text-workspace-background-option is-selected" data-bg-template="plain"><span class="text-workspace-background-swatch bg-plain"></span><b>原本純色</b></button>
-      <button type="button" class="text-workspace-background-option" data-bg-template="cocoa"><span class="text-workspace-background-swatch bg-cocoa"></span><b>可可流墨</b></button>
-      <button type="button" class="text-workspace-background-option" data-bg-template="petal"><span class="text-workspace-background-swatch bg-petal"></span><b>粉紫花霧</b></button>
-     </div>
-     <p>選擇後會直接預覽在卡片上。</p>
-    </div>
-   </div>
-  </div>
-  <div class="text-workspace-image-panel" id="textWorkspaceImagePanel" hidden>
+    <div class="text-workspace-image-panel" id="textWorkspaceImagePanel" hidden>
    <label class="field"><span>圖片網址（HTTPS 直連）</span><input id="textWorkspaceImageUrl" type="url" placeholder="https://example.com/image.jpg"></label>
    <div class="text-workspace-image-preview"><img id="textWorkspaceImagePreview" alt="圖片預覽" hidden><span id="textWorkspaceImageHint">貼上網址後會先顯示圖片預覽。</span></div>
    <div class="actions"><button type="button" class="secondary" id="cancelTextWorkspaceImage">取消</button><button type="button" class="primary" id="insertTextWorkspaceImage" disabled>插入圖片</button></div>
   </div>
   <p class="text-workspace-hint">點擊邊框或圓角圖示展開滑軌；卡片顏色可從顏色選單調整。文字顏色仍在文字格式區。</p>
-  <input type="hidden" id="textWorkspaceBackgroundTemplate" value="plain">
   <input type="checkbox" id="textWorkspaceBorderEnabled" checked hidden>
   <div id="textWorkspaceEditor" class="text-workspace-editor" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true"></div>
   <div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveTextWorkspace" type="button">儲存文字卡片 ✧</button></div>
@@ -1009,7 +995,7 @@ function renderTextWorkspaceRegion(root,region){
  const article=document.createElement('article');article.className='collage-region collage-region-text-workspace';article.dataset.regionId=region.id;
  const card=document.createElement('div');card.className='text-workspace-card'+(region.textCardDecor!==false?' has-decoration':'');
  const bg=/^#[0-9a-f]{6}$/i.test(region.textCardBg||'')?region.textCardBg:textWorkspaceTagColor(region.category);
- card.style.background=textWorkspaceBackground(region.textCardBackgroundTemplate||'plain',bg);const borderWidth=Math.max(0,Math.min(8,Number(region.textCardBorderWidth??(region.textCardBorder===false?0:1))));card.style.border=borderWidth>0?borderWidth+'px solid '+(/^#[0-9a-f]{6}$/i.test(region.textCardBorderColor||'')?region.textCardBorderColor:'#eadfe5'):'1px solid transparent';card.style.borderRadius=Math.max(0,Math.min(32,Number(region.textCardRadius??18)))+'px';
+ card.style.background=bg;const borderWidth=Math.max(0,Math.min(8,Number(region.textCardBorderWidth??(region.textCardBorder===false?0:1))));card.style.border=borderWidth>0?borderWidth+'px solid '+(/^#[0-9a-f]{6}$/i.test(region.textCardBorderColor||'')?region.textCardBorderColor:'#eadfe5'):'1px solid transparent';card.style.borderRadius=Math.max(0,Math.min(32,Number(region.textCardRadius??18)))+'px';
  card.style.setProperty('--text-card-accent',textWorkspaceTagColor(region.category));card.style.setProperty('--text-card-second',textWorkspaceTagColor(region.category));
  if(region.name){const heading=document.createElement('div');heading.className='text-workspace-card-head';heading.textContent=region.name;card.append(heading)}
  const body=document.createElement('div');body.className='text-workspace-card-body';body.innerHTML=region.textBody||'';card.append(body);article.append(card);
@@ -1028,7 +1014,7 @@ function renderTextWorkspaceCategoryButtons(){
   const style=(theme.overrides||{})[option.value]||{},bg=style.bg||theme.tag||'#e8f2eb',color=style.text||theme.tagText||'#668675';
   const button=document.createElement('button');button.type='button';button.textContent=option.textContent;button.className=select.value===option.value?'is-selected':'';
   button.style.background=bg;button.style.color=color;button.style.borderColor=select.value===option.value?color:bg;button.setAttribute('aria-pressed',String(select.value===option.value));
-  button.disabled=select.disabled;button.onclick=()=>{if(select.disabled)return;const previous=select.value;select.value=option.value;renderTextWorkspaceCategoryButtons();if(previous!==option.value){const tagColor=textWorkspaceTagColor(option.value);$('textWorkspaceBg').value=tagColor;$('textWorkspaceBackgroundTemplate').value='plain';updateTextWorkspaceEditorStyle()}};
+  button.disabled=select.disabled;button.onclick=()=>{if(select.disabled)return;const previous=select.value;select.value=option.value;renderTextWorkspaceCategoryButtons();if(previous!==option.value){const tagColor=textWorkspaceTagColor(option.value);$('textWorkspaceBg').value=tagColor;$('').value='plain';updateTextWorkspaceEditorStyle()}};
   root.append(button);
  });
 }
@@ -1040,30 +1026,24 @@ function openTextWorkspaceEditor(region=null){
  $('textWorkspaceEditor').innerHTML=region?.textBody||'';
  $('textWorkspaceBg').value=region?.textCardBg||textWorkspaceTagColor(region?.category||$('textWorkspaceCategory').value);
  $('textWorkspaceBorderEnabled').checked=region?.textCardBorder!==false;
- $('textWorkspaceBackgroundTemplate').value=region?.textCardBackgroundTemplate||'plain';
+
  $('textWorkspaceRadiusValue').value=String(region?.textCardRadius??18);
  $('textWorkspaceBorderValue').value=String(Math.min(45,region?.textCardBorderWidth??(region?.textCardBorder===false?0:1)));$('textWorkspaceBorder').dataset.lastWidth=String(Number($('textWorkspaceBorderValue').value)>0?$('textWorkspaceBorderValue').value:1);
  $('textWorkspaceBorderColor').value=region?.textCardBorderColor||'#eadfe5';
- $('textWorkspaceBorderPanel').hidden=true;$('textWorkspaceRadiusPanel').hidden=true;$('textWorkspaceColorPanel').hidden=true;$('textWorkspaceBackgroundPanel').hidden=true;
- $('textWorkspaceBorder').setAttribute('aria-expanded','false');$('textWorkspaceRadius').setAttribute('aria-expanded','false');$('textWorkspaceColors').setAttribute('aria-expanded','false');$('textWorkspaceBackgrounds').setAttribute('aria-expanded','false');
+ $('textWorkspaceBorderPanel').hidden=true;$('textWorkspaceRadiusPanel').hidden=true;$('textWorkspaceColorPanel').hidden=true;$('').hidden=true;
+ $('textWorkspaceBorder').setAttribute('aria-expanded','false');$('textWorkspaceRadius').setAttribute('aria-expanded','false');$('textWorkspaceColors').setAttribute('aria-expanded','false');$('').setAttribute('aria-expanded','false');
  $('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImageUrl').value='';$('textWorkspaceImagePreview').removeAttribute('src');$('textWorkspaceImagePreview').hidden=true;$('textWorkspaceImageHint').hidden=false;$('insertTextWorkspaceImage').disabled=true;updateTextWorkspaceEditorStyle();$('textWorkspaceEditor').focus();show('textWorkspaceModal');
 }
 function textWorkspaceCommand(command,value=null){$('textWorkspaceEditor').focus();document.execCommand(command,false,value);$('textWorkspaceEditor').focus()}
-function textWorkspaceBackground(template,bg){
- if(template==='cocoa')return 'radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.92) 0 8%,transparent 31%),radial-gradient(ellipse at 88% 12%,rgba(177,124,88,.30) 0 9%,transparent 34%),radial-gradient(ellipse at 78% 86%,rgba(205,166,129,.48) 0 12%,transparent 38%),radial-gradient(ellipse at 18% 92%,rgba(232,207,178,.82) 0 13%,transparent 39%),linear-gradient(135deg,#f8eee2 0%,#ead6c2 48%,#f7eee4 100%)';
- if(template==='petal')return 'radial-gradient(ellipse at 10% 12%,rgba(255,255,255,.94) 0 9%,transparent 34%),radial-gradient(ellipse at 92% 16%,rgba(213,191,235,.65) 0 11%,transparent 37%),radial-gradient(ellipse at 76% 92%,rgba(244,197,213,.72) 0 13%,transparent 40%),radial-gradient(ellipse at 16% 82%,rgba(255,226,211,.75) 0 12%,transparent 37%),linear-gradient(135deg,#fff4f3 0%,#eee5f7 52%,#fce9ed 100%)';
- return bg;
-}
-function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor'),borderWidth=Number($('textWorkspaceBorderValue').value)||0,template=$('textWorkspaceBackgroundTemplate').value,bg=$('textWorkspaceBg').value;editor.style.boxSizing='border-box';editor.style.background=textWorkspaceBackground(template,bg);editor.style.border=borderWidth>0?borderWidth+'px solid '+$('textWorkspaceBorderColor').value:'1px solid transparent';editor.style.borderRadius=Number($('textWorkspaceRadiusValue').value)+'px';$('textWorkspaceBorderEnabled').checked=borderWidth>0;if(borderWidth>0)$('textWorkspaceBorder').dataset.lastWidth=String(borderWidth);$('textWorkspaceBorderValueLabel').textContent=borderWidth+' px';$('textWorkspaceRadiusValueLabel').textContent=Number($('textWorkspaceRadiusValue').value)+' px';$('textWorkspaceBorder').setAttribute('aria-pressed',String(borderWidth>0));document.querySelectorAll('[data-bg-template]').forEach(button=>button.classList.toggle('is-selected',button.dataset.bgTemplate===template))}
-$('textWorkspaceBg').oninput=()=>{if($('textWorkspaceBackgroundTemplate').value!=='plain')$('textWorkspaceBackgroundTemplate').value='plain';updateTextWorkspaceEditorStyle()};
+function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor'),borderWidth=Number($('textWorkspaceBorderValue').value)||0,bg=$('textWorkspaceBg').value;editor.style.boxSizing='border-box';editor.style.background=bg;editor.style.border=borderWidth>0?borderWidth+'px solid '+$('textWorkspaceBorderColor').value:'1px solid transparent';editor.style.borderRadius=Number($('textWorkspaceRadiusValue').value)+'px';$('textWorkspaceBorderEnabled').checked=borderWidth>0;if(borderWidth>0)$('textWorkspaceBorder').dataset.lastWidth=String(borderWidth);$('textWorkspaceBorderValueLabel').textContent=borderWidth+' px';$('textWorkspaceRadiusValueLabel').textContent=Number($('textWorkspaceRadiusValue').value)+' px';$('textWorkspaceBorder').setAttribute('aria-pressed',String(borderWidth>0));}
+$('textWorkspaceBg').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceBorderColor').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceBorderEnabled').onchange=()=>updateTextWorkspaceEditorStyle();
-function toggleTextWorkspacePanel(buttonId,panelId){const panel=$(panelId),button=$(buttonId),open=panel.hidden;['textWorkspaceBorderPanel','textWorkspaceRadiusPanel','textWorkspaceColorPanel','textWorkspaceBackgroundPanel'].forEach(id=>$(id).hidden=true);['textWorkspaceBorder','textWorkspaceRadius','textWorkspaceColors','textWorkspaceBackgrounds'].forEach(id=>$(id).setAttribute('aria-expanded','false'));panel.hidden=!open;button.setAttribute('aria-expanded',String(open))}
+function toggleTextWorkspacePanel(buttonId,panelId){const panel=$(panelId),button=$(buttonId),open=panel.hidden;['textWorkspaceBorderPanel','textWorkspaceRadiusPanel','textWorkspaceColorPanel',''].forEach(id=>$(id).hidden=true);['textWorkspaceBorder','textWorkspaceRadius','textWorkspaceColors',''].forEach(id=>$(id).setAttribute('aria-expanded','false'));panel.hidden=!open;button.setAttribute('aria-expanded',String(open))}
 $('textWorkspaceBorder').onclick=()=>{const value=Number($('textWorkspaceBorderValue').value)||0;$('textWorkspaceBorderValue').value=value>0?'0':String(Math.max(1,Math.min(45,Number($('textWorkspaceBorder').dataset.lastWidth)||1)));updateTextWorkspaceEditorStyle();toggleTextWorkspacePanel('textWorkspaceBorder','textWorkspaceBorderPanel')};
 $('textWorkspaceRadius').onclick=()=>toggleTextWorkspacePanel('textWorkspaceRadius','textWorkspaceRadiusPanel');
 $('textWorkspaceColors').onclick=()=>toggleTextWorkspacePanel('textWorkspaceColors','textWorkspaceColorPanel');
-$('textWorkspaceBackgrounds').onclick=()=>toggleTextWorkspacePanel('textWorkspaceBackgrounds','textWorkspaceBackgroundPanel');
-document.querySelectorAll('[data-bg-template]').forEach(button=>button.onclick=()=>{$('textWorkspaceBackgroundTemplate').value=button.dataset.bgTemplate;updateTextWorkspaceEditorStyle()});
+
 $('textWorkspaceBorderValue').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceRadiusValue').oninput=updateTextWorkspaceEditorStyle;
 
@@ -1084,7 +1064,7 @@ $('saveTextWorkspace').onclick=async()=>{
  const body=$('textWorkspaceEditor').innerHTML.trim();if(!body||!$('textWorkspaceEditor').textContent.trim()&&!$('textWorkspaceEditor').querySelector('img')){alert('先寫一點文字或插入圖片再儲存喔！');return}
  if(body.length>16000){alert('內容稍微太長了，請精簡一些再儲存。');return}
  const name=$('textWorkspaceName').value.trim()||'Little notes ✧',bg=$('textWorkspaceBg').value;
- const borderWidth=Number($('textWorkspaceBorderValue').value)||0;const data={name,category,textBody:body,textCardBg:bg,textCardBackgroundTemplate:$('textWorkspaceBackgroundTemplate').value||'plain',textCardBorder:borderWidth>0,textCardBorderWidth:borderWidth,textCardBorderColor:$('textWorkspaceBorderColor').value,textCardRadius:Number($('textWorkspaceRadiusValue').value)||0,layout:'textWorkspace',ratio:'1 / 1',items:[]};
+ const borderWidth=Number($('textWorkspaceBorderValue').value)||0;const data={name,category,textBody:body,textCardBg:bg,textCardBorder:borderWidth>0,textCardBorderWidth:borderWidth,textCardBorderColor:$('textWorkspaceBorderColor').value,textCardRadius:Number($('textWorkspaceRadiusValue').value)||0,layout:'textWorkspace',ratio:'1 / 1',items:[]};
  const previous=collages.map(item=>({...item,items:Array.isArray(item.items)?[...item.items]:[]}));const previousAllOrder=[...allCollageOrder],previousCategoryOrders=Object.fromEntries(Object.entries(categoryCollageOrder).map(([key,value])=>[key,[...(Array.isArray(value)?value:[])]]));
  if(editingTextWorkspaceId){const item=collages.find(entry=>entry.id===editingTextWorkspaceId);if(!item)return;Object.assign(item,data)}
  else{const item={id:crypto.randomUUID(),...data};collages.push(item);if(category==='All')allCollageOrder=[item.id,...allCollageOrder.filter(id=>id!==item.id)];else categoryCollageOrder[category]=[item.id,...(categoryCollageOrder[category]||[]).filter(id=>id!==item.id)]}
