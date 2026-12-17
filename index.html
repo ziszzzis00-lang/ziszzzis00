@@ -411,6 +411,25 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
  .tab.addtab{width:38px;height:38px;min-height:38px;max-height:38px;padding:0;justify-self:center;align-self:center;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;border-radius:50%;white-space:nowrap;overflow:hidden}
  .tab.mobile-manage-tab{width:100%;height:38px;min-height:38px;max-height:38px;padding:4px 3px;border-radius:10px;font-size:10px;line-height:1.15;white-space:normal;overflow:hidden;text-align:center;justify-content:center}
 }
+
+/* Clear, quiet fallback when a remote artwork image cannot be loaded after retries. */
+.tile.image-unavailable::after,
+.collage-cell.image-unavailable::after{
+ content:"圖片暫時無法載入";
+ position:absolute;
+ inset:0;
+ z-index:2;
+ display:grid;
+ place-items:center;
+ padding:10px;
+ background:linear-gradient(145deg,#fff9fa,#eef5f0);
+ color:#a18b95;
+ font:11px/1.6 "Noto Sans TC",sans-serif;
+ text-align:center;
+ pointer-events:none;
+}
+.tile.image-unavailable>img,
+.collage-cell.image-unavailable>img{visibility:hidden}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
