@@ -846,9 +846,10 @@ document.addEventListener('click',event=>{if(!event.target.closest('.add-menu-wr
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAddMenu()});
 $('saveCollageBtn').onclick=async()=>{
  const name=$('collageName').value.trim()||'Little collage ✧';
+ const previousCollages=JSON.parse(JSON.stringify(collages)),previousAllOrder=[...allCollageOrder],previousCategoryOrders=JSON.parse(JSON.stringify(categoryCollageOrder));
  if(editingCollageId){const item=collages.find(x=>x.id===editingCollageId);if(!item)return;item.name=name;item.description=$('collageDescription').value.trim();item.credits=$('collageCredits').value.trim();item.ratio=$('collageRatio').value;item.layout=$('collageLayout').value}
- else {const targetCategory=collageCreateCategory||active;const newRegion={id:crypto.randomUUID(),category:targetCategory,name,description:$('collageDescription').value.trim(),credits:$('collageCredits').value.trim(),ratio:$('collageRatio').value,layout:$('collageLayout').value,items:[]};collages.push(newRegion);if(targetCategory==='All')allCollageOrder=[newRegion.id,...allCollageOrder.filter(id=>id!==newRegion.id)];else categoryCollageOrder[targetCategory]=[newRegion.id,...(categoryCollageOrder[targetCategory]||[]).filter(id=>id!==newRegion.id)]}
- const btn=$('saveCollageBtn');btn.disabled=true;try{await saveCollages();hide();render()}catch(e){alert('拼貼設定儲存失敗：'+e.message)}finally{btn.disabled=false}
+ else {const targetCategory=collageCreateCategory||active;const newRegion={id:crypto.randomUUID(),category:targetCategory,name,description:$('collageDescription').value.trim(),credits:$('collageCredits').value.trim(),ratio:$('collageRatio').value,layout:$('collageLayout').value,items:[]};collages.push(newRegion);if(targetCategory==='All')allCollageOrder=[newRegion.id,...allCollageOrder.filter(id=>id!==newRegion.id)];else categoryCollageOrder[targetCategory]=[newRegion.id,...(categoryCollageOrder[targetCategory]||[])]}
+ const btn=$('saveCollageBtn');btn.disabled=true;try{await saveCollages();hide();render()}catch(e){collages=previousCollages;allCollageOrder=previousAllOrder;categoryCollageOrder=previousCategoryOrders;render();alert('拼貼設定儲存失敗，已還原畫面中的修改；原本資料不會被清除：'+e.message)}finally{btn.disabled=false}
 };
 let editingCollageImage=null,collageCrop={x:50,y:50,scale:1,filter:'original',color:normalizeImageColor()},collageCropPointer=null,collageCropAspectRatio=1;
 function collageImageInfo(item){
