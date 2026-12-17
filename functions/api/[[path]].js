@@ -44,7 +44,8 @@ function cleanTextHtml(value) {
     if (name === 'br') return '<br>';
     if (name === 'img') {
       const srcMatch = rawAttrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-      const src = imageUrl(srcMatch && (srcMatch[1] || srcMatch[2] || srcMatch[3]));
+      const srcRaw = srcMatch && (srcMatch[1] || srcMatch[2] || srcMatch[3]);
+      const src = imageUrl(String(srcRaw || '').replace(/&amp;/gi, '&'));
       if (!src) return '';
       const altMatch = rawAttrs.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
       const alt = String(altMatch && (altMatch[1] || altMatch[2] || altMatch[3]) || '').replace(/[&<>"']/g, '');
