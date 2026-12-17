@@ -1037,7 +1037,7 @@ $('textWorkspaceRadius').onclick=()=>toggleTextWorkspacePanel('textWorkspaceRadi
 $('textWorkspaceColors').onclick=()=>toggleTextWorkspacePanel('textWorkspaceColors','textWorkspaceColorPanel');
 $('textWorkspaceBorderValue').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceRadiusValue').oninput=updateTextWorkspaceEditorStyle;
-$('textWorkspaceDecor').onclick=()=>{$('textWorkspaceDecorEnabled').checked=!$('textWorkspaceDecorEnabled').checked;$('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked));updateTextWorkspaceEditorStyle()};
+
 
 
 document.querySelectorAll('[data-text-command]').forEach(button=>{button.addEventListener('mousedown',event=>event.preventDefault());button.onclick=()=>textWorkspaceCommand(button.dataset.textCommand)});
