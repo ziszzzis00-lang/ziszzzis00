@@ -968,7 +968,7 @@ let editingTextWorkspaceId=null;
 function openTextWorkspaceEditor(region=null){
  if(!isAdmin)return;editingTextWorkspaceId=region?.id||null;
  $('textWorkspaceTitle').textContent=region?'編輯文字卡片':'新增文字卡片';
- $('textWorkspaceName').value=region?.name||'';fillCategorySelect('textWorkspaceCategory',region?.category||active);
+ $('textWorkspaceName').value=region?.name||'';const categorySelect=$('textWorkspaceCategory');categorySelect.replaceChildren();categories.forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;categorySelect.append(option)});categorySelect.value=region?.category||(categories.includes(active)?active:(categories[1]||'All'));
  $('textWorkspaceCategory').disabled=!!region;
  $('textWorkspaceEditor').innerHTML=region?.textBody||'';
  $('textWorkspaceBg').value=region?.textCardBg||textWorkspaceTagColor(region?.category||$('textWorkspaceCategory').value);
