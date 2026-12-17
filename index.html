@@ -845,7 +845,7 @@ async function moveCollageRegion(index,direction){
  renderCollageOrderList();
  try{await saveCollages();render()}catch(error){categoryCollageOrder=previous;renderCollageOrderList();alert('區域排序儲存失敗：'+error.message)}
 }
-$('collageOrderBtn').onclick=()=>{renderCollageOrderList();show('collageOrderModal')};
+
 function populateAllCollageRegionOptions(){
  const category=$('allCollageSourceCategory').value,select=$('allCollageSourceRegion');select.innerHTML='';
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=category?'選擇區域名稱…':'請先選擇來源標籤…';select.append(placeholder);
