@@ -448,7 +448,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-workspace-toolbar button{height:29px;min-width:29px;padding:4px 7px;border:1px solid #eadfe5;border-radius:8px;background:#fff;color:#806b75;font-size:12px}
 .text-workspace-toolbar button:hover,.text-workspace-toolbar button[aria-expanded="true"]{background:#f8edf1;border-color:#e7c7d3;color:#946c7c}
 .text-workspace-toolbar .toolbar-separator{height:22px;width:1px;background:#d9cbd2;margin:0 3px;font-size:0}
-.text-workspace-toolbar input[type=color]{width:29px;height:29px;padding:2px;border:1px solid #eadfe5;border-radius:8px;background:#fff}
+.text-workspace-toolbar input[type=color]{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:32px;height:32px;padding:4px;border:1px solid #e7d7df;border-radius:9px;background:#fff;overflow:hidden;cursor:pointer}.text-workspace-toolbar input[type=color]::-webkit-color-swatch-wrapper{padding:0}.text-workspace-toolbar input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}.text-workspace-toolbar input[type=color]::-moz-color-swatch{border:0;border-radius:5px}.text-workspace-outline-text{-webkit-text-fill-color:transparent;-webkit-text-stroke:1px currentColor;text-shadow:none}
 .text-workspace-toolbar input[type=range]{width:105px;min-width:88px;accent-color:#d99bb1;cursor:pointer}
 .text-workspace-toolbar button[aria-pressed="false"]{background:#f4eef1;color:#b5a4ac;border-color:#eee7eb}
 .text-workspace-toolbar button[aria-pressed="true"]{background:#f8edf1;border-color:#e7c7d3;color:#946c7c}
@@ -523,12 +523,12 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
   <div class="field text-workspace-category-field"><div class="text-workspace-category-head"><span class="text-workspace-category-label">放在哪個標籤</span><span class="text-workspace-category-summary" id="textWorkspaceCategorySummary"></span><button type="button" class="text-workspace-category-toggle" id="textWorkspaceCategoryToggle" aria-expanded="true" aria-label="收起標籤選擇"><span aria-hidden="true">⌃</span></button></div><div class="text-workspace-category-buttons" id="textWorkspaceCategoryButtons"></div><select id="textWorkspaceCategory" class="all-category-native" aria-hidden="true" tabindex="-1"></select></div>
   <div class="text-workspace-toolbar" aria-label="文字編輯工具">
    <div class="text-workspace-tool-group">
-    <select id="textWorkspaceFont" title="字體" aria-label="字體"><option value="Noto Serif TC">襯線字</option><option value="Noto Sans TC">黑體</option><option value="Klee One">手寫字</option><option value="Zen Maru Gothic">圓體</option><option value="Georgia">Georgia</option></select>
-    <select id="textWorkspaceSize" title="字體大小" aria-label="字體大小"><option value="2">小</option><option value="3" selected>一般</option><option value="4">大</option><option value="5">特大</option></select>
+    <select id="textWorkspaceFont" title="字體" aria-label="字體"><option value="Noto Serif TC">典雅襯線體</option><option value="Zen Maru Gothic">可愛圓體</option><option value="Klee One">手寫日記體</option><option value="Shippori Mincho">藝術明朝體</option><option value="Bodoni MT, Didot, Noto Serif TC, serif">時尚藝術體</option><option value="Georgia">經典襯線體</option><option value="Courier New">復古打字體</option></select>
+    <select id="textWorkspaceSize" title="字體大小（px）" aria-label="字體大小"><option value="12">12 px</option><option value="14">14 px</option><option value="16" selected>16 px</option><option value="18">18 px</option><option value="20">20 px</option><option value="24">24 px</option><option value="28">28 px</option><option value="32">32 px</option><option value="36">36 px</option><option value="42">42 px</option></select>
     <input id="textWorkspaceColor" type="color" value="#49343d" title="文字顏色" aria-label="文字顏色">
     <button type="button" data-text-command="bold" title="粗體" aria-label="粗體"><b>B</b></button>
     <button type="button" data-text-command="italic" title="斜體" aria-label="斜體"><i>I</i></button>
-    <button type="button" data-text-command="underline" title="底線" aria-label="底線"><u>U</u></button>
+    <button type="button" data-text-command="underline" title="底線" aria-label="底線"><u>U</u></button><button type="button" id="textWorkspaceOutline" title="鏤空字效果" aria-label="鏤空字效果">◇</button>
    </div>
    <span class="toolbar-separator" aria-hidden="true">｜｜</span>
    <div class="text-workspace-tool-group text-workspace-align-group">
@@ -1053,7 +1053,8 @@ $('textWorkspaceRadiusValue').oninput=updateTextWorkspaceEditorStyle;
 
 document.querySelectorAll('[data-text-command]').forEach(button=>{button.addEventListener('mousedown',event=>event.preventDefault());button.onclick=()=>textWorkspaceCommand(button.dataset.textCommand)});
 $('textWorkspaceFont').onchange=()=>textWorkspaceCommand('fontName',$('textWorkspaceFont').value);
-$('textWorkspaceSize').onchange=()=>textWorkspaceCommand('fontSize',$('textWorkspaceSize').value);
+$('textWorkspaceSize').onchange=()=>{const editor=$('textWorkspaceEditor');editor.focus();document.execCommand('fontSize',false,'7');editor.querySelectorAll('font[size="7"]').forEach(node=>{const span=document.createElement('span');span.style.fontSize=$('textWorkspaceSize').value+'px';while(node.firstChild)span.append(node.firstChild);node.replaceWith(span)});editor.focus()};
+$('textWorkspaceOutline').onmousedown=event=>event.preventDefault();$('textWorkspaceOutline').onclick=()=>{const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(!editor.contains(range.commonAncestorContainer)||range.collapsed)return;const wrapper=document.createElement('span');wrapper.className='text-workspace-outline-text';try{wrapper.append(range.extractContents());range.insertNode(wrapper);selection.removeAllRanges();const next=document.createRange();next.selectNodeContents(wrapper);selection.addRange(next)}catch(error){console.warn('鏤空文字套用失敗',error)}};
 $('textWorkspaceColor').oninput=()=>textWorkspaceCommand('foreColor',$('textWorkspaceColor').value);
 $('textWorkspaceInsertImage').onclick=()=>{$('textWorkspaceImagePanel').hidden=!$('textWorkspaceImagePanel').hidden};
 $('textWorkspaceImageUrl').oninput=()=>{const url=$('textWorkspaceImageUrl').value.trim(),preview=$('textWorkspaceImagePreview'),hint=$('textWorkspaceImageHint'),button=$('insertTextWorkspaceImage');button.disabled=true;preview.hidden=true;hint.hidden=false;preview.onload=()=>{preview.hidden=false;hint.hidden=true;button.disabled=false};preview.onerror=()=>{preview.hidden=true;hint.textContent='圖片無法載入，請確認網址是圖片直連。';hint.hidden=false;button.disabled=true};if(validHttpsImageUrl(url)){hint.textContent='正在載入圖片預覽……';preview.src=url}else{preview.removeAttribute('src');hint.textContent='請貼上有效的 HTTPS 圖片直連網址。'}};
