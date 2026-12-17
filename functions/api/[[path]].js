@@ -66,6 +66,10 @@ function cleanTextHtml(value) {
     if (weight) styles.push('font-weight:' + weight[1].toLowerCase());
     const fontStyle = style.match(/(?:^|;)\s*font-style\s*:\s*(italic|oblique|normal)\s*(?:;|$)/i);
     if (fontStyle) styles.push('font-style:' + fontStyle[1].toLowerCase());
+    const textFill = style.match(/(?:^|;)\s*-webkit-text-fill-color\s*:\s*(transparent|#[0-9a-f]{3,8})\s*(?:;|$)/i);
+    if (textFill) styles.push('-webkit-text-fill-color:' + textFill[1].toLowerCase());
+    const textStroke = style.match(/(?:^|;)\s*-webkit-text-stroke\s*:\s*(\d{1,2}(?:\.\d+)?px)\s+(currentColor|#[0-9a-f]{3,8})\s*(?:;|$)/i);
+    if (textStroke && Number.parseFloat(textStroke[1]) <= 4) styles.push('-webkit-text-stroke:' + textStroke[1] + ' ' + textStroke[2]);
     const sizeMatch = rawAttrs.match(/\bsize\s*=\s*["']?([1-7])\b/i);
     const colorMatch = rawAttrs.match(/\bcolor\s*=\s*["']?(#[0-9a-f]{3,8})["']?/i);
     const faceMatch = rawAttrs.match(/\bface\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
