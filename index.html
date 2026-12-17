@@ -725,7 +725,7 @@ $('collageLayout').onchange=syncCollageLayoutFields;
 $('collageAddBtn').onclick=()=>{if(!isAdmin)return;const menu=$('addMenu'),open=menu.hidden;menu.hidden=!open;$('collageAddBtn').setAttribute('aria-expanded',String(open))};
 function closeAddMenu(){const menu=$('addMenu');if(menu)menu.hidden=true;$('collageAddBtn')?.setAttribute('aria-expanded','false')}
 $('addRegionMenuBtn').onclick=()=>{closeAddMenu();if(!isAdmin)return;if(active==='All'){openAllCollagePicker();return}openCollageEditor()};
-document.addEventListener('click',event=>{if(!event.target.closest('#addMenuWrap'))closeAddMenu()});
+document.addEventListener('click',event=>{if(!event.target.closest('.add-menu-wrap'))closeAddMenu()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAddMenu()});
 $('saveCollageBtn').onclick=async()=>{
  const name=$('collageName').value.trim()||'Little collage ✧';
