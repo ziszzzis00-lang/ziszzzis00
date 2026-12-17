@@ -312,7 +312,7 @@ export async function onRequest(context) {
       const img = imageUrl(form.get('imageUrl'));
       
       if (!img) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。圖片需先上傳到公開圖床。' }, 400);
-      const id = crypto.randomUUID(); const category = form.has('category') ? (String(form.get('category') || row.category || 'Unsorted').trim().slice(0, 60) || row.category || 'Unsorted') : row.category;
+      const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
       const clampVisual = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
       const cropFilter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
       const cropColor = cleanImageColor(form.get('cropColor'));
@@ -327,7 +327,7 @@ export async function onRequest(context) {
       const row = await env.DB.prepare('SELECT image_key, category FROM works WHERE id = ?').bind(id).first(); if (!row) return json({ error: '找不到這件作品' }, 404);
       const form = await request.formData();
       const title = String(form.get('title') || '').slice(0, 120);
-      const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
+      const category = form.has('category') ? (String(form.get('category') || row.category || 'Unsorted').trim().slice(0, 60) || row.category || 'Unsorted') : row.category;
       const ratio = ['1 / 1', '4 / 5', '5 / 4', '3 / 4', '4 / 3', '2 / 3', '3 / 2', '16 / 9', '9 / 16'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1';
       const newUrlRaw = String(form.get('imageUrl') || '').trim();
       const imageKey = newUrlRaw ? imageUrl(newUrlRaw) : row.image_key;
