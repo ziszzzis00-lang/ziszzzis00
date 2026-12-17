@@ -1528,6 +1528,19 @@ function flipMove(container,mutate){
   }
  }
 }
+function moveMainGalleryItem(moving,target,after){
+ if(!moving||!target||moving===target)return false;
+ if(after){
+  if(target.nextElementSibling===moving)return false;
+  target.after(moving);
+ }else{
+  if(target.previousElementSibling===moving)return false;
+  target.before(moving);
+ }
+ // 主頁與排序預覽使用相同的直接換位及瀑布流重排流程。
+ layoutGalleryMasonry($('gallery'));
+ return true;
+}
 async function persistVisibleWorkOrder(){
  const ids=[...$('gallery').querySelectorAll('.tile[data-work-id]')].map(el=>el.dataset.workId);
  const visible=new Set(ids);const orderedVisible=ids.map(id=>works.find(w=>w.id===id)).filter(Boolean);let cursor=0;
@@ -1543,7 +1556,7 @@ $('gallery').addEventListener('dragstart',e=>{
 $('gallery').addEventListener('dragover',e=>{
  const target=e.target.closest('.tile[data-work-id]');if(!isAdmin||!draggedWorkId||!target||target.dataset.workId===draggedWorkId)return;
  e.preventDefault();const moving=$('gallery').querySelector('[data-work-id="'+CSS.escape(draggedWorkId)+'"]');
- if(moving){const r=target.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;if(after?target.nextElementSibling!==moving:target.previousElementSibling!==moving)flipMove($('gallery'),()=>{if(after)target.after(moving);else target.before(moving)})}
+ if(moving){const r=target.getBoundingClientRect();moveMainGalleryItem(moving,target,e.clientY>r.top+r.height/2)}
 });
 $('gallery').addEventListener('drop',async e=>{
  if(!isAdmin||!draggedWorkId)return;e.preventDefault();draggedWorkId=null;
@@ -1561,7 +1574,7 @@ document.addEventListener('pointermove',e=>{
  if(!workTouchActive){if(workTouchStart&&Math.hypot(e.clientX-workTouchStart.getBoundingClientRect().left,e.clientY-workTouchStart.getBoundingClientRect().top)>24){clearTimeout(workTouchTimer);workTouchTimer=null;workTouchPointer=null;workTouchStart=null}return}
  e.preventDefault();const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#gallery .tile[data-work-id]');
  if(!target||!workTouchStart||target===workTouchStart)return;
- const r=target.getBoundingClientRect();flipMove($('gallery'),()=>{if(e.clientY>r.top+r.height/2)target.after(workTouchStart);else target.before(workTouchStart)});
+ const r=target.getBoundingClientRect();moveMainGalleryItem(workTouchStart,target,e.clientY>r.top+r.height/2);
 },{passive:false});
 document.addEventListener('pointerup',async e=>{
  if(e.pointerId!==workTouchPointer)return;clearTimeout(workTouchTimer);
