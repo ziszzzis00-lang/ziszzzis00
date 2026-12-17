@@ -783,6 +783,7 @@ $('collageOrderList').addEventListener('pointerdown',event=>{
  const preview=event.target.closest('.collage-order-preview'),row=preview?.closest('.collage-order-item');
  if(!isAdmin||!preview||!row||event.button!==0)return;
  collageOrderPointerDrag={pointerId:event.pointerId,row,startX:event.clientX,startY:event.clientY,active:false,ghost:null};
+ try{preview.setPointerCapture(event.pointerId)}catch{}
 });
 $('collageOrderList').addEventListener('pointermove',event=>{
  const state=collageOrderPointerDrag;if(!state||state.pointerId!==event.pointerId)return;
