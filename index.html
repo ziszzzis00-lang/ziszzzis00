@@ -544,7 +544,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
    <div class="text-workspace-tool-group text-workspace-card-tools">
     <div class="text-workspace-control">
      <button type="button" id="textWorkspaceBorder" aria-pressed="true" aria-expanded="false" title="邊框／粗細" aria-label="開啟或關閉邊框，點擊滑桿可調整粗細">▢</button>
-     <div class="text-workspace-range-panel" id="textWorkspaceBorderPanel" hidden><label>邊框粗細 <input type="range" id="textWorkspaceBorderValue" min="0" max="16" value="1" aria-label="調整邊框粗細"><span id="textWorkspaceBorderValueLabel">1 px</span></label></div>
+     <div class="text-workspace-range-panel" id="textWorkspaceBorderPanel" hidden><label>邊框粗細 <input type="range" id="textWorkspaceBorderValue" min="0" max="45" value="1" aria-label="調整邊框粗細"><span id="textWorkspaceBorderValueLabel">1 px</span></label></div>
     </div>
     <div class="text-workspace-control">
      <button type="button" id="textWorkspaceRadius" aria-expanded="false" title="圓角大小" aria-label="圓角大小"><svg class="text-workspace-radius-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 L14 4 Q20 4 20 10 L20 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4 L4 19 L20 19" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 2" opacity=".45"/></svg></button>
@@ -1016,7 +1016,7 @@ function openTextWorkspaceEditor(region=null){
  $('textWorkspaceBorderEnabled').checked=region?.textCardBorder!==false;
  $('textWorkspaceDecorEnabled').checked=region?.textCardDecor!==false;
  $('textWorkspaceRadiusValue').value=String(region?.textCardRadius??18);
- $('textWorkspaceBorderValue').value=String(Math.min(16,region?.textCardBorderWidth??(region?.textCardBorder===false?0:1)));$('textWorkspaceBorder').dataset.lastWidth=String(Number($('textWorkspaceBorderValue').value)>0?$('textWorkspaceBorderValue').value:1);
+ $('textWorkspaceBorderValue').value=String(Math.min(45,region?.textCardBorderWidth??(region?.textCardBorder===false?0:1)));$('textWorkspaceBorder').dataset.lastWidth=String(Number($('textWorkspaceBorderValue').value)>0?$('textWorkspaceBorderValue').value:1);
  $('textWorkspaceBorderColor').value=region?.textCardBorderColor||'#eadfe5';
  $('textWorkspaceDecorColor').value=region?.textCardDecorColor||textWorkspaceTagColor(region?.category||$('textWorkspaceCategory').value);
  $('textWorkspaceBorderPanel').hidden=true;$('textWorkspaceRadiusPanel').hidden=true;$('textWorkspaceColorPanel').hidden=true;
@@ -1030,7 +1030,7 @@ $('textWorkspaceBorderColor').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceDecorColor').oninput=()=>{};
 $('textWorkspaceBorderEnabled').onchange=()=>updateTextWorkspaceEditorStyle();
 function toggleTextWorkspacePanel(buttonId,panelId){const panel=$(panelId),button=$(buttonId),open=panel.hidden;['textWorkspaceBorderPanel','textWorkspaceRadiusPanel','textWorkspaceColorPanel'].forEach(id=>$(id).hidden=true);['textWorkspaceBorder','textWorkspaceRadius','textWorkspaceColors'].forEach(id=>$(id).setAttribute('aria-expanded','false'));panel.hidden=!open;button.setAttribute('aria-expanded',String(open))}
-$('textWorkspaceBorder').onclick=()=>{const value=Number($('textWorkspaceBorderValue').value)||0;$('textWorkspaceBorderValue').value=value>0?'0':String(Math.max(1,Math.min(16,Number($('textWorkspaceBorder').dataset.lastWidth)||1)));updateTextWorkspaceEditorStyle();toggleTextWorkspacePanel('textWorkspaceBorder','textWorkspaceBorderPanel')};
+$('textWorkspaceBorder').onclick=()=>{const value=Number($('textWorkspaceBorderValue').value)||0;$('textWorkspaceBorderValue').value=value>0?'0':String(Math.max(1,Math.min(45,Number($('textWorkspaceBorder').dataset.lastWidth)||1)));updateTextWorkspaceEditorStyle();toggleTextWorkspacePanel('textWorkspaceBorder','textWorkspaceBorderPanel')};
 $('textWorkspaceRadius').onclick=()=>toggleTextWorkspacePanel('textWorkspaceRadius','textWorkspaceRadiusPanel');
 $('textWorkspaceColors').onclick=()=>toggleTextWorkspacePanel('textWorkspaceColors','textWorkspaceColorPanel');
 $('textWorkspaceBorderValue').oninput=updateTextWorkspaceEditorStyle;
