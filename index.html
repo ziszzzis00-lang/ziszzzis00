@@ -1044,6 +1044,13 @@ function toggleTextWorkspacePanel(buttonId,panelId){const panel=$(panelId),butto
 $('textWorkspaceBorder').onclick=()=>{const value=Number($('textWorkspaceBorderValue').value)||0;$('textWorkspaceBorderValue').value=value>0?'0':String(Math.max(1,Math.min(45,Number($('textWorkspaceBorder').dataset.lastWidth)||1)));updateTextWorkspaceEditorStyle();toggleTextWorkspacePanel('textWorkspaceBorder','textWorkspaceBorderPanel')};
 $('textWorkspaceRadius').onclick=()=>toggleTextWorkspacePanel('textWorkspaceRadius','textWorkspaceRadiusPanel');
 $('textWorkspaceColors').onclick=()=>toggleTextWorkspacePanel('textWorkspaceColors','textWorkspaceColorPanel');
+// 點擊邊框或圓角滑軌以外的位置時，自動收起滑軌。
+document.addEventListener('pointerdown',event=>{
+ const target=event.target;
+ if(target.closest('#textWorkspaceBorderPanel, #textWorkspaceRadiusPanel, #textWorkspaceBorder, #textWorkspaceRadius'))return;
+ $('textWorkspaceBorderPanel').hidden=true;$('textWorkspaceRadiusPanel').hidden=true;
+ $('textWorkspaceBorder').setAttribute('aria-expanded','false');$('textWorkspaceRadius').setAttribute('aria-expanded','false');
+});
 
 $('textWorkspaceBorderValue').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceRadiusValue').oninput=updateTextWorkspaceEditorStyle;
