@@ -464,6 +464,13 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-workspace-style-row input[type=checkbox]{accent-color:#d99bb1}
 @media(max-width:620px){.text-workspace-dialog{padding:17px 12px}.text-workspace-editor{min-height:230px;padding:14px;font-size:13px}.text-workspace-toolbar{gap:5px;padding:7px}.text-workspace-toolbar select{max-width:112px}.text-workspace-style-row{gap:9px}.text-workspace-card{padding:20px 17px}.text-workspace-card-body{font-size:13px}}
 
+
+.text-workspace-image-panel{padding:10px 12px;margin:0 0 10px;border:1px solid #eadfe5;border-radius:12px;background:rgba(255,255,255,.7)}
+.text-workspace-image-panel .field{margin:2px 0 8px}
+.text-workspace-image-preview{min-height:48px;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:9px;background:#fbf7f8;color:#aa969f;font-size:11px}
+.text-workspace-image-preview img{display:block;max-width:100%;max-height:190px;object-fit:contain;border-radius:7px}
+.text-workspace-image-panel .actions{margin-top:9px}
+.text-workspace-editor.has-decoration{background-image:linear-gradient(135deg,transparent 0 91%,rgba(233,169,189,.20) 91% 95%,transparent 95%),linear-gradient(135deg,transparent 0 87%,rgba(169,205,184,.25) 87% 91%,transparent 91%)}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
@@ -520,6 +527,11 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
     <button type="button" id="textWorkspaceRadius" aria-pressed="true" title="卡片圓角" aria-label="卡片圓角"><svg class="text-workspace-radius-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 L14 4 Q20 4 20 10 L20 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4 L4 19 L20 19" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 2" opacity=".45"/></svg></button>
     <button type="button" id="textWorkspaceDecor" aria-pressed="true" title="兩張色卡裝飾" aria-label="兩張色卡裝飾"><span class="text-workspace-decoration-icon" aria-hidden="true"></span></button>
    </div>
+  </div>
+  <div class="text-workspace-image-panel" id="textWorkspaceImagePanel" hidden>
+   <label class="field"><span>圖片網址（HTTPS 直連）</span><input id="textWorkspaceImageUrl" type="url" placeholder="https://example.com/image.jpg"></label>
+   <div class="text-workspace-image-preview"><img id="textWorkspaceImagePreview" alt="圖片預覽" hidden><span id="textWorkspaceImageHint">貼上網址後會先顯示圖片預覽。</span></div>
+   <div class="actions"><button type="button" class="secondary" id="cancelTextWorkspaceImage">取消</button><button type="button" class="primary" id="insertTextWorkspaceImage" disabled>插入圖片</button></div>
   </div>
   <div class="text-workspace-style-row">
    <label><input type="checkbox" id="textWorkspaceBorderEnabled" checked> 顯示邊框</label>
@@ -978,18 +990,27 @@ function openTextWorkspaceEditor(region=null){
  $('textWorkspaceBorder').setAttribute('aria-pressed',String($('textWorkspaceBorderEnabled').checked));
  $('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked));
  $('textWorkspaceRadius').setAttribute('aria-pressed',String(Number($('textWorkspaceRadiusValue').value)>0));
- $('textWorkspaceEditor').focus();show('textWorkspaceModal');
+ $('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImageUrl').value='';$('textWorkspaceImagePreview').removeAttribute('src');$('textWorkspaceImagePreview').hidden=true;$('textWorkspaceImageHint').hidden=false;$('insertTextWorkspaceImage').disabled=true;updateTextWorkspaceEditorStyle();$('textWorkspaceEditor').focus();show('textWorkspaceModal');
 }
 function textWorkspaceCommand(command,value=null){$('textWorkspaceEditor').focus();document.execCommand(command,false,value);$('textWorkspaceEditor').focus()}
+function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor');editor.style.background=$('textWorkspaceBg').value;editor.style.border=$('textWorkspaceBorderEnabled').checked?'1px solid #eadfe5':'1px solid transparent';editor.style.borderRadius=Number($('textWorkspaceRadiusValue').value)+'px';editor.classList.toggle('has-decoration',$('textWorkspaceDecorEnabled').checked)}
+$('textWorkspaceBg').oninput=updateTextWorkspaceEditorStyle;
+$('textWorkspaceBorderEnabled').onchange=()=>{$('textWorkspaceBorder').setAttribute('aria-pressed',String($('textWorkspaceBorderEnabled').checked));updateTextWorkspaceEditorStyle()};
+$('textWorkspaceDecorEnabled').onchange=()=>{$('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked));updateTextWorkspaceEditorStyle()};
+$('textWorkspaceRadiusValue').oninput=()=>{$('textWorkspaceRadius').setAttribute('aria-pressed',String(Number($('textWorkspaceRadiusValue').value)>0));updateTextWorkspaceEditorStyle()};
+
 document.querySelectorAll('[data-text-command]').forEach(button=>{button.addEventListener('mousedown',event=>event.preventDefault());button.onclick=()=>textWorkspaceCommand(button.dataset.textCommand)});
 $('textWorkspaceFont').onchange=()=>textWorkspaceCommand('fontName',$('textWorkspaceFont').value);
 $('textWorkspaceSize').onchange=()=>textWorkspaceCommand('fontSize',$('textWorkspaceSize').value);
 $('textWorkspaceColor').oninput=()=>textWorkspaceCommand('foreColor',$('textWorkspaceColor').value);
-$('textWorkspaceInsertImage').onclick=()=>{const value=prompt('請貼上圖片的 HTTPS 直連網址：');if(!value)return;const url=value.trim();if(!validHttpsImageUrl(url)){alert('請使用有效的 HTTPS 圖片直連網址喔！');return}$('textWorkspaceEditor').focus();document.execCommand('insertHTML',false,'<img src="'+escapeHtml(url)+'" alt="">');};
+$('textWorkspaceInsertImage').onclick=()=>{$('textWorkspaceImagePanel').hidden=!$('textWorkspaceImagePanel').hidden};
+$('textWorkspaceImageUrl').oninput=()=>{const url=$('textWorkspaceImageUrl').value.trim(),preview=$('textWorkspaceImagePreview'),hint=$('textWorkspaceImageHint'),button=$('insertTextWorkspaceImage');button.disabled=true;preview.hidden=true;hint.hidden=false;preview.onload=()=>{preview.hidden=false;hint.hidden=true;button.disabled=false};preview.onerror=()=>{preview.hidden=true;hint.textContent='圖片無法載入，請確認網址是圖片直連。';hint.hidden=false;button.disabled=true};if(validHttpsImageUrl(url)){hint.textContent='正在載入圖片預覽……';preview.src=url}else{preview.removeAttribute('src');hint.textContent='請貼上有效的 HTTPS 圖片直連網址。'}};
+$('cancelTextWorkspaceImage').onclick=()=>{$('textWorkspaceImagePanel').hidden=true};
+$('insertTextWorkspaceImage').onclick=()=>{const url=$('textWorkspaceImageUrl').value.trim(),preview=$('textWorkspaceImagePreview');if(!validHttpsImageUrl(url)||preview.hidden||!preview.naturalWidth)return alert('請先確認圖片預覽成功載入喔！');$('textWorkspaceEditor').focus();document.execCommand('insertHTML',false,'<img src="'+escapeHtml(url)+'" alt="">');$('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImageUrl').value='';preview.removeAttribute('src');preview.hidden=true;$('textWorkspaceImageHint').hidden=false;$('insertTextWorkspaceImage').disabled=true};
 $('textWorkspaceBorder').onclick=()=>{$('textWorkspaceBorderEnabled').checked=!$('textWorkspaceBorderEnabled').checked;$('textWorkspaceBorder').setAttribute('aria-pressed',String($('textWorkspaceBorderEnabled').checked))};
 $('textWorkspaceDecor').onclick=()=>{$('textWorkspaceDecorEnabled').checked=!$('textWorkspaceDecorEnabled').checked;$('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked))};
 $('textWorkspaceRadius').onclick=()=>{$('textWorkspaceRadiusValue').value=Number($('textWorkspaceRadiusValue').value)>0?'0':'18';$('textWorkspaceRadius').setAttribute('aria-pressed',String(Number($('textWorkspaceRadiusValue').value)>0))};
-$('textWorkspaceRadiusValue').oninput=()=>{$('textWorkspaceRadius').setAttribute('aria-pressed',String(Number($('textWorkspaceRadiusValue').value)>0))};
+$('textWorkspaceRadiusValue').oninput=()=>{$('textWorkspaceRadius').setAttribute('aria-pressed',String(Number($('textWorkspaceRadiusValue').value)>0));updateTextWorkspaceEditorStyle()};
 $('saveTextWorkspace').onclick=async()=>{
  if(!isAdmin)return;const category=editingTextWorkspaceId?collages.find(item=>item.id===editingTextWorkspaceId)?.category:$('textWorkspaceCategory').value;
  const body=$('textWorkspaceEditor').innerHTML.trim();if(!body||!$('textWorkspaceEditor').textContent.trim()&&!$('textWorkspaceEditor').querySelector('img')){alert('先寫一點文字或插入圖片再儲存喔！');return}
