@@ -543,6 +543,8 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
    <div class="actions"><button type="button" class="secondary" id="cancelTextWorkspaceImage">取消</button><button type="button" class="primary" id="insertTextWorkspaceImage" disabled>插入圖片</button></div>
   </div>
   <p class="text-workspace-hint">卡片顏色、邊框、圓角與裝飾可直接從上方調整；插入圖片時請使用 HTTPS 圖片直連網址。</p>
+  <input type="checkbox" id="textWorkspaceBorderEnabled" checked hidden>
+  <input type="checkbox" id="textWorkspaceDecorEnabled" checked hidden>
   <div id="textWorkspaceEditor" class="text-workspace-editor" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true"></div>
   <div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveTextWorkspace" type="button">儲存文字卡片 ✧</button></div>
  </div>
