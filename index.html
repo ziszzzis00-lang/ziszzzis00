@@ -1017,10 +1017,10 @@ $('saveTextWorkspace').onclick=async()=>{
  if(body.length>16000){alert('內容稍微太長了，請精簡一些再儲存。');return}
  const name=$('textWorkspaceName').value.trim()||'Little notes ✧',bg=$('textWorkspaceBg').value;
  const data={name,category,textBody:body,textCardBg:bg,textCardBorder:$('textWorkspaceBorderEnabled').checked,textCardDecor:$('textWorkspaceDecorEnabled').checked,textCardRadius:Number($('textWorkspaceRadiusValue').value)||0,layout:'textWorkspace',ratio:'1 / 1',items:[]};
- const previous=collages.map(item=>({...item,items:Array.isArray(item.items)?[...item.items]:[]}));
+ const previous=collages.map(item=>({...item,items:Array.isArray(item.items)?[...item.items]:[]}));const previousAllOrder=[...allCollageOrder],previousCategoryOrders=Object.fromEntries(Object.entries(categoryCollageOrder).map(([key,value])=>[key,[...(Array.isArray(value)?value:[])]]));
  if(editingTextWorkspaceId){const item=collages.find(entry=>entry.id===editingTextWorkspaceId);if(!item)return;Object.assign(item,data)}
  else{const item={id:crypto.randomUUID(),...data};collages.push(item);if(category==='All')allCollageOrder=[item.id,...allCollageOrder.filter(id=>id!==item.id)];else categoryCollageOrder[category]=[item.id,...(categoryCollageOrder[category]||[]).filter(id=>id!==item.id)]}
- const button=$('saveTextWorkspace');button.disabled=true;try{await saveCollages();hide();render()}catch(error){collages=previous;alert('文字卡片儲存失敗：'+error.message)}finally{button.disabled=false}
+ const button=$('saveTextWorkspace');button.disabled=true;try{await saveCollages();hide();render()}catch(error){collages=previous;allCollageOrder=previousAllOrder;categoryCollageOrder=previousCategoryOrders;alert('文字卡片儲存失敗：'+error.message)}finally{button.disabled=false}
 };
 
 function renderCollages(){
