@@ -744,7 +744,7 @@ function renderCollageOrderList(){
  if(!list.length){root.innerHTML='<p class="field-hint">這個標籤目前還沒有區域。</p>';return}
  list.forEach((region,index)=>{
   const row=document.createElement('div');row.className='collage-order-item';
-  if(region.layout==='banner'){const badge=document.createElement('span');badge.className='collage-order-banner-badge';badge.textContent='16:2';const name=document.createElement('span');name.className='collage-order-custom-title';name.textContent=region.name||'未命名橫幅';row.append(badge,name)}else{const name=document.createElement('span');name.className='collage-order-name';name.textContent=region.name||'Little collage ✧';row.append(name)}
+  const badge=document.createElement('span');badge.className='collage-order-banner-badge';const name=document.createElement('span');name.className='collage-order-custom-title';name.textContent=region.name||(region.layout==='textWorkspace'?'未命名文字卡片':'Little collage ✧');if(region.layout==='banner'){badge.textContent='16:2'}else if(region.layout==='textWorkspace'){badge.textContent='文字卡片'}else{badge.textContent='圖片區域'}row.append(badge,name);
   const up=document.createElement('button');up.type='button';up.className='collage-order-move';up.textContent='↑';up.title='往上移';up.disabled=index===0;
   const down=document.createElement('button');down.type='button';down.className='collage-order-move';down.textContent='↓';down.title='往下移';down.disabled=index===list.length-1;
   const remove=document.createElement('button');remove.type='button';remove.className='collage-order-delete';remove.textContent='×';remove.title=active==='All'?'從 All 移除':'刪除區域';
