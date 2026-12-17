@@ -397,11 +397,11 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 @media(max-width:700px){
  .tag-rail{min-width:0;overflow:hidden}
  .tabs-wrap{width:100%;min-width:0;max-width:100%;overflow:hidden}
- .tabs{display:grid;grid-template-columns:66px repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(34px,auto));grid-auto-flow:column;grid-auto-columns:68px;align-items:stretch;justify-content:start;gap:7px;width:100%;min-width:100%;max-width:100%;max-height:none;padding:0 0 3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ .tabs{display:grid;grid-template-columns:66px repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(38px,auto));grid-auto-flow:column;grid-auto-columns:68px;align-items:stretch;justify-content:start;gap:7px;width:100%;min-width:100%;max-width:100%;max-height:none;padding:0 0 3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
  .tabs::-webkit-scrollbar{display:none}
- .tab{grid-column:var(--mobile-tag-column);grid-row:var(--mobile-tag-row);width:100%;min-width:0;min-height:34px;padding:5px 3px;font-size:10px;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px;transform:none!important}
+ .tab{grid-column:var(--mobile-tag-column);grid-row:var(--mobile-tag-row);width:100%;min-width:0;min-height:38px;padding:5px 3px;font-size:10px;line-height:1.2;text-align:center;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;border-radius:10px;transform:none!important}
  .tab:first-child{position:sticky;left:0;z-index:3;grid-column:1;grid-row:1 / span 2;min-height:75px;font-size:14px;font-weight:650;border-radius:13px;box-shadow:0 4px 12px rgba(89,73,83,.09)}
- .tab.addtab{min-height:34px;padding:4px 3px;font-size:15px}
+ .tab.addtab{width:28px;height:28px;min-height:28px;padding:0;justify-self:center;align-self:center;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;border-radius:50%;white-space:nowrap;overflow:hidden}
 }
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
