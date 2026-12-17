@@ -340,10 +340,31 @@ export async function onRequest(context) {
       return json({ ok: true });
     }
     if (path === 'works' && request.method === 'DELETE') {
-      const denied = await requireAdmin(request, env); if (denied) return denied;
-      const id = url.searchParams.get('id'); const row = await env.DB.prepare('SELECT image_key FROM works WHERE id = ?').bind(id).first();
-      if (row) { await env.DB.prepare('DELETE FROM work_likes WHERE work_id = ?').bind(id).run(); await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run(); const cfg = await settings(env); cfg.workOrder = (Array.isArray(cfg.workOrder) ? cfg.workOrder : []).filter(workId => workId !== id); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run(); }
-      // External image hosting is intentionally not deleted here; only the work record is removed.
+      const denied = await requireAdmin(request, env);
+      if (denied) return denied;
+
+      const id = url.searchParams.get('id');
+      if (!id) return json({ error: '缺少作品編號' }, 400);
+
+      const row = await env.DB.prepare('SELECT id FROM works WHERE id = ?').bind(id).first();
+      if (row) {
+        await env.DB.prepare('DELETE FROM work_likes WHERE work_id = ?').bind(id).run();
+        await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run();
+
+        const cfg = await settings(env);
+        cfg.workOrder = (Array.isArray(cfg.workOrder) ? cfg.workOrder : [])
+          .filter(workId => workId !== id);
+
+        if (cfg.workVisuals && typeof cfg.workVisuals === 'object') {
+          delete cfg.workVisuals[id];
+        }
+
+        await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)')
+          .bind(JSON.stringify(cfg))
+          .run();
+      }
+
+      // External image hosting is intentionally left untouched.
       return json({ ok: true });
     }
     // Compatibility endpoint for old R2-based image records only. New images use direct HTTPS URLs.
