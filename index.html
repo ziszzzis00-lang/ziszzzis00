@@ -997,7 +997,7 @@ function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor');
 $('textWorkspaceBg').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceBorderEnabled').onchange=()=>{$('textWorkspaceBorder').setAttribute('aria-pressed',String($('textWorkspaceBorderEnabled').checked));updateTextWorkspaceEditorStyle()};
 $('textWorkspaceDecorEnabled').onchange=()=>{$('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked));updateTextWorkspaceEditorStyle()};
-$('textWorkspaceRadiusValue').oninput=()=>{$('textWorkspaceRadius').setAttribute('aria-pressed',String(Number($('textWorkspaceRadiusValue').value)>0));updateTextWorkspaceEditorStyle()};
+
 
 document.querySelectorAll('[data-text-command]').forEach(button=>{button.addEventListener('mousedown',event=>event.preventDefault());button.onclick=()=>textWorkspaceCommand(button.dataset.textCommand)});
 $('textWorkspaceFont').onchange=()=>textWorkspaceCommand('fontName',$('textWorkspaceFont').value);
