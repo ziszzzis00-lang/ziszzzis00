@@ -1028,7 +1028,7 @@ function renderTextWorkspaceCategoryButtons(){
   const style=(theme.overrides||{})[option.value]||{},bg=style.bg||theme.tag||'#e8f2eb',color=style.text||theme.tagText||'#668675';
   const button=document.createElement('button');button.type='button';button.textContent=option.textContent;button.className=select.value===option.value?'is-selected':'';
   button.style.background=bg;button.style.color=color;button.style.borderColor=select.value===option.value?color:bg;button.setAttribute('aria-pressed',String(select.value===option.value));
-  button.disabled=select.disabled;button.onclick=()=>{if(select.disabled)return;const previous=select.value;select.value=option.value;renderTextWorkspaceCategoryButtons();if(previous!==option.value){const tagColor=textWorkspaceTagColor(option.value);$('textWorkspaceBg').value=tagColor;$('textWorkspaceDecorColor').value=tagColor;updateTextWorkspaceEditorStyle()}};
+  button.disabled=select.disabled;button.onclick=()=>{if(select.disabled)return;const previous=select.value;select.value=option.value;renderTextWorkspaceCategoryButtons();if(previous!==option.value){const tagColor=textWorkspaceTagColor(option.value);$('textWorkspaceBg').value=tagColor;$('textWorkspaceBackgroundTemplate').value='plain';updateTextWorkspaceEditorStyle()}};
   root.append(button);
  });
 }
