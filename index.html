@@ -453,7 +453,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-workspace-toolbar button[aria-pressed="false"]{background:#f4eef1;color:#b5a4ac;border-color:#eee7eb}
 .text-workspace-toolbar button[aria-pressed="true"]{background:#f8edf1;border-color:#e7c7d3;color:#946c7c}
 .text-workspace-hint{margin:0 0 9px;color:#a18d96;font-size:10px;line-height:1.6}
-.text-workspace-control{position:relative}
+.text-workspace-control{position:relative}.text-workspace-border-control{display:flex;align-items:center;gap:2px}.text-workspace-border-control #textWorkspaceBorder{border-top-right-radius:5px;border-bottom-right-radius:5px}.text-workspace-options-button{width:19px!important;min-width:19px!important;padding:0!important;font-size:12px!important;border-top-left-radius:5px!important;border-bottom-left-radius:5px!important}.text-workspace-swatches-icon{display:block;width:19px;height:19px}
 .text-workspace-range-panel,.text-workspace-color-panel{position:absolute;z-index:8;top:calc(100% + 7px);left:0;min-width:190px;padding:11px 12px;border:1px solid #eadfe5;border-radius:12px;background:#fffdfc;box-shadow:0 9px 24px rgba(73,52,61,.13)}
 .text-workspace-range-panel[hidden],.text-workspace-color-panel[hidden]{display:none}
 .text-workspace-range-panel label{display:flex;align-items:center;gap:8px;color:#806b75;font-size:10px;white-space:nowrap}
@@ -542,17 +542,17 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
    </div>
    <span class="toolbar-separator" aria-hidden="true">｜｜</span>
    <div class="text-workspace-tool-group text-workspace-card-tools">
-    <div class="text-workspace-control">
-     <button type="button" id="textWorkspaceBorder" aria-expanded="false" title="邊框粗細" aria-label="邊框粗細">▢</button>
+    <div class="text-workspace-control text-workspace-border-control">
+     <button type="button" id="textWorkspaceBorder" aria-pressed="true" title="開啟／關閉邊框" aria-label="開啟／關閉邊框">▢</button>
+     <button type="button" id="textWorkspaceBorderOptions" class="text-workspace-options-button" aria-expanded="false" title="調整邊框粗細" aria-label="調整邊框粗細">⌄</button>
      <div class="text-workspace-range-panel" id="textWorkspaceBorderPanel" hidden><label>邊框粗細 <input type="range" id="textWorkspaceBorderValue" min="0" max="8" value="1" aria-label="調整邊框粗細"><span id="textWorkspaceBorderValueLabel">1 px</span></label></div>
     </div>
     <div class="text-workspace-control">
      <button type="button" id="textWorkspaceRadius" aria-expanded="false" title="圓角大小" aria-label="圓角大小"><svg class="text-workspace-radius-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 L14 4 Q20 4 20 10 L20 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4 L4 19 L20 19" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 2" opacity=".45"/></svg></button>
      <div class="text-workspace-range-panel" id="textWorkspaceRadiusPanel" hidden><label>圓角大小 <input type="range" id="textWorkspaceRadiusValue" min="0" max="32" value="18" aria-label="調整卡片圓角大小"><span id="textWorkspaceRadiusValueLabel">18 px</span></label></div>
     </div>
-    <button type="button" id="textWorkspaceDecor" aria-pressed="true" title="切換兩張色卡裝飾" aria-label="兩張色卡裝飾"><span class="text-workspace-decoration-icon" aria-hidden="true"></span></button>
     <div class="text-workspace-control">
-     <button type="button" id="textWorkspaceColors" aria-expanded="false" title="卡片顏色設定" aria-label="卡片顏色設定">◉</button>
+     <button type="button" id="textWorkspaceColors" aria-expanded="false" title="卡片顏色設定" aria-label="卡片顏色設定"><svg class="text-workspace-swatches-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="6.2" width="12.5" height="14" rx="2.2" fill="#dceee4" stroke="currentColor" stroke-width="1.25"/><rect x="8.3" y="3.2" width="12.5" height="14" rx="2.2" fill="#f4dce5" stroke="currentColor" stroke-width="1.25"/><path d="M11 6.2h7.5M11 9h7.5" stroke="#b77f98" stroke-width="1" stroke-linecap="round" opacity=".8"/></svg></button>
      <div class="text-workspace-color-panel" id="textWorkspaceColorPanel" hidden>
       <label>色卡背景 <input id="textWorkspaceBg" type="color" value="#e8f2eb" aria-label="色卡背景顏色"></label>
       <label>邊框顏色 <input id="textWorkspaceBorderColor" type="color" value="#eadfe5" aria-label="邊框顏色"></label>
@@ -1017,23 +1017,22 @@ function openTextWorkspaceEditor(region=null){
  $('textWorkspaceBorderEnabled').checked=region?.textCardBorder!==false;
  $('textWorkspaceDecorEnabled').checked=region?.textCardDecor!==false;
  $('textWorkspaceRadiusValue').value=String(region?.textCardRadius??18);
- $('textWorkspaceBorderValue').value=String(region?.textCardBorderWidth??1);
+ $('textWorkspaceBorderValue').value=String(region?.textCardBorderWidth??(region?.textCardBorder===false?0:1));$('textWorkspaceBorder').dataset.lastWidth=String(Number($('textWorkspaceBorderValue').value)>0?$('textWorkspaceBorderValue').value:1);
  $('textWorkspaceBorderColor').value=region?.textCardBorderColor||'#eadfe5';
  $('textWorkspaceDecorColor').value=region?.textCardDecorColor||textWorkspaceTagColor(region?.category||$('textWorkspaceCategory').value);
  $('textWorkspaceBorderPanel').hidden=true;$('textWorkspaceRadiusPanel').hidden=true;$('textWorkspaceColorPanel').hidden=true;
- $('textWorkspaceBorder').setAttribute('aria-expanded','false');$('textWorkspaceRadius').setAttribute('aria-expanded','false');$('textWorkspaceColors').setAttribute('aria-expanded','false');
- $('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked));
+ $('textWorkspaceBorderOptions').setAttribute('aria-expanded','false');$('textWorkspaceRadius').setAttribute('aria-expanded','false');$('textWorkspaceColors').setAttribute('aria-expanded','false');
  $('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImageUrl').value='';$('textWorkspaceImagePreview').removeAttribute('src');$('textWorkspaceImagePreview').hidden=true;$('textWorkspaceImageHint').hidden=false;$('insertTextWorkspaceImage').disabled=true;updateTextWorkspaceEditorStyle();$('textWorkspaceEditor').focus();show('textWorkspaceModal');
 }
 function textWorkspaceCommand(command,value=null){$('textWorkspaceEditor').focus();document.execCommand(command,false,value);$('textWorkspaceEditor').focus()}
-function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor'),borderWidth=Number($('textWorkspaceBorderValue').value)||0;editor.style.background=$('textWorkspaceBg').value;editor.style.border=borderWidth>0?borderWidth+'px solid '+$('textWorkspaceBorderColor').value:'1px solid transparent';editor.style.borderRadius=Number($('textWorkspaceRadiusValue').value)+'px';$('textWorkspaceBorderEnabled').checked=borderWidth>0;$('textWorkspaceBorderValueLabel').textContent=borderWidth+' px';$('textWorkspaceRadiusValueLabel').textContent=Number($('textWorkspaceRadiusValue').value)+' px';$('textWorkspaceBorder').setAttribute('aria-pressed',String(borderWidth>0))}
+function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor'),borderWidth=Number($('textWorkspaceBorderValue').value)||0;editor.style.background=$('textWorkspaceBg').value;editor.style.border=borderWidth>0?borderWidth+'px solid '+$('textWorkspaceBorderColor').value:'1px solid transparent';editor.style.borderRadius=Number($('textWorkspaceRadiusValue').value)+'px';$('textWorkspaceBorderEnabled').checked=borderWidth>0;if(borderWidth>0)$('textWorkspaceBorder').dataset.lastWidth=String(borderWidth);$('textWorkspaceBorderValueLabel').textContent=borderWidth+' px';$('textWorkspaceRadiusValueLabel').textContent=Number($('textWorkspaceRadiusValue').value)+' px';$('textWorkspaceBorder').setAttribute('aria-pressed',String(borderWidth>0))}
 $('textWorkspaceBg').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceBorderColor').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceDecorColor').oninput=()=>{};
 $('textWorkspaceBorderEnabled').onchange=()=>updateTextWorkspaceEditorStyle();
-$('textWorkspaceDecorEnabled').onchange=()=>{$('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked));updateTextWorkspaceEditorStyle()};
-function toggleTextWorkspacePanel(buttonId,panelId){const panel=$(panelId),button=$(buttonId),open=panel.hidden;['textWorkspaceBorderPanel','textWorkspaceRadiusPanel','textWorkspaceColorPanel'].forEach(id=>$(id).hidden=true);['textWorkspaceBorder','textWorkspaceRadius','textWorkspaceColors'].forEach(id=>$(id).setAttribute('aria-expanded','false'));panel.hidden=!open;button.setAttribute('aria-expanded',String(open))}
-$('textWorkspaceBorder').onclick=()=>toggleTextWorkspacePanel('textWorkspaceBorder','textWorkspaceBorderPanel');
+function toggleTextWorkspacePanel(buttonId,panelId){const panel=$(panelId),button=$(buttonId),open=panel.hidden;['textWorkspaceBorderPanel','textWorkspaceRadiusPanel','textWorkspaceColorPanel'].forEach(id=>$(id).hidden=true);['textWorkspaceBorderOptions','textWorkspaceRadius','textWorkspaceColors'].forEach(id=>$(id).setAttribute('aria-expanded','false'));panel.hidden=!open;button.setAttribute('aria-expanded',String(open))}
+$('textWorkspaceBorder').onclick=()=>{const value=Number($('textWorkspaceBorderValue').value)||0;$('textWorkspaceBorderValue').value=value>0?'0':String(Math.max(1,Math.min(8,Number($('textWorkspaceBorder').dataset.lastWidth)||1)));updateTextWorkspaceEditorStyle()};
+$('textWorkspaceBorderOptions').onclick=()=>{toggleTextWorkspacePanel('textWorkspaceBorderOptions','textWorkspaceBorderPanel');$('textWorkspaceBorderOptions').setAttribute('aria-expanded',String(!$('textWorkspaceBorderPanel').hidden))};
 $('textWorkspaceRadius').onclick=()=>toggleTextWorkspacePanel('textWorkspaceRadius','textWorkspaceRadiusPanel');
 $('textWorkspaceColors').onclick=()=>toggleTextWorkspacePanel('textWorkspaceColors','textWorkspaceColorPanel');
 $('textWorkspaceBorderValue').oninput=updateTextWorkspaceEditorStyle;
