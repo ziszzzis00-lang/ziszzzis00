@@ -1459,7 +1459,9 @@ function setPanImage(img,frame,visual){
   const bounds=panBounds(img,frame,scale),x=Number.isFinite(Number(visual.x))?Number(visual.x):50,y=Number.isFinite(Number(visual.y))?Number(visual.y):50;
   img.style.objectPosition='50% 50%';img.style.transform='translate('+((50-x)/50*bounds.x)+'px,'+((50-y)/50*bounds.y)+'px) scale('+scale+')';img.style.transformOrigin='center center';return;
  }
- frame.style.position='relative';frame.style.overflow='hidden';
+ // 保留作品牆的 absolute 定位；只有原本沒有定位的裁切框才設為 relative。
+ if(getComputedStyle(frame).position==='static')frame.style.position='relative';
+ frame.style.overflow='hidden';
  if(!img.naturalWidth||!img.naturalHeight){
   img.__panFrame=frame;img.__panVisual=visual;
   if(!img.__panLoadBound){img.__panLoadBound=true;img.addEventListener('load',()=>{if(img.__panFrame&&img.__panVisual)setPanImage(img,img.__panFrame,img.__panVisual)})}
