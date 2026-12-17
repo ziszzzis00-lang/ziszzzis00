@@ -1505,11 +1505,28 @@ let settingsSaveQueue=Promise.resolve();async function saveSettings(){const body
 
 /* Admin-only artwork ordering. The order is stored separately from category settings. */
 let draggedWorkId=null,suppressWorkClick=false,workTouchTimer=null,workTouchPointer=null,workTouchActive=false,workTouchStart=null;
+const galleryFlipAnimations=new WeakMap();
 function flipMove(container,mutate){
- const nodes=[...container.children],before=new Map(nodes.map(node=>[node,node.getBoundingClientRect()]));
+ const nodes=[...container.children];
+ // 快速拖曳時先取消上一輪尚未結束的 FLIP，避免位移動畫互相疊加。
+ nodes.forEach(node=>{
+  const previous=galleryFlipAnimations.get(node);
+  if(previous){previous.cancel();galleryFlipAnimations.delete(node)}
+ });
+ const before=new Map(nodes.map(node=>[node,node.getBoundingClientRect()]));
  mutate();
  if(container.id==='gallery')layoutGalleryMasonry(container);
- for(const node of nodes){if(!node.isConnected)continue;const a=before.get(node);if(!a)continue;const b=node.getBoundingClientRect();const dx=a.left-b.left,dy=a.top-b.top;if(Math.abs(dx)+Math.abs(dy)>1)node.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0,0)'}],{duration:210,easing:'cubic-bezier(.2,.75,.25,1)'})}
+ for(const node of nodes){
+  if(!node.isConnected)continue;
+  const a=before.get(node);if(!a)continue;
+  const b=node.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+  if(Math.abs(dx)+Math.abs(dy)>1){
+   const animation=node.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:210,easing:'cubic-bezier(.2,.75,.25,1)'});
+   galleryFlipAnimations.set(node,animation);
+   animation.onfinish=()=>{if(galleryFlipAnimations.get(node)===animation)galleryFlipAnimations.delete(node)};
+   animation.oncancel=()=>{if(galleryFlipAnimations.get(node)===animation)galleryFlipAnimations.delete(node)};
+  }
+ }
 }
 async function persistVisibleWorkOrder(){
  const ids=[...$('gallery').querySelectorAll('.tile[data-work-id]')].map(el=>el.dataset.workId);
