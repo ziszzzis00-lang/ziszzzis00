@@ -32,6 +32,45 @@ function imageUrl(value) {
     return u.href;
   } catch { return null; }
 }
+function cleanTextHtml(value) {
+  let html = String(value || '').slice(0, 24000);
+  html = html.replace(/<!--[\\s\\S]*?-->/g, '').replace(/<(script|style|iframe|object|svg|math)[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, '');
+  const allowed = new Set(['p','div','br','strong','b','em','i','u','s','span','font','img','ul','ol','li','blockquote','h1','h2','h3']);
+  html = html.replace(/<\\/?([a-z0-9-]+)\\b([^>]*)>/gi, (tag, rawName, rawAttrs) => {
+    const name = rawName.toLowerCase();
+    if (!allowed.has(name)) return '';
+    const closing = /^<\\//.test(tag);
+    if (closing) return name === 'br' || name === 'img' ? '' : '</' + name + '>';
+    if (name === 'br') return '<br>';
+    if (name === 'img') {
+      const srcMatch = rawAttrs.match(/\\bsrc\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+      const src = imageUrl(srcMatch && (srcMatch[1] || srcMatch[2] || srcMatch[3]));
+      if (!src) return '';
+      const altMatch = rawAttrs.match(/\\balt\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+      const alt = String(altMatch && (altMatch[1] || altMatch[2] || altMatch[3]) || '').replace(/[&<>"']/g, '');
+      return '<img src="' + src.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="' + alt.slice(0,100) + '">';
+    }
+    const styles = [];
+    const styleMatch = rawAttrs.match(/\\bstyle\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i);
+    const style = styleMatch ? (styleMatch[1] || styleMatch[2] || '') : '';
+    const align = style.match(/text-align\\s*:\\s*(left|center|right)\\b/i);
+    if (align) styles.push('text-align:' + align[1].toLowerCase());
+    const color = style.match(/(?:^|;)\\s*color\\s*:\\s*(#[0-9a-f]{3,8}|rgb\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*\\))\\s*(?:;|$)/i);
+    if (color) styles.push('color:' + color[1]);
+    const sizeMatch = rawAttrs.match(/\\bsize\\s*=\\s*["']?([1-7])\\b/i);
+    const colorMatch = rawAttrs.match(/\\bcolor\\s*=\\s*["']?(#[0-9a-f]{3,8})["']?/i);
+    const faceMatch = rawAttrs.match(/\\bface\\s*=\\s*["']?(Georgia|Arial|sans-serif|serif|Noto Sans TC|Noto Serif TC|Klee One|Zen Maru Gothic)["']?/i);
+    let attrs = styles.length ? ' style="' + styles.join(';') + '"' : '';
+    if (name === 'font') {
+      if (sizeMatch) attrs += ' size="' + sizeMatch[1] + '"';
+      if (colorMatch) attrs += ' color="' + colorMatch[1] + '"';
+      if (faceMatch) attrs += ' face="' + faceMatch[1] + '"';
+    }
+    return '<' + name + attrs + '>';
+  });
+  return html.slice(0, 16000);
+}
+
 function publicImageUrl(stored) {
   const value = String(stored || '');
   if (/^https:\/\//i.test(value)) return value;
@@ -199,7 +238,7 @@ export async function onRequest(context) {
       let body; try { body = await request.json(); } catch { return json({ error: '拼貼資料格式錯誤' }, 400); }
       if (!Array.isArray(body.collages) || body.collages.length > 120) return json({ error: '拼貼區域數量無效' }, 400);
       const cfg = await settings(env); const validCategories = new Set(cfg.categories || []);
-      const validLayouts = new Set(['equal4', 'equal3', 'equalLong4', 'heroLeft', 'heroRight', 'heroTop', 'heroLeftFourRight', 'heroRightFourLeft', 'heroTopFourBottom', 'heroBottomFourTop', 'banner', 'text']);
+      const validLayouts = new Set(['equal4', 'equal3', 'equalLong4', 'heroLeft', 'heroRight', 'heroTop', 'heroLeftFourRight', 'heroRightFourLeft', 'heroTopFourBottom', 'heroBottomFourTop', 'banner', 'text', 'textWorkspace']);
       const validRatios = new Set(['4 / 5', '3 / 4', '2 / 3', '9 / 16', '16 / 9', '4 / 3', '3 / 2', '5 / 4', '1 / 1', '16 / 2']);
       const existingRows = await env.DB.prepare('SELECT id FROM works').all();
       const existingIds = new Set((existingRows.results || []).map(row => row.id));
@@ -217,7 +256,7 @@ export async function onRequest(context) {
           }
           return null;
         }) : [];
-        cleaned.push({ id: item.id.slice(0, 80), category: item.category, name: String(item.name || 'Little collage ✧').slice(0, 50), description: String(item.description || '').trim().slice(0, 1500), credits: String(item.credits || '').trim().slice(0, 300), ratio: item.ratio, layout: item.layout, textHeading: String(item.textHeading || '').trim().slice(0, 100), textBody: String(item.textBody || '').trim().slice(0, 3000), textSize: ({mini:'small',wide:'large'}[item.textSize] || (['small','medium','large'].includes(item.textSize) ? item.textSize : 'medium')), textOrientation: item.textOrientation === 'vertical' ? 'square' : (['square','horizontal'].includes(item.textOrientation) ? item.textOrientation : 'horizontal'), textFontZh: ['zh-serif','zh-sans','zh-hand','zh-round','zh-kai'].includes(item.textFontZh) ? item.textFontZh : 'zh-serif', textFontEn: ['en-serif','en-classic','en-sans','en-type','en-script'].includes(item.textFontEn) ? item.textFontEn : 'en-serif', textScale: ({small:'sm',large:'lg'}[item.textScale] || (['xs','sm','normal','lg','xl','xxl'].includes(item.textScale) ? item.textScale : 'normal')), textWeight: ['normal','medium','bold'].includes(item.textWeight) ? item.textWeight : 'normal', textAlign: ['left','center','right'].includes(item.textAlign) ? item.textAlign : 'left', textTheme: ['none','cream','pink','mint','white','lavender','peach','sky','rose','butter','night','sage','sand','custom'].includes(item.textTheme) ? item.textTheme : 'cream', textMode: item.textMode === 'color' ? 'color' : 'text', textCustomColor: /^#[0-9a-f]{6}$/i.test(String(item.textCustomColor || '')) ? String(item.textCustomColor) : '#f5eee7', items: ids });
+        cleaned.push({ id: item.id.slice(0, 80), category: item.category, name: String(item.name || 'Little collage ✧').slice(0, 50), description: String(item.description || '').trim().slice(0, 1500), credits: String(item.credits || '').trim().slice(0, 300), ratio: item.ratio, layout: item.layout, textHeading: String(item.textHeading || '').trim().slice(0, 100), textBody: item.layout === 'textWorkspace' ? cleanTextHtml(item.textBody) : String(item.textBody || '').trim().slice(0, 3000), textSize: ({mini:'small',wide:'large'}[item.textSize] || (['small','medium','large'].includes(item.textSize) ? item.textSize : 'medium')), textOrientation: item.textOrientation === 'vertical' ? 'square' : (['square','horizontal'].includes(item.textOrientation) ? item.textOrientation : 'horizontal'), textFontZh: ['zh-serif','zh-sans','zh-hand','zh-round','zh-kai'].includes(item.textFontZh) ? item.textFontZh : 'zh-serif', textFontEn: ['en-serif','en-classic','en-sans','en-type','en-script'].includes(item.textFontEn) ? item.textFontEn : 'en-serif', textScale: ({small:'sm',large:'lg'}[item.textScale] || (['xs','sm','normal','lg','xl','xxl'].includes(item.textScale) ? item.textScale : 'normal')), textWeight: ['normal','medium','bold'].includes(item.textWeight) ? item.textWeight : 'normal', textAlign: ['left','center','right'].includes(item.textAlign) ? item.textAlign : 'left', textTheme: ['none','cream','pink','mint','white','lavender','peach','sky','rose','butter','night','sage','sand','custom'].includes(item.textTheme) ? item.textTheme : 'cream', textMode: item.textMode === 'color' ? 'color' : 'text', textCustomColor: /^#[0-9a-f]{6}$/i.test(String(item.textCustomColor || '')) ? String(item.textCustomColor) : '#f5eee7', textCardBg: /^#[0-9a-f]{6}$/i.test(String(item.textCardBg || '')) ? String(item.textCardBg) : '#e8f2eb', textCardBorder: item.textCardBorder !== false, textCardRadius: Math.max(0, Math.min(32, Number.isFinite(Number(item.textCardRadius)) ? Number(item.textCardRadius) : 18)), textCardDecor: item.textCardDecor !== false, items: ids });
       }
       cfg.collages = cleaned;
       const validCollageIds = new Set(cleaned.map(item => item.id));
