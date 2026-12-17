@@ -429,12 +429,48 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 }
 .tile.image-unavailable>img,
 .collage-cell.image-unavailable>img{visibility:hidden}
+
+/* Text workspace cards: independent content blocks, separate from image collages. */
+.text-workspace-card{position:relative;width:100%;max-width:760px;margin:0 auto;padding:26px 30px;border:1px solid rgba(255,255,255,.78);border-radius:18px;box-shadow:0 12px 34px rgba(73,52,61,.08);overflow:hidden;min-width:0}
+.text-workspace-card.has-decoration:before,.text-workspace-card.has-decoration:after{content:"";position:absolute;width:42px;height:58px;border-radius:7px;top:-22px;right:24px;transform:rotate(28deg);background:var(--text-card-accent,#e9a9bd);opacity:.28;pointer-events:none}
+.text-workspace-card.has-decoration:after{right:48px;top:-28px;transform:rotate(28deg);background:var(--text-card-second,#dceee4);opacity:.55}
+.text-workspace-card-body{position:relative;z-index:1;min-width:0;color:var(--ink);font-size:14px;line-height:1.9;overflow-wrap:anywhere}
+.text-workspace-card-body img{display:block;max-width:100%;height:auto;margin:14px auto;border-radius:10px}
+.text-workspace-card-body p{margin:.45em 0}
+.text-workspace-card-head{position:relative;z-index:1;margin:0 0 12px;color:var(--ink);font:italic 19px Georgia,serif}
+.text-workspace-actions{position:absolute;right:10px;top:8px;z-index:3;display:flex;gap:5px}
+.text-workspace-actions button{border:1px solid rgba(255,255,255,.8);border-radius:18px;background:rgba(255,255,255,.8);color:#806d76;padding:5px 9px;font-size:10px}
+.text-workspace-dialog{width:min(900px,100%);max-height:92vh}
+.text-workspace-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:9px;border:1px solid #eee4e9;border-radius:13px;background:rgba(255,255,255,.72);margin:10px 0 9px}
+.text-workspace-tool-group{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.text-workspace-toolbar select{max-width:130px;min-width:72px;padding:6px 7px;border:1px solid #e9dfe5;border-radius:8px;background:#fff;color:#765f69;font-size:11px}
+.text-workspace-toolbar button{height:29px;min-width:29px;padding:4px 7px;border:1px solid #eadfe5;border-radius:8px;background:#fff;color:#806b75;font-size:12px}
+.text-workspace-toolbar button:hover{background:#f8edf1}
+.text-workspace-toolbar .toolbar-separator{height:22px;width:1px;background:#d9cbd2;margin:0 3px}
+.text-workspace-toolbar input[type=color]{width:29px;height:29px;padding:2px;border:1px solid #eadfe5;border-radius:8px;background:#fff}
+.text-workspace-decoration-icon{position:relative;width:19px;height:19px;display:inline-block}
+.text-workspace-decoration-icon:before,.text-workspace-decoration-icon:after{content:"";position:absolute;width:11px;height:14px;border:1px solid #c48da4;border-radius:2px;background:#f4dce5;left:1px;top:1px;transform:rotate(-9deg)}
+.text-workspace-decoration-icon:after{left:7px;top:4px;background:#dceee4;border-color:#9abca9;transform:rotate(9deg)}
+.text-workspace-radius-icon{width:19px;height:19px;display:block}
+.text-workspace-editor{width:100%;min-height:260px;max-height:52vh;overflow:auto;padding:18px 19px;border:1px solid #eadfe5;border-radius:12px;background:#fff;color:#49343d;font:14px/1.9 "Noto Sans TC",sans-serif;outline-color:#e9a9bd;overflow-wrap:anywhere}
+.text-workspace-editor:empty:before{content:"在這裡開始寫下文字……也可以使用上方工具調整格式，或插入圖片網址。";color:#b7a5ad;pointer-events:none}
+.text-workspace-editor img{display:block;max-width:100%;height:auto;margin:14px auto;border-radius:9px}
+.text-workspace-editor p{margin:.45em 0}
+.text-workspace-editor:focus{border-color:#e4b7c6;box-shadow:0 0 0 3px rgba(233,169,189,.12)}
+.text-workspace-style-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:11px 0 4px;padding:10px 11px;border:1px solid #eee4e9;border-radius:12px;background:rgba(255,255,255,.48)}
+.text-workspace-style-row label{display:inline-flex;align-items:center;gap:6px;color:#8b747e;font-size:11px}
+.text-workspace-style-row input[type=color]{width:29px;height:27px;padding:2px;border:1px solid #eadfe5;border-radius:7px;background:#fff}
+.text-workspace-style-row input[type=range]{width:85px;accent-color:#d99bb1}
+.text-workspace-style-row input[type=checkbox]{accent-color:#d99bb1}
+@media(max-width:620px){.text-workspace-dialog{padding:17px 12px}.text-workspace-editor{min-height:230px;padding:14px;font-size:13px}.text-workspace-toolbar{gap:5px;padding:7px}.text-workspace-toolbar select{max-width:112px}.text-workspace-style-row{gap:9px}.text-workspace-card{padding:20px 17px}.text-workspace-card-body{font-size:13px}}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
 <header class="top"><div class="brand brand-only-signature"><small class="brand-signature">love · hope · faith <em>✧</em></small></div><div class="top-actions"><div class="topnote">A LITTLE SPACE FOR MY ART ✿</div><button class="contact-link" id="contactBtn" type="button" aria-label="工作聯絡" title="工作聯絡"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 7 5.5L19 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>工作聯絡</span></button><details class="admin-tools" id="adminTools"><summary class="edit-mode">✿ 管理工具 <span aria-hidden="true">⌄</span></summary><div class="admin-tools-panel"><button class="edit editing-only" id="themeBtn" type="button">✿ 主頁配色</button><button class="edit-mode editing-only" id="securityBtn" type="button">✿ 安全設定</button><button class="edit-mode editing-only" id="likesStatsBtn" type="button">♡ 愛心數據</button><button class="edit-mode editing-only" id="viewsStatsBtn" type="button">◷ 瀏覽數據</button></div></details><button class="edit-mode preview-mode-btn" id="visitorPreviewBtn" type="button" aria-pressed="false">◉ 訪客預覽</button><button class="edit-mode" id="editModeBtn" type="button">✿ 管理員登入</button><button class="edit-mode editing-only" id="logoutBtn" type="button">登出</button></div></header>
 <section class="profile"><div class="avatar" id="avatarDisplay">♡</div><div class="bio"><div class="name-row"><div class="name" id="displayName">My Creative World</div><button class="edit editing-only" id="editProfile" type="button">編輯個人檔案</button></div><p id="displayBio">A little place for everything I create.<br>收藏靈感，也收藏每一個創作瞬間。</p><div class="stats"><span><b id="postCount">0</b> posts</span><span><b id="topicCount">4</b> topics</span><span><b id="totalLikes">0</b> likes</span></div></div></section>
-<section class="intro intro-actions"><div class="gallery-intro"><span class="gallery-kicker">A PERSONAL ART JOURNAL</span><h2>MY ART DIARY <span>✧</span></h2><div class="diary-flower-scatter" aria-hidden="true"><span>✿</span><span>·</span><span>✧</span><span>❀</span><span>˖</span><span>♡</span><span>☆</span><span>·</span><span>✦</span><span>✿</span><span>°</span></div></div><button class="secondary editing-only collage-order-button" id="collageOrderBtn" type="button">↕ 區域排序</button><div class="add-menu-wrap"><button class="add editing-only collage-add-button" id="collageAddBtn" type="button" title="新增功能" aria-label="新增功能" aria-expanded="false" aria-controls="addMenu">＋</button><div class="add-menu" id="addMenu" role="menu" hidden><button type="button" id="addWorkMenuBtn" role="menuitem"><span class="add-menu-icon">▧</span>新增作品</button><button type="button" id="addRegionMenuBtn" role="menuitem"><span class="add-menu-icon">▦</span>新增區域</button></div></div></section>
+<section class="intro intro-actions"><div class="gallery-intro"><span class="gallery-kicker">A PERSONAL ART JOURNAL</span><h2>MY ART DIARY <span>✧</span></h2><div class="diary-flower-scatter" aria-hidden="true"><span>✿</span><span>·</span><span>✧</span><span>❀</span><span>˖</span><span>♡</span><span>☆</span><span>·</span><span>✦</span><span>✿</span><span>°</span></div></div><button class="secondary editing-only collage-order-button" id="collageOrderBtn" type="button">↕ 區域排序</button><div class="add-menu-wrap"><button class="add editing-only collage-add-button" id="collageAddBtn" type="button" title="新增功能" aria-label="新增功能" aria-expanded="false" aria-controls="addMenu">＋</button><div class="add-menu" id="addMenu" role="menu" hidden><button type="button" id="addWorkMenuBtn" role="menuitem"><span class="add-menu-icon">▧</span>新增作品</button><button type="button" id="addRegionMenuBtn" role="menuitem"><span class="add-menu-icon">▦</span>新增區域</button>
+<button type="button" id="addTextWorkspaceMenuBtn" role="menuitem"><span class="add-menu-icon">✎</span>新增文字卡片</button></div></div></section>
 <div class="gallery-layout"><aside class="tag-rail"><div class="tag-rail-title">CHAPTERS <span>✿</span></div><nav class="tabs-wrap"><div class="tabs" id="tabs"></div></nav><div class="tag-manage"><button class="manage-tags editing-only" id="manageTagsBtn" type="button">＋ 管理標籤</button></div></aside><section class="collage-board" id="collageBoard"></section><section class="grid" id="gallery"></section></div><div class="footer"><div>Thank you for viewing ♡</div><small class="copyright-note">未經作者事先書面許可，禁止擅自下載、轉載、重製、印刷、商業使用，或將作品用於 AI 模型訓練。</small></div>
 </main>
 <div class="overlay" id="contactModal"><div class="dialog contact-dialog" role="dialog" aria-modal="true" aria-labelledby="contactTitle"><div class="contact-flower">✿</div><h2 id="contactTitle">@mail</h2><div class="contact-email-row"><p class="contact-email" id="contactEmail">ziszzzis00@gmail.com</p><button class="contact-copy-btn" id="copyContactEmail" type="button">複製</button></div><p class="contact-copy-status" id="contactCopyStatus" aria-live="polite"></p></div></div>
@@ -455,6 +491,47 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 <div class="overlay" id="themeModal"><div class="dialog"><h2>主題配色設定</h2><p style="font-size:12px;color:#947d87;margin:-7px 0 14px">挑一組喜歡的氛圍，也可以再微調顏色。</p><div class="palette-folders" id="globalPaletteFolders"></div><div class="color-settings"><label class="field"><span>主頁背景</span><input type="color" id="bgColor"></label><label class="field"><span>所有標籤底色</span><input type="color" id="tagColor"></label><label class="field"><span>標籤文字</span><input type="color" id="tagTextColor"></label><button class="secondary" id="applyColors">套用自訂顏色</button></div><div class="divider" style="height:1px;background:#eee5e8;margin:17px 0"></div><b style="font-size:13px">作品牆圖片排版</b><label class="field"><span>顯示方式</span><select id="galleryMode"><option value="grid">並排圖片</option><option value="full">單張滿版</option></select></label><label class="field" id="galleryColumnsField"><span>每排顯示幾張</span><select id="galleryColumns"><option value="2">每排 2 張</option><option value="3">每排 3 張</option><option value="4">每排 4 張</option></select></label><p class="field-hint">滿版會讓每張作品橫跨整個作品牆；並排模式則可選每排 2、3 或 4 張。</p><div class="actions"><button class="secondary close">完成</button></div></div></div>
 <div class="overlay" id="tagsModal"><div class="dialog"><h2>標籤管理</h2><label class="field"><span>選擇要修改的標籤</span><div class="all-category-picker tag-manager-picker" id="tagManagerPicker"><button class="all-category-trigger" id="tagManagerTrigger" type="button" aria-expanded="false">選擇標籤… <span>⌄</span></button><div class="all-category-menu" id="tagManagerMenu" hidden></div></div><select id="renameTagSelect" class="all-category-native" aria-hidden="true" tabindex="-1"></select></label><button class="secondary" id="togglePrivateTagBtn" type="button" style="width:100%;margin:0 0 12px">♧ 設定私密狀態</button><p class="field-hint" id="privateTagStatusHint" style="margin-top:-6px">可隨時切換公開或私密，私密內容只會提供給管理員。</p><label class="field" id="renameTagNameField"><span>新的標籤名稱</span><input id="renameTagName" placeholder="輸入新名稱"></label><div class="divider" style="height:1px;background:#eee5e8;margin:14px 0"></div><b style="font-size:13px">標籤文字樣式</b><p class="field-hint">只調整標籤名稱的字體，不會改變標籤顏色或愛心顯示。</p><label class="field"><span>字體大小</span><select id="tagFontSize"><option value="11">小巧 11 px</option><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="15">15 px</option><option value="16">16 px</option><option value="17">17 px</option><option value="18">醒目 18 px</option></select></label><label class="field"><span><input id="tagFontBold" type="checkbox" style="width:auto;margin-right:7px">粗體</span></label><label class="field"><span><input id="tagFontUnderline" type="checkbox" style="width:auto;margin-right:7px">底線</span></label><div class="actions"><button class="secondary" id="deleteTagBtn" type="button">刪除標籤</button><button class="primary" id="renameTagBtn" type="button">儲存設定</button></div><div class="divider" style="height:1px;background:#eee5e8;margin:18px 0"></div><b style="font-size:13px">此標籤的專屬風格</b><p class="field-hint">會自動預選目前正在瀏覽的標籤。每個標籤的顏色與排版分開保存，不會影響其他標籤。</p><div class="topic-palette-grid" id="topicPaletteGrid"></div><b style="font-size:13px">自訂標籤顏色</b><div class="color-settings"><label class="field" id="singleTagPageBgField"><span>頁面背景</span><input type="color" id="singleTagPageBg"></label><label class="field"><span>標籤底色</span><input type="color" id="singleTagColor"></label><label class="field"><span>標籤文字</span><input type="color" id="singleTagText"></label></div><b style="font-size:13px">此標籤的作品排版</b><label class="field" id="tagGalleryModeField"><span>顯示方式</span><select id="tagGalleryMode"><option value="inherit">跟隨主頁</option><option value="grid">並排圖片</option><option value="full">單張滿版</option></select></label><label class="field" id="tagGalleryColumnsField"><span>每排顯示幾張</span><select id="tagGalleryColumns"><option value="2">每排 2 張</option><option value="3">每排 3 張</option><option value="4">每排 4 張</option></select></label><div class="actions"><button class="secondary close" type="button">完成</button></div></div></div>
 <div class="overlay" id="imageModal"><div class="preview"><div class="preview-image-wrap"><img id="largeImage" alt="作品預覽"><span class="art-signature">© ziszzzis ♡</span></div><div class="preview-caption-row"><p id="largeCaption"></p><button class="work-heart large-heart" id="largeHeartBtn" type="button" aria-label="喜歡這件作品"><span class="heart-icon">♡</span><span class="heart-count">0</span></button></div></div></div>
+
+<div class="overlay" id="textWorkspaceModal">
+ <div class="dialog text-workspace-dialog" role="dialog" aria-modal="true" aria-labelledby="textWorkspaceTitle">
+  <h2 id="textWorkspaceTitle">新增文字卡片</h2>
+  <label class="field"><span>卡片標題（選填）</span><input id="textWorkspaceName" maxlength="50" placeholder="例如：Little notes ✧"></label>
+  <label class="field"><span>放在哪個標籤</span><select id="textWorkspaceCategory"></select></label>
+  <div class="text-workspace-toolbar" aria-label="文字編輯工具">
+   <div class="text-workspace-tool-group">
+    <select id="textWorkspaceFont" title="字體" aria-label="字體"><option value="Noto Serif TC">襯線字</option><option value="Noto Sans TC">黑體</option><option value="Klee One">手寫字</option><option value="Zen Maru Gothic">圓體</option><option value="Georgia">Georgia</option></select>
+    <select id="textWorkspaceSize" title="字體大小" aria-label="字體大小"><option value="2">小</option><option value="3" selected>一般</option><option value="4">大</option><option value="5">特大</option></select>
+    <input id="textWorkspaceColor" type="color" value="#49343d" title="文字顏色" aria-label="文字顏色">
+    <button type="button" data-text-command="bold" title="粗體" aria-label="粗體"><b>B</b></button>
+    <button type="button" data-text-command="italic" title="斜體" aria-label="斜體"><i>I</i></button>
+    <button type="button" data-text-command="underline" title="底線" aria-label="底線"><u>U</u></button>
+   </div>
+   <span class="toolbar-separator" aria-hidden="true">｜｜</span>
+   <div class="text-workspace-tool-group">
+    <button type="button" data-text-command="justifyLeft" title="靠左對齊" aria-label="靠左對齊">☰</button>
+    <button type="button" data-text-command="justifyCenter" title="置中對齊" aria-label="置中對齊">≡</button>
+    <button type="button" data-text-command="justifyRight" title="靠右對齊" aria-label="靠右對齊">☷</button>
+    <button type="button" id="textWorkspaceInsertImage" title="插入圖片網址" aria-label="插入圖片網址">▧</button>
+   </div>
+   <span class="toolbar-separator" aria-hidden="true">｜｜</span>
+   <div class="text-workspace-tool-group">
+    <input id="textWorkspaceBg" type="color" value="#e8f2eb" title="卡片底色" aria-label="卡片底色">
+    <button type="button" id="textWorkspaceBorder" aria-pressed="true" title="切換卡片邊框" aria-label="切換卡片邊框">▢</button>
+    <button type="button" id="textWorkspaceRadius" aria-pressed="true" title="卡片圓角" aria-label="卡片圓角"><svg class="text-workspace-radius-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 L14 4 Q20 4 20 10 L20 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4 L4 19 L20 19" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 2" opacity=".45"/></svg></button>
+    <button type="button" id="textWorkspaceDecor" aria-pressed="true" title="兩張色卡裝飾" aria-label="兩張色卡裝飾"><span class="text-workspace-decoration-icon" aria-hidden="true"></span></button>
+   </div>
+  </div>
+  <div class="text-workspace-style-row">
+   <label><input type="checkbox" id="textWorkspaceBorderEnabled" checked> 顯示邊框</label>
+   <label><input type="checkbox" id="textWorkspaceDecorEnabled" checked> 色卡裝飾</label>
+   <label>圓角 <input type="range" id="textWorkspaceRadiusValue" min="0" max="32" value="18"></label>
+   <span class="field-hint" style="margin:0">圖片請貼上 HTTPS 直連網址，會直接插入文字內容。</span>
+  </div>
+  <div id="textWorkspaceEditor" class="text-workspace-editor" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true"></div>
+  <div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveTextWorkspace" type="button">儲存文字卡片 ✧</button></div>
+ </div>
+</div>
+
 <script>
 
 /* Discourage casual saving and dragging of displayed artwork. */
@@ -725,6 +802,7 @@ $('collageLayout').onchange=syncCollageLayoutFields;
 $('collageAddBtn').onclick=()=>{if(!isAdmin)return;const menu=$('addMenu'),open=menu.hidden;menu.hidden=!open;$('collageAddBtn').setAttribute('aria-expanded',String(open))};
 function closeAddMenu(){const menu=$('addMenu');if(menu)menu.hidden=true;$('collageAddBtn')?.setAttribute('aria-expanded','false')}
 $('addRegionMenuBtn').onclick=()=>{closeAddMenu();if(!isAdmin)return;if(active==='All'){openAllCollagePicker();return}openCollageEditor()};
+$('addTextWorkspaceMenuBtn').onclick=()=>{closeAddMenu();openTextWorkspaceEditor()};
 document.addEventListener('click',event=>{if(!event.target.closest('.add-menu-wrap'))closeAddMenu()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAddMenu()});
 $('saveCollageBtn').onclick=async()=>{
@@ -873,12 +951,64 @@ function orderedCollagesForCategory(category){
  matching.forEach(c=>{if(!seen.has(c.id))ordered.push(c)});
  return ordered;
 }
+
+function textWorkspaceTagColor(category){const o=(theme.overrides||{})[category]||{};return /^#[0-9a-f]{6}$/i.test(o.bg||'')?o.bg:(/^#[0-9a-f]{6}$/i.test(theme.tag||'')?theme.tag:'#e8f2eb')}
+function renderTextWorkspaceRegion(root,region){
+ const article=document.createElement('article');article.className='collage-region collage-region-text-workspace';article.dataset.regionId=region.id;
+ const card=document.createElement('div');card.className='text-workspace-card'+(region.textCardDecor!==false?' has-decoration':'');
+ const bg=/^#[0-9a-f]{6}$/i.test(region.textCardBg||'')?region.textCardBg:textWorkspaceTagColor(region.category);
+ card.style.background=bg;card.style.border=region.textCardBorder===false?'1px solid transparent':'1px solid rgba(255,255,255,.9)';card.style.borderRadius=Math.max(0,Math.min(32,Number(region.textCardRadius??18)))+'px';
+ card.style.setProperty('--text-card-accent',bg);card.style.setProperty('--text-card-second',textWorkspaceTagColor(region.category));
+ if(region.name){const heading=document.createElement('div');heading.className='text-workspace-card-head';heading.textContent=region.name;card.append(heading)}
+ const body=document.createElement('div');body.className='text-workspace-card-body';body.innerHTML=region.textBody||'';card.append(body);article.append(card);
+ if(isAdmin){const actions=document.createElement('div');actions.className='text-workspace-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='編輯';edit.onclick=()=>openTextWorkspaceEditor(region);const del=document.createElement('button');del.type='button';del.textContent='×';del.title='刪除文字卡片';del.onclick=async()=>{if(!confirmDailyDelete('確定刪除這張文字卡片嗎？'))return;const old=[...collages],oldAll=[...allCollageOrder],oldOrders={...categoryCollageOrder};collages=collages.filter(item=>item.id!==region.id);allCollageOrder=allCollageOrder.filter(id=>id!==region.id);Object.keys(categoryCollageOrder).forEach(cat=>categoryCollageOrder[cat]=(categoryCollageOrder[cat]||[]).filter(id=>id!==region.id));try{await saveCollages();render()}catch(e){collages=old;allCollageOrder=oldAll;categoryCollageOrder=oldOrders;alert('刪除失敗：'+e.message)}};actions.append(edit,del);article.append(actions)}
+ root.append(article);
+}
+let editingTextWorkspaceId=null;
+function openTextWorkspaceEditor(region=null){
+ if(!isAdmin)return;editingTextWorkspaceId=region?.id||null;
+ $('textWorkspaceTitle').textContent=region?'編輯文字卡片':'新增文字卡片';
+ $('textWorkspaceName').value=region?.name||'';fillCategorySelect('textWorkspaceCategory',region?.category||active);
+ $('textWorkspaceCategory').disabled=!!region;
+ $('textWorkspaceEditor').innerHTML=region?.textBody||'';
+ $('textWorkspaceBg').value=region?.textCardBg||textWorkspaceTagColor(region?.category||$('textWorkspaceCategory').value);
+ $('textWorkspaceBorderEnabled').checked=region?.textCardBorder!==false;
+ $('textWorkspaceDecorEnabled').checked=region?.textCardDecor!==false;
+ $('textWorkspaceRadiusValue').value=String(region?.textCardRadius??18);
+ $('textWorkspaceBorder').setAttribute('aria-pressed',String($('textWorkspaceBorderEnabled').checked));
+ $('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked));
+ $('textWorkspaceRadius').setAttribute('aria-pressed',String(Number($('textWorkspaceRadiusValue').value)>0));
+ $('textWorkspaceEditor').focus();show('textWorkspaceModal');
+}
+function textWorkspaceCommand(command,value=null){$('textWorkspaceEditor').focus();document.execCommand(command,false,value);$('textWorkspaceEditor').focus()}
+document.querySelectorAll('[data-text-command]').forEach(button=>{button.addEventListener('mousedown',event=>event.preventDefault());button.onclick=()=>textWorkspaceCommand(button.dataset.textCommand)});
+$('textWorkspaceFont').onchange=()=>textWorkspaceCommand('fontName',$('textWorkspaceFont').value);
+$('textWorkspaceSize').onchange=()=>textWorkspaceCommand('fontSize',$('textWorkspaceSize').value);
+$('textWorkspaceColor').oninput=()=>textWorkspaceCommand('foreColor',$('textWorkspaceColor').value);
+$('textWorkspaceInsertImage').onclick=()=>{const value=prompt('請貼上圖片的 HTTPS 直連網址：');if(!value)return;const url=value.trim();if(!validHttpsImageUrl(url)){alert('請使用有效的 HTTPS 圖片直連網址喔！');return}$('textWorkspaceEditor').focus();document.execCommand('insertHTML',false,'<img src="'+escapeHtml(url)+'" alt="">');};
+$('textWorkspaceBorder').onclick=()=>{$('textWorkspaceBorderEnabled').checked=!$('textWorkspaceBorderEnabled').checked;$('textWorkspaceBorder').setAttribute('aria-pressed',String($('textWorkspaceBorderEnabled').checked))};
+$('textWorkspaceDecor').onclick=()=>{$('textWorkspaceDecorEnabled').checked=!$('textWorkspaceDecorEnabled').checked;$('textWorkspaceDecor').setAttribute('aria-pressed',String($('textWorkspaceDecorEnabled').checked))};
+$('textWorkspaceRadius').onclick=()=>{$('textWorkspaceRadiusValue').value=Number($('textWorkspaceRadiusValue').value)>0?'0':'18';$('textWorkspaceRadius').setAttribute('aria-pressed',String(Number($('textWorkspaceRadiusValue').value)>0))};
+$('textWorkspaceRadiusValue').oninput=()=>{$('textWorkspaceRadius').setAttribute('aria-pressed',String(Number($('textWorkspaceRadiusValue').value)>0))};
+$('saveTextWorkspace').onclick=async()=>{
+ if(!isAdmin)return;const category=editingTextWorkspaceId?collages.find(item=>item.id===editingTextWorkspaceId)?.category:$('textWorkspaceCategory').value;
+ const body=$('textWorkspaceEditor').innerHTML.trim();if(!body||!$('textWorkspaceEditor').textContent.trim()&&!$('textWorkspaceEditor').querySelector('img')){alert('先寫一點文字或插入圖片再儲存喔！');return}
+ if(body.length>16000){alert('內容稍微太長了，請精簡一些再儲存。');return}
+ const name=$('textWorkspaceName').value.trim()||'Little notes ✧',bg=$('textWorkspaceBg').value;
+ const data={name,category,textBody:body,textCardBg:bg,textCardBorder:$('textWorkspaceBorderEnabled').checked,textCardDecor:$('textWorkspaceDecorEnabled').checked,textCardRadius:Number($('textWorkspaceRadiusValue').value)||0,layout:'textWorkspace',ratio:'1 / 1',items:[]};
+ const previous=collages.map(item=>({...item,items:Array.isArray(item.items)?[...item.items]:[]}));
+ if(editingTextWorkspaceId){const item=collages.find(entry=>entry.id===editingTextWorkspaceId);if(!item)return;Object.assign(item,data)}
+ else{const item={id:crypto.randomUUID(),...data};collages.push(item);if(category==='All')allCollageOrder=[item.id,...allCollageOrder.filter(id=>id!==item.id)];else categoryCollageOrder[category]=[item.id,...(categoryCollageOrder[category]||[]).filter(id=>id!==item.id)]}
+ const button=$('saveTextWorkspace');button.disabled=true;try{await saveCollages();hide();render()}catch(error){collages=previous;alert('文字卡片儲存失敗：'+error.message)}finally{button.disabled=false}
+};
+
 function renderCollages(){
  const root=$('collageBoard');if(!root)return;root.innerHTML='';
  const list=(active==='All'?allCollageOrder.map(id=>collages.find(c=>c.id===id)).filter(Boolean):orderedCollagesForCategory(active)).filter(region=>region.layout!=='text');
  if(!list.length)return;
  const slotCount=layout=>({banner:1,equal4:4,equal3:3,equalLong4:4,heroLeft:3,heroRight:3,heroTop:3,heroLeftFourRight:5,heroRightFourLeft:5,heroTopFourBottom:5,heroBottomFourTop:5}[layout]||4);
  list.forEach(region=>{
+  if(region.layout==='textWorkspace'){renderTextWorkspaceRegion(root,region);return;}
   const article=document.createElement('article');article.className='collage-region'+(region.layout==='banner'?' collage-region-banner':'');article.dataset.regionId=region.id;article.draggable=!!isAdmin;
   const head=document.createElement('div');head.className='collage-region-head';
   const title=document.createElement('div');title.className='collage-region-title';const regionName=document.createElement('span');regionName.textContent=region.name||'Little collage ✧';title.append(regionName);appendInlineAnnotations(title,region.description,region.credits);if(region.layout!=='banner')head.append(title);
