@@ -401,8 +401,10 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 @media(max-width:700px){
  .tag-rail{min-width:0;overflow:hidden}
  .tabs-wrap{width:100%;min-width:0;max-width:100%;overflow:hidden}
- .tabs{display:grid;box-sizing:border-box;grid-template-columns:66px repeat(3,minmax(0,1fr));grid-template-rows:38px 38px;grid-auto-flow:column;grid-auto-columns:68px;align-items:stretch;justify-content:start;gap:7px;width:100%;min-width:100%;max-width:100%;max-height:none;padding:0 1px 3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-inline:1px}
- .tabs::-webkit-scrollbar{display:none}
+ .tabs{display:grid;box-sizing:border-box;grid-template-columns:66px repeat(3,78px);grid-template-rows:38px 38px;grid-auto-flow:column;grid-auto-columns:78px;align-items:stretch;justify-content:start;gap:7px;width:100%;min-width:100%;max-width:100%;max-height:none;padding:0 1px 3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:rgba(190,151,169,.72) rgba(190,151,169,.12);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-inline:1px}
+ .tabs::-webkit-scrollbar{display:block;height:5px}
+ .tabs::-webkit-scrollbar-track{background:rgba(190,151,169,.12);border-radius:8px}
+ .tabs::-webkit-scrollbar-thumb{background:rgba(190,151,169,.72);border-radius:8px}
  .tab{grid-column:var(--mobile-tag-column);grid-row:var(--mobile-tag-row);display:flex;align-items:center;justify-content:center;gap:3px;box-sizing:border-box;width:100%;min-width:0;height:38px;min-height:38px;max-height:38px;padding:4px 3px;font-size:10px;line-height:1.15;text-align:center;white-space:normal;overflow:hidden;overflow-wrap:anywhere;text-overflow:clip;border-radius:10px;transform:none!important;scroll-snap-align:start}
  .tab-label{display:block;min-width:0;max-width:100%;line-height:1.15;text-align:center;overflow-wrap:anywhere}
  .tab:first-child{position:sticky;left:0;z-index:3;grid-column:1;grid-row:1 / span 2;height:auto;min-height:83px;max-height:none;font-size:14px;font-weight:650;border-radius:13px;box-shadow:0 4px 12px rgba(89,73,83,.09)}
