@@ -1014,7 +1014,7 @@ function renderTextWorkspaceCategoryButtons(){
   const style=(theme.overrides||{})[option.value]||{},bg=style.bg||theme.tag||'#e8f2eb',color=style.text||theme.tagText||'#668675';
   const button=document.createElement('button');button.type='button';button.textContent=option.textContent;button.className=select.value===option.value?'is-selected':'';
   button.style.background=bg;button.style.color=color;button.style.borderColor=select.value===option.value?color:bg;button.setAttribute('aria-pressed',String(select.value===option.value));
-  button.disabled=select.disabled;button.onclick=()=>{if(select.disabled)return;const previous=select.value;select.value=option.value;renderTextWorkspaceCategoryButtons();if(previous!==option.value){const tagColor=textWorkspaceTagColor(option.value);$('textWorkspaceBg').value=tagColor;$('').value='plain';updateTextWorkspaceEditorStyle()}};
+  button.disabled=select.disabled;button.onclick=()=>{if(select.disabled)return;const previous=select.value;select.value=option.value;renderTextWorkspaceCategoryButtons();if(previous!==option.value){const tagColor=textWorkspaceTagColor(option.value);$('textWorkspaceBg').value=tagColor;updateTextWorkspaceEditorStyle()}};
   root.append(button);
  });
 }
@@ -1030,8 +1030,8 @@ function openTextWorkspaceEditor(region=null){
  $('textWorkspaceRadiusValue').value=String(region?.textCardRadius??18);
  $('textWorkspaceBorderValue').value=String(Math.min(45,region?.textCardBorderWidth??(region?.textCardBorder===false?0:1)));$('textWorkspaceBorder').dataset.lastWidth=String(Number($('textWorkspaceBorderValue').value)>0?$('textWorkspaceBorderValue').value:1);
  $('textWorkspaceBorderColor').value=region?.textCardBorderColor||'#eadfe5';
- $('textWorkspaceBorderPanel').hidden=true;$('textWorkspaceRadiusPanel').hidden=true;$('textWorkspaceColorPanel').hidden=true;$('').hidden=true;
- $('textWorkspaceBorder').setAttribute('aria-expanded','false');$('textWorkspaceRadius').setAttribute('aria-expanded','false');$('textWorkspaceColors').setAttribute('aria-expanded','false');$('').setAttribute('aria-expanded','false');
+ $('textWorkspaceBorderPanel').hidden=true;$('textWorkspaceRadiusPanel').hidden=true;$('textWorkspaceColorPanel').hidden=true;
+ $('textWorkspaceBorder').setAttribute('aria-expanded','false');$('textWorkspaceRadius').setAttribute('aria-expanded','false');$('textWorkspaceColors').setAttribute('aria-expanded','false');
  $('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImageUrl').value='';$('textWorkspaceImagePreview').removeAttribute('src');$('textWorkspaceImagePreview').hidden=true;$('textWorkspaceImageHint').hidden=false;$('insertTextWorkspaceImage').disabled=true;updateTextWorkspaceEditorStyle();$('textWorkspaceEditor').focus();show('textWorkspaceModal');
 }
 function textWorkspaceCommand(command,value=null){$('textWorkspaceEditor').focus();document.execCommand(command,false,value);$('textWorkspaceEditor').focus()}
@@ -1039,7 +1039,7 @@ function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor'),
 $('textWorkspaceBg').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceBorderColor').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceBorderEnabled').onchange=()=>updateTextWorkspaceEditorStyle();
-function toggleTextWorkspacePanel(buttonId,panelId){const panel=$(panelId),button=$(buttonId),open=panel.hidden;['textWorkspaceBorderPanel','textWorkspaceRadiusPanel','textWorkspaceColorPanel',''].forEach(id=>$(id).hidden=true);['textWorkspaceBorder','textWorkspaceRadius','textWorkspaceColors',''].forEach(id=>$(id).setAttribute('aria-expanded','false'));panel.hidden=!open;button.setAttribute('aria-expanded',String(open))}
+function toggleTextWorkspacePanel(buttonId,panelId){const panel=$(panelId),button=$(buttonId),open=panel.hidden;['textWorkspaceBorderPanel','textWorkspaceRadiusPanel','textWorkspaceColorPanel'].forEach(id=>$(id).hidden=true);['textWorkspaceBorder','textWorkspaceRadius','textWorkspaceColors'].forEach(id=>$(id).setAttribute('aria-expanded','false'));panel.hidden=!open;button.setAttribute('aria-expanded',String(open))}
 $('textWorkspaceBorder').onclick=()=>{const value=Number($('textWorkspaceBorderValue').value)||0;$('textWorkspaceBorderValue').value=value>0?'0':String(Math.max(1,Math.min(45,Number($('textWorkspaceBorder').dataset.lastWidth)||1)));updateTextWorkspaceEditorStyle();toggleTextWorkspacePanel('textWorkspaceBorder','textWorkspaceBorderPanel')};
 $('textWorkspaceRadius').onclick=()=>toggleTextWorkspacePanel('textWorkspaceRadius','textWorkspaceRadiusPanel');
 $('textWorkspaceColors').onclick=()=>toggleTextWorkspacePanel('textWorkspaceColors','textWorkspaceColorPanel');
