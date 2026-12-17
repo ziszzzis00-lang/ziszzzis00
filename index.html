@@ -101,7 +101,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .gallery-intro h2 span{display:inline-block;animation:diaryTwinkle 3.8s ease-in-out infinite}
 .gallery-intro p{font:italic 13px Georgia,serif;letter-spacing:.45px;color:#9b8790}
 @keyframes diaryTwinkle{0%,100%{transform:rotate(0) scale(1);opacity:.7}50%{transform:rotate(18deg) scale(1.18);opacity:1}}
-.gallery-layout{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:30px;align-items:start}
+.gallery-layout{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:30px;align-items:start}.gallery-content{grid-column:1;grid-row:1;display:flex;flex-direction:column;min-width:0}
 .tag-rail{grid-column:2;grid-row:1;position:sticky;top:24px;padding:17px 12px 15px;border:1px solid rgba(255,255,255,.82);border-radius:23px;background:rgba(255,255,255,.48);box-shadow:0 12px 34px rgba(103,82,95,.055);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
 .tag-rail-title{margin:0 5px 13px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:2.2px}
 .tag-rail-title span{color:var(--accent);font-size:12px;margin-left:3px}
@@ -118,7 +118,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .rail-note{margin:14px 3px 0;padding-top:11px;border-top:1px solid rgba(180,158,170,.18);color:#b29ca6;text-align:center;font:italic 10px/1.7 Georgia,serif;letter-spacing:.5px}
 .grid{grid-column:1;grid-row:1;min-width:0}
 @media(max-width:700px){
- .gallery-layout{display:flex;flex-direction:column;gap:15px}
+ .gallery-layout{display:flex;flex-direction:column;gap:15px}.gallery-content{order:1;width:100%}
  .tag-rail{position:static;order:0;width:100%;padding:11px 12px 9px;border-radius:18px}
  .tag-rail-title{margin:0 3px 8px}
  .tabs-wrap{display:block;margin:0}
@@ -265,7 +265,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 @media(max-width:520px){.create-tag-dialog{padding:27px 20px 20px;border-radius:20px}.create-tag-desc{font-size:12px}}
 
 /* Independent collage canvases: keep normal gallery flow when no collage is shown. */
-.collage-board{grid-column:1;grid-row:auto;min-width:0;display:grid;gap:22px;margin-bottom:22px}.collage-board:empty{display:none}.gallery-layout>.grid{grid-row:auto;min-width:0}
+.collage-board{grid-column:auto;grid-row:auto;min-width:0;display:grid;gap:22px;margin-bottom:22px}.collage-board:empty{display:none}.gallery-content>.grid{grid-row:auto;min-width:0}
 .collage-region{min-width:0;padding:14px;border:1px solid rgba(255,255,255,.82);border-radius:20px;background:rgba(255,255,255,.43);box-shadow:0 9px 28px rgba(103,82,95,.055);backdrop-filter:blur(8px)}
  .collage-region-banner{padding:0;border:0;border-radius:14px;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
  .collage-region-banner .collage-region-head{position:relative;z-index:3;justify-content:flex-end;height:0;margin:0 8px;overflow:visible}
@@ -495,7 +495,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 <section class="profile"><div class="avatar" id="avatarDisplay">♡</div><div class="bio"><div class="name-row"><div class="name" id="displayName">My Creative World</div><button class="edit editing-only" id="editProfile" type="button">編輯個人檔案</button></div><p id="displayBio">A little place for everything I create.<br>收藏靈感，也收藏每一個創作瞬間。</p><div class="stats"><span><b id="postCount">0</b> posts</span><span><b id="topicCount">4</b> topics</span><span><b id="totalLikes">0</b> likes</span></div></div></section>
 <section class="intro intro-actions"><div class="gallery-intro"><span class="gallery-kicker">A PERSONAL ART JOURNAL</span><h2>MY ART DIARY <span>✧</span></h2><div class="diary-flower-scatter" aria-hidden="true"><span>✿</span><span>·</span><span>✧</span><span>❀</span><span>˖</span><span>♡</span><span>☆</span><span>·</span><span>✦</span><span>✿</span><span>°</span></div></div><button class="secondary editing-only collage-order-button" id="collageOrderBtn" type="button">↕ 區域排序</button><div class="add-menu-wrap"><button class="add editing-only collage-add-button" id="collageAddBtn" type="button" title="新增功能" aria-label="新增功能" aria-expanded="false" aria-controls="addMenu">＋</button><div class="add-menu" id="addMenu" role="menu" hidden><button type="button" id="addWorkMenuBtn" role="menuitem"><span class="add-menu-icon">▧</span>新增作品</button><button type="button" id="addRegionMenuBtn" role="menuitem"><span class="add-menu-icon">▦</span>新增區域</button>
 <button type="button" id="addTextWorkspaceMenuBtn" role="menuitem"><span class="add-menu-icon">✎</span>新增文字卡片</button></div></div></section>
-<div class="gallery-layout"><aside class="tag-rail"><div class="tag-rail-title">CHAPTERS <span>✿</span></div><nav class="tabs-wrap"><div class="tabs" id="tabs"></div></nav><div class="tag-manage"><button class="manage-tags editing-only" id="manageTagsBtn" type="button">＋ 管理標籤</button></div></aside><section class="collage-board" id="collageBoard"></section><section class="grid" id="gallery"></section></div><div class="footer"><div>Thank you for viewing ♡</div><small class="copyright-note">未經作者事先書面許可，禁止擅自下載、轉載、重製、印刷、商業使用，或將作品用於 AI 模型訓練。</small></div>
+<div class="gallery-layout"><aside class="tag-rail"><div class="tag-rail-title">CHAPTERS <span>✿</span></div><nav class="tabs-wrap"><div class="tabs" id="tabs"></div></nav><div class="tag-manage"><button class="manage-tags editing-only" id="manageTagsBtn" type="button">＋ 管理標籤</button></div></aside><div class="gallery-content"><section class="collage-board" id="collageBoard"></section><section class="grid" id="gallery"></section></div></div><div class="footer"><div>Thank you for viewing ♡</div><small class="copyright-note">未經作者事先書面許可，禁止擅自下載、轉載、重製、印刷、商業使用，或將作品用於 AI 模型訓練。</small></div>
 </main>
 <div class="overlay" id="contactModal"><div class="dialog contact-dialog" role="dialog" aria-modal="true" aria-labelledby="contactTitle"><div class="contact-flower">✿</div><h2 id="contactTitle">@mail</h2><div class="contact-email-row"><p class="contact-email" id="contactEmail">ziszzzis00@gmail.com</p><button class="contact-copy-btn" id="copyContactEmail" type="button">複製</button></div><p class="contact-copy-status" id="contactCopyStatus" aria-live="polite"></p></div></div>
 <div class="overlay" id="createTagModal"><div class="dialog create-tag-dialog" role="dialog" aria-modal="true" aria-labelledby="createTagTitle"><div class="create-tag-flower">✿</div><div class="create-tag-kicker">A NEW LITTLE CHAPTER</div><h2 id="createTagTitle">新增標籤</h2><label class="field create-tag-field"><span>標籤名稱</span><input id="createTagInput" maxlength="60" autocomplete="off"></label><label class="private-tag-option"><input id="createTagPrivate" type="checkbox"><span class="private-tag-copy"><b>🔒 私密標籤</b><small>只有管理員登入後可以看見，訪客不會看到標籤與內容。</small></span></label><p class="create-tag-error" id="createTagError" role="alert"></p><div class="create-tag-actions"><button class="primary" id="createTagSubmit" type="button">建立標籤 <span>✧</span></button></div><div class="create-tag-footnote">made with a little love ♡</div></div></div>
