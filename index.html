@@ -736,7 +736,8 @@ function openCollageEditor(region=null,category=active){
  $('saveCollageBtn').textContent=region?'儲存版面':'建立拼貼 ✧';
  show('collageModal');
 }
-async function saveCollages(){allCollageOrder=allCollageOrder.filter((id,index,list)=>list.indexOf(id)===index&&collages.some(c=>c.id===id));Object.keys(categoryCollageOrder).forEach(category=>{categoryCollageOrder[category]=Array.isArray(categoryCollageOrder[category])?categoryCollageOrder[category].filter((id,index,list)=>list.indexOf(id)===index&&collages.some(c=>c.id===id&&c.category===category)):[]});await api('/api/collages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({collages,allOrder:allCollageOrder,categoryOrders:categoryCollageOrder})})}
+let collagesSaveQueue=Promise.resolve();
+async function saveCollages(){allCollageOrder=allCollageOrder.filter((id,index,list)=>list.indexOf(id)===index&&collages.some(c=>c.id===id));Object.keys(categoryCollageOrder).forEach(category=>{categoryCollageOrder[category]=Array.isArray(categoryCollageOrder[category])?categoryCollageOrder[category].filter((id,index,list)=>list.indexOf(id)===index&&collages.some(c=>c.id===id&&c.category===category)):[]});const body=JSON.stringify({collages,allOrder:allCollageOrder,categoryOrders:categoryCollageOrder});collagesSaveQueue=collagesSaveQueue.catch(()=>{}).then(()=>api('/api/collages',{method:'POST',headers:{'Content-Type':'application/json'},body}));return collagesSaveQueue}
 function renderCollageOrderList(){
  const root=$('collageOrderList');root.innerHTML='';
  const availableCollages=isAdmin?collages:collages.filter(region=>!privateCategories.includes(region.category));const list=active==='All'?allCollageOrder.map(id=>availableCollages.find(c=>c.id===id)).filter(Boolean):orderedCollagesForCategory(active).filter(region=>!privateCategories.includes(region.category));
