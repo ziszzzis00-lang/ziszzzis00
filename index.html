@@ -1101,16 +1101,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
   }
 }
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
-<style>
-/* Mobile: lift the chapter rail and keep its manager near the add control. */
-@media(max-width:700px){
-  .intro.intro-actions{margin-bottom:8px!important;gap:0!important;}
-  .gallery-layout{gap:8px!important;}
-  .intro-actions .tag-manage{display:flex!important;align-items:center;margin:0 0 0 10px!important;text-align:left!important;}
-  .intro-actions .tag-manage .manage-tags{width:auto!important;min-height:32px!important;padding:6px 11px!important;white-space:nowrap!important;}
-  .tag-rail{padding-top:7px!important;}
-}
-</style>
+
 </head>
 <body><main class="page">
 <header class="top"><div class="brand brand-only-signature"><small class="brand-signature">love · hope · faith <em>✧</em></small></div><div class="top-actions"><div class="topnote">A LITTLE SPACE FOR MY ART ✿</div><button class="contact-link" id="contactBtn" type="button" aria-label="工作聯絡" title="工作聯絡"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 7 5.5L19 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>工作聯絡</span></button><details class="admin-tools" id="adminTools"><summary class="edit-mode">✿ 管理工具 <span aria-hidden="true">⌄</span></summary><div class="admin-tools-panel"><button class="edit editing-only" id="themeBtn" type="button">✿ 主頁配色</button><button class="edit-mode editing-only" id="securityBtn" type="button">✿ 安全設定</button><button class="edit-mode editing-only" id="statsDashboardBtn" type="button">✧ 後台數據瀏覽</button></div></details><button class="edit-mode preview-mode-btn" id="visitorPreviewBtn" type="button" aria-pressed="false">◉ 訪客預覽</button><button class="edit-mode" id="editModeBtn" type="button">✿ 管理員登入</button><button class="edit-mode editing-only" id="logoutBtn" type="button">登出</button></div></header>
@@ -2428,18 +2419,5 @@ document.addEventListener('click',e=>{
  button.textContent=enabled?'▦ 隱藏九宮格':'▦ 九宮格輔助線';
 });
 </script>
-<script>
-(()=>{
- const rail=document.querySelector('.tag-rail');
- const manage=rail?.querySelector('.tag-manage');
- const intro=document.querySelector('.intro-actions');
- const addWrap=intro?.querySelector('.add-menu-wrap:not(.sort-menu-wrap)');
- const tabsWrap=rail?.querySelector('.tabs-wrap');
- if(!rail||!manage||!intro||!addWrap||!tabsWrap)return;
- const mq=window.matchMedia('(max-width:700px)');
- const place=()=>{if(mq.matches){addWrap.after(manage)}else{tabsWrap.after(manage)}};
- place();
- if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place);
-})();
-</script>
+
 </body></html>
