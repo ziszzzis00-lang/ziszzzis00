@@ -1283,7 +1283,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 <div class="overlay" id="loginModal"><div class="dialog"><h2>管理員登入 ♡</h2><p style="font-size:12px;color:#947d87">只有管理員可以編輯這個小小作品集。</p><label class="field" id="loginUserField"><span>管理員帳號</span><input id="loginUser" autocomplete="username" placeholder="輸入管理員帳號"></label><label class="field" id="loginPassField"><span>管理員密碼</span><input id="loginPass" type="password" autocomplete="current-password" placeholder="輸入密碼"></label><div id="loginOtpPanel" style="display:none"><p class="security-hint">已寄送六位數驗證碼至管理員信箱，請輸入以完成登入。</p><label class="field"><span>信箱驗證碼</span><input id="loginOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="輸入六位數驗證碼"></label></div><p id="loginError" style="display:none;color:#b34d69;font-size:12px"></p><div class="actions"><button class="secondary close">取消</button><button class="primary" id="loginSubmit">登入</button></div></div></div>
 <div class="overlay" id="securityModal"><div class="dialog"><h2>安全與隱私設定 ♡</h2><p class="security-hint">管理員信箱驗證成功後，才能作為安全通知信箱。更換管理員密碼後，所有裝置都會登出。</p><div class="email-verify-panel"><div class="email-verify-heading"><div><span class="email-verify-eyebrow">ACCOUNT SECURITY</span><h3>管理員信箱驗證</h3></div><span class="email-verify-symbol">✉</span></div><p id="adminEmailStatus" class="security-hint email-verify-status">尚未設定已驗證信箱</p><div id="adminEmailVerifiedCard" class="email-verified-card" style="display:none"><div class="email-verified-icon">✓</div><div class="email-verified-copy"><strong id="adminEmailVerifiedAddress">—</strong><span><i></i> 已完成信箱驗證</span></div><span class="email-verified-lock">安全信箱</span></div><div id="adminEmailSetupFields"><label class="field"><span>管理員信箱</span><input id="adminEmailInput" type="email" autocomplete="email" placeholder="輸入管理員信箱"></label><div class="actions email-setup-send"><button class="secondary" id="sendAdminEmailCodeBtn" type="button">寄送驗證碼</button></div><label class="field"><span>六位數驗證碼</span><input id="adminEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="輸入收到的驗證碼"></label><div class="actions"><button class="primary" id="verifyAdminEmailCodeBtn" type="button">驗證並綁定信箱</button></div></div></div><p class="security-hint">新密碼至少 12 個字元，請勿與其他網站共用。</p><label class="field"><span>目前密碼</span><input id="currentAdminPassword" type="password" autocomplete="current-password" placeholder="輸入目前密碼"></label><label class="field"><span>新密碼</span><input id="newAdminPassword" type="password" autocomplete="new-password" minlength="12" placeholder="至少 12 個字元"></label><label class="field"><span>再次輸入新密碼</span><input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="12" placeholder="確認新密碼"></label><div class="actions" style="margin:10px 0"><button class="secondary" id="sendPasswordCodeBtn" type="button">寄送密碼變更驗證碼</button></div><label class="field"><span>信箱驗證碼</span><input id="passwordChangeCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="輸入收到的六位數驗證碼"></label><div class="actions security-actions"><button class="secondary" id="revokeSessionsBtn" type="button">登出所有裝置</button><button class="primary" id="changePasswordBtn" type="button">更新密碼</button></div><div class="actions"><button class="secondary close" type="button">完成</button></div></div></div>
 <div class="overlay" id="uploadModal"><div class="dialog"><h2>新增作品 ✧</h2><label class="field"><span>圖片網址（HTTPS 直接圖片連結）</span><input id="workImageUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="url"></label><p class="field-hint">先將原圖上傳到圖片空間，再複製「圖片直連網址」貼在這裡。請使用公開可瀏覽的 HTTPS 圖片網址。</p><div class="work-image-editor" id="workImageEditor" style="display:none"><div class="work-image-crop-frame" id="workCropFrame"><img id="workCropImage" alt="新增作品裁切預覽"><span class="crop-grid-overlay" aria-hidden="true"></span></div><button class="crop-grid-toggle" type="button" data-grid-toggle="workCropFrame" aria-pressed="false">▦ 九宮格輔助線</button><button class="crop-grid-tone" type="button" data-grid-tone="workCropFrame" aria-label="切換九宮格線條顏色">線條：淺色</button><p class="avatar-editor-hint">在圖片上拖曳調整顯示位置 ♡</p><label class="field collage-zoom-field"><span>圖片縮放</span><input id="workImageZoom" type="range" min="1" max="3" step="0.05" value="1"></label><label class="field"><span class="filter-label">圖片濾鏡 <i class="filter-tone-dot" id="workFilterDot"></i></span><select id="workImageFilter"><option value="original">原色 Original</option><option value="cream">奶油 Cream</option><option value="soft">柔霧 Soft</option><option value="pink">微粉 Rosy</option><option value="vintage">復古 Vintage</option><option value="mono">黑白 Mono</option><option value="honey">蜂蜜暖陽 Honey</option><option value="peach">蜜桃奶霜 Peach</option><option value="lavender">薰衣草 Lavender</option><option value="mint">薄荷微風 Mint</option><option value="sky">晴空 Sky</option><option value="rosewood">玫瑰木 Rosewood</option><option value="film">底片 Film</option><option value="dream">夢幻柔光 Dream</option></select></label><button class="secondary color-studio-open" type="button" onclick="openColorStudio('work')">✧ 色彩調整</button></div><label class="field"><span>作品名稱</span><input id="workTitle" placeholder="給這份創作一個名字"></label><details class="optional-fields"><summary>✧ 作品補充資訊（選填）</summary><div class="optional-fields-body"><label class="optional-inline-field"><span>／</span><input id="workDescription" type="text" maxlength="1500" placeholder="填寫作品介紹…"></label><label class="optional-inline-field"><span>※</span><input id="workCredits" type="text" maxlength="300" placeholder="填寫創作或 AI 輔助方式…"></label></div></details><div class="work-choice-group"><div class="all-create-label">作品比例</div><div class="work-ratio-row"><div class="work-ratio-buttons" id="workRatioButtons"></div><button type="button" class="work-direction-toggle" id="workDirectionToggle" aria-pressed="false">↕　直向</button></div></div><select id="workRatio" class="collage-hidden-select" aria-hidden="true" tabindex="-1"><option value="1 / 1">正方形 1:1</option><option value="4 / 5">直式長方形 4:5</option><option value="5 / 4">橫式長方形 5:4</option><option value="3 / 4">直式長方形 3:4</option><option value="4 / 3">橫式長方形 4:3</option><option value="2 / 3">直式長方形 2:3</option><option value="3 / 2">橫式長方形 3:2</option><option value="16 / 9">寬幅橫式 16:9</option><option value="9 / 16">高幅直式 9:16</option></select><select id="workCategory" class="collage-hidden-select" aria-hidden="true" tabindex="-1"></select><div class="actions"><button class="secondary close">取消</button><button class="primary" id="saveWork">加入作品牆</button></div></div></div>
-<div class="overlay" id="workEditModal"><div class="dialog"><h2>編輯作品 ✧</h2><label class="field"><span class="edit-work-title-label">作品名稱 <span class="edit-work-category-badge" id="editWorkCategoryBadge"><span id="editWorkCategoryName">Unsorted</span></span></span><input id="editWorkTitle" placeholder="作品名稱"></label><details class="optional-fields"><summary>✧ 作品補充資訊（選填）</summary><div class="optional-fields-body"><label class="optional-inline-field"><span>／</span><input id="editWorkDescription" type="text" maxlength="1500" placeholder="填寫作品介紹…"></label><label class="optional-inline-field"><span>※</span><input id="editWorkCredits" type="text" maxlength="300" placeholder="填寫創作或 AI 輔助方式…"></label></div></details><label class="field"><span>更換圖片網址（留空代表保留原圖）</span><input id="editWorkImageUrl" type="url" inputmode="url" placeholder="https://..."></label><div class="work-image-editor" id="editWorkImageEditor"><div class="work-image-crop-frame" id="editWorkCropFrame"><img id="editWorkCropImage" alt="作品圖片裁切預覽"><span class="crop-grid-overlay" aria-hidden="true"></span></div><button class="crop-grid-toggle" type="button" data-grid-toggle="editWorkCropFrame" aria-pressed="false">▦ 九宮格輔助線</button><button class="crop-grid-tone" type="button" data-grid-tone="editWorkCropFrame" aria-label="切換九宮格線條顏色">線條：淺色</button><p class="avatar-editor-hint">在圖片上拖曳，調整作品想顯示的範圍 ♡</p><label class="field collage-zoom-field"><span>圖片縮放</span><input id="editWorkImageZoom" type="range" min="1" max="3" step="0.05" value="1"></label><div class="edit-filter-block"><div class="filter-label">圖片濾鏡 <i class="filter-tone-dot" id="editWorkFilterDot"></i></div><div class="edit-filter-choices" id="editWorkFilterChoices" aria-label="選擇圖片濾鏡"></div><select id="editWorkImageFilter" class="edit-work-filter-native" aria-hidden="true" tabindex="-1"><option value="original">原色 Original</option><option value="cream">奶油 Cream</option><option value="soft">柔霧 Soft</option><option value="pink">微粉 Rosy</option><option value="vintage">復古 Vintage</option><option value="mono">黑白 Mono</option><option value="honey">蜂蜜暖陽 Honey</option><option value="peach">蜜桃奶霜 Peach</option><option value="lavender">薰衣草 Lavender</option><option value="mint">薄荷微風 Mint</option><option value="sky">晴空 Sky</option><option value="rosewood">玫瑰木 Rosewood</option><option value="film">底片 Film</option><option value="dream">夢幻柔光 Dream</option></select></div><button class="secondary color-studio-open" type="button" onclick="openColorStudio('editWork')">✧ 色彩調整</button></div><div class="work-choice-group"><div class="all-create-label">作品比例</div><div class="work-ratio-row"><div class="work-ratio-buttons" id="editWorkRatioButtons"></div><button type="button" class="work-direction-toggle" id="editWorkDirectionToggle" aria-pressed="false">↕　直向</button></div></div><select id="editWorkRatio" class="collage-hidden-select" aria-hidden="true" tabindex="-1"><option value="1 / 1">正方形 1:1</option><option value="4 / 5">直式長方形 4:5</option><option value="5 / 4">橫式長方形 5:4</option><option value="3 / 4">直式長方形 3:4</option><option value="4 / 3">橫式長方形 4:3</option><option value="2 / 3">直式長方形 2:3</option><option value="3 / 2">橫式長方形 3:2</option><option value="16 / 9">寬幅橫式 16:9</option><option value="9 / 16">高幅直式 9:16</option></select><div class="actions"><button class="secondary close">取消</button><button class="primary" id="updateWork">儲存修改</button></div></div></div><div class="overlay" id="profileModal"><div class="dialog"><h2>編輯個人檔案</h2><label class="field"><span>頭像圖片網址（可留空保留原圖）</span><input id="avatarUrlInput" type="url" inputmode="url" placeholder="https://..."></label><div class="avatar-editor" id="avatarEditor" style="display:none"><div class="avatar-editor-frame" id="avatarEditorFrame"><img id="avatarEditorImage" alt="頭像裁切預覽"></div><p class="avatar-editor-hint">在圓形預覽中拖曳圖片，調整想顯示的區域 ♡</p><div class="avatar-editor-controls"><label class="field"><span>圖片大小</span><input id="avatarZoom" type="range" min="1" max="2.5" step="0.05" value="1"></label><label class="field"><span class="filter-label">圖片濾鏡 <i class="filter-tone-dot" id="avatarFilterDot"></i></span><select id="avatarFilter"><option value="original">原色 Original</option><option value="cream">奶油 Cream</option><option value="soft">柔霧 Soft</option><option value="pink">微粉 Rosy</option><option value="vintage">復古 Vintage</option><option value="mono">黑白 Mono</option><option value="honey">蜂蜜暖陽 Honey</option><option value="peach">蜜桃奶霜 Peach</option><option value="lavender">薰衣草 Lavender</option><option value="mint">薄荷微風 Mint</option><option value="sky">晴空 Sky</option><option value="rosewood">玫瑰木 Rosewood</option><option value="film">底片 Film</option><option value="dream">夢幻柔光 Dream</option></select></label><button class="secondary color-studio-open" type="button" onclick="openColorStudio('avatar')">✧ 色彩調整</button></div><div class="avatar-editor-actions"><button class="secondary" id="avatarResetBtn" type="button">重設圖片效果</button></div></div><label class="field"><span>顯示名稱</span><input id="nameInput" value="My Creative World"></label><label class="field"><span>個人簡介</span><textarea id="bioInput" rows="3" style="width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:white;color:var(--ink);font:inherit;resize:vertical" placeholder="寫下一點關於你的介紹…">A little place for everything I create.&#10;收藏靈感，也收藏每一個創作瞬間。</textarea></label><div class="actions"><button class="secondary close">取消</button><button class="primary" id="saveProfile">儲存</button></div></div></div>
+<div class="overlay" id="workEditModal"><div class="dialog"><h2>編輯作品 ✧</h2><label class="field"><span class="edit-work-title-label">作品名稱 <span class="edit-work-category-badge" id="editWorkCategoryBadge"><span id="editWorkCategoryName">Unsorted</span></span></span><input id="editWorkTitle" placeholder="作品名稱"></label><details class="optional-fields"><summary>✧ 作品補充資訊（選填）</summary><div class="optional-fields-body"><label class="optional-inline-field"><span>／</span><input id="editWorkDescription" type="text" maxlength="1500" placeholder="填寫作品介紹…"></label><label class="optional-inline-field"><span>※</span><input id="editWorkCredits" type="text" maxlength="300" placeholder="填寫創作或 AI 輔助方式…"></label></div></details><label class="field"><span>更換圖片網址（留空代表保留原圖）</span><input id="editWorkImageUrl" type="url" inputmode="url" placeholder="https://..."></label><div class="work-choice-group"><div class="all-create-label">作品比例</div><div class="work-ratio-row"><div class="work-ratio-buttons" id="editWorkRatioButtons"></div><button type="button" class="work-direction-toggle" id="editWorkDirectionToggle" aria-pressed="false">↕　直向</button></div></div><div class="work-image-editor" id="editWorkImageEditor"><div class="work-image-crop-frame" id="editWorkCropFrame"><img id="editWorkCropImage" alt="作品圖片裁切預覽"><span class="crop-grid-overlay" aria-hidden="true"></span></div><button class="crop-grid-toggle" type="button" data-grid-toggle="editWorkCropFrame" aria-pressed="false">▦ 九宮格輔助線</button><button class="crop-grid-tone" type="button" data-grid-tone="editWorkCropFrame" aria-label="切換九宮格線條顏色">線條：淺色</button><p class="avatar-editor-hint">在圖片上拖曳，調整作品想顯示的範圍 ♡</p><label class="field collage-zoom-field"><span>圖片縮放</span><input id="editWorkImageZoom" type="range" min="1" max="3" step="0.05" value="1"></label><div class="edit-filter-block"><div class="filter-label">圖片濾鏡 <i class="filter-tone-dot" id="editWorkFilterDot"></i></div><div class="edit-filter-choices" id="editWorkFilterChoices" aria-label="選擇圖片濾鏡"></div><select id="editWorkImageFilter" class="edit-work-filter-native" aria-hidden="true" tabindex="-1"><option value="original">原色 Original</option><option value="cream">奶油 Cream</option><option value="soft">柔霧 Soft</option><option value="pink">微粉 Rosy</option><option value="vintage">復古 Vintage</option><option value="mono">黑白 Mono</option><option value="honey">蜂蜜暖陽 Honey</option><option value="peach">蜜桃奶霜 Peach</option><option value="lavender">薰衣草 Lavender</option><option value="mint">薄荷微風 Mint</option><option value="sky">晴空 Sky</option><option value="rosewood">玫瑰木 Rosewood</option><option value="film">底片 Film</option><option value="dream">夢幻柔光 Dream</option></select></div><button class="secondary color-studio-open" type="button" onclick="openColorStudio('editWork')">✧ 色彩調整</button></div><select id="editWorkRatio" class="collage-hidden-select" aria-hidden="true" tabindex="-1"><option value="1 / 1">正方形 1:1</option><option value="4 / 5">直式長方形 4:5</option><option value="5 / 4">橫式長方形 5:4</option><option value="3 / 4">直式長方形 3:4</option><option value="4 / 3">橫式長方形 4:3</option><option value="2 / 3">直式長方形 2:3</option><option value="3 / 2">橫式長方形 3:2</option><option value="16 / 9">寬幅橫式 16:9</option><option value="9 / 16">高幅直式 9:16</option></select><div class="actions"><button class="secondary close">取消</button><button class="primary" id="updateWork">儲存修改</button></div></div></div><div class="overlay" id="profileModal"><div class="dialog"><h2>編輯個人檔案</h2><label class="field"><span>頭像圖片網址（可留空保留原圖）</span><input id="avatarUrlInput" type="url" inputmode="url" placeholder="https://..."></label><div class="avatar-editor" id="avatarEditor" style="display:none"><div class="avatar-editor-frame" id="avatarEditorFrame"><img id="avatarEditorImage" alt="頭像裁切預覽"></div><p class="avatar-editor-hint">在圓形預覽中拖曳圖片，調整想顯示的區域 ♡</p><div class="avatar-editor-controls"><label class="field"><span>圖片大小</span><input id="avatarZoom" type="range" min="1" max="2.5" step="0.05" value="1"></label><label class="field"><span class="filter-label">圖片濾鏡 <i class="filter-tone-dot" id="avatarFilterDot"></i></span><select id="avatarFilter"><option value="original">原色 Original</option><option value="cream">奶油 Cream</option><option value="soft">柔霧 Soft</option><option value="pink">微粉 Rosy</option><option value="vintage">復古 Vintage</option><option value="mono">黑白 Mono</option><option value="honey">蜂蜜暖陽 Honey</option><option value="peach">蜜桃奶霜 Peach</option><option value="lavender">薰衣草 Lavender</option><option value="mint">薄荷微風 Mint</option><option value="sky">晴空 Sky</option><option value="rosewood">玫瑰木 Rosewood</option><option value="film">底片 Film</option><option value="dream">夢幻柔光 Dream</option></select></label><button class="secondary color-studio-open" type="button" onclick="openColorStudio('avatar')">✧ 色彩調整</button></div><div class="avatar-editor-actions"><button class="secondary" id="avatarResetBtn" type="button">重設圖片效果</button></div></div><label class="field"><span>顯示名稱</span><input id="nameInput" value="My Creative World"></label><label class="field"><span>個人簡介</span><textarea id="bioInput" rows="3" style="width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:white;color:var(--ink);font:inherit;resize:vertical" placeholder="寫下一點關於你的介紹…">A little place for everything I create.&#10;收藏靈感，也收藏每一個創作瞬間。</textarea></label><div class="actions"><button class="secondary close">取消</button><button class="primary" id="saveProfile">儲存</button></div></div></div>
 <div class="overlay" id="themeModal"><div class="dialog theme-dialog"><div class="theme-dialog-heading"><div><span class="theme-eyebrow">APPEARANCE · CUSTOMIZE</span><h2>主頁配色</h2><p>挑選一組喜歡的色彩氛圍，或微調主頁的專屬顏色。</p></div><span class="theme-heading-mark" aria-hidden="true">✧</span></div><section class="theme-section"><div class="theme-section-heading"><div><h3>主題色票</h3><p>選擇預設配色，立即套用到主頁。</p></div></div><div class="palette-folders" id="globalPaletteFolders"></div></section><section class="theme-section theme-custom-section"><div class="theme-section-heading"><div><h3>自訂顏色</h3><p>細調背景與標籤的顏色。</p></div><span class="theme-section-note">CUSTOM</span></div><div class="color-settings"><label class="field theme-color-card"><span>主頁背景</span><input type="color" id="bgColor"></label><label class="field theme-color-card"><span>標籤底色</span><input type="color" id="tagColor"></label><label class="field theme-color-card"><span>標籤文字</span><input type="color" id="tagTextColor"></label><button class="secondary" id="applyColors">套用自訂顏色</button></div></section><div class="actions theme-dialog-actions"><button class="secondary close">完成</button></div></div></div>
 <div class="overlay" id="galleryLayoutModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="galleryLayoutTitle"><h2 id="galleryLayoutTitle">作品牆圖片排版</h2><p class="field-hint" id="galleryLayoutHint">調整目前作品牆的圖片顯示方式。</p><label class="field"><span>顯示方式</span><select id="newGalleryLayoutMode"><option value="grid">並排圖片</option><option value="full">單張滿版</option></select></label><label class="field" id="newGalleryLayoutColumnsField"><span>每排顯示幾張</span><select id="newGalleryLayoutColumns"><option value="2">每排 2 張</option><option value="3">每排 3 張</option><option value="4">每排 4 張</option></select></label><p class="field-hint">滿版會讓每張作品橫跨整個作品牆；並排模式可選每排 2、3 或 4 張。</p><div class="gallery-order-preview"><div class="gallery-order-preview-head"><b>預覽排序</b><span>拖曳圖片即可調整順序</span></div><div id="galleryOrderPreview" class="gallery-order-preview-grid"></div><p class="field-hint gallery-order-empty" id="galleryOrderEmpty" hidden>目前這個作品牆還沒有作品。</p></div><div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveGalleryLayoutBtn" type="button">儲存排版</button></div></div></div>
 <div class="overlay" id="tagsModal"><div class="dialog tag-manager-dialog" role="dialog" aria-modal="true" aria-labelledby="tagManagerTitle"><h2 id="tagManagerTitle">標籤管理</h2><div class="tag-manager-layout"><aside class="tag-manager-sidebar"><div class="tag-manager-section-kicker">CHAPTERS</div><label class="field"><span>選擇要修改的標籤</span><div class="all-category-picker tag-manager-picker" id="tagManagerPicker"><button class="all-category-trigger" id="tagManagerTrigger" type="button" aria-expanded="false">選擇標籤… <span>⌄</span></button><div class="all-category-menu" id="tagManagerMenu" hidden></div></div><select id="renameTagSelect" class="all-category-native" aria-hidden="true" tabindex="-1"></select></label><button class="secondary tag-manager-private-btn" id="togglePrivateTagBtn" type="button">♧ 設定私密狀態</button><p class="field-hint tag-manager-private-hint" id="privateTagStatusHint">可隨時切換公開或私密，私密內容只會提供給管理員。</p><label class="field" id="renameTagNameField"><span>新的標籤名稱</span><input id="renameTagName" placeholder="輸入新名稱"></label><div class="tag-manager-setting-card"><b>標籤文字樣式</b><p class="field-hint">只調整標籤名稱的字體，不會改變標籤顏色或愛心顯示。</p><div class="tag-manager-font-controls"><label class="field"><span>字體大小</span><select id="tagFontSize"><option value="11">小巧 11 px</option><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="15">15 px</option><option value="16">16 px</option><option value="17">17 px</option><option value="18">醒目 18 px</option></select></label><label class="field tag-manager-check-field"><span><input id="tagFontBold" type="checkbox" style="width:auto;margin-right:7px">粗體</span></label><label class="field tag-manager-check-field"><span><input id="tagFontUnderline" type="checkbox" style="width:auto;margin-right:7px">底線</span></label></div></div><div class="actions tag-manager-main-actions"><button class="secondary" id="deleteTagBtn" type="button">刪除標籤</button><button class="primary" id="renameTagBtn" type="button">儲存設定</button></div></aside><section class="tag-manager-settings"><div class="tag-manager-setting-card"><b>此標籤的專屬風格</b><p class="field-hint">每個標籤的顏色與排版分開保存，不會影響其他標籤。</p><div class="topic-palette-grid" id="topicPaletteGrid"></div></div><div class="tag-manager-setting-card"><b>自訂標籤顏色</b><div class="color-settings"><label class="field" id="singleTagPageBgField"><span>頁面背景</span><input type="color" id="singleTagPageBg"></label><label class="field"><span>標籤底色</span><input type="color" id="singleTagColor"></label><label class="field"><span>標籤文字</span><input type="color" id="singleTagText"></label></div></div><div class="actions tag-manager-close-actions"><button class="secondary close" type="button">完成</button></div></section></div></div></div>
@@ -2936,6 +2936,165 @@ document.addEventListener('click',e=>{
   .dialog:has(#editWorkCategoryBadge)>.work-image-editor{padding:11px}
   .dialog:has(#editWorkCategoryBadge) .work-image-crop-frame{max-height:36vh!important}
   .dialog:has(#editWorkCategoryBadge)>.work-choice-group{padding:11px}
+}
+
+
+/* Color studio refresh: refined glass panel, clear sections and tactile controls. */
+#colorStudioModal .color-studio-dialog{
+  box-sizing:border-box;
+  padding:22px 22px 18px;
+  border:1px solid rgba(231,213,222,.92);
+  border-radius:24px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(246,224,234,.62),transparent 43%),
+    linear-gradient(155deg,rgba(255,255,255,.98),rgba(250,245,249,.97));
+  box-shadow:0 22px 65px rgba(73,52,61,.22),inset 0 1px rgba(255,255,255,.96);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+#colorStudioModal .color-studio-dialog h2{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0 0 9px;
+  padding:1px 0 13px;
+  border-bottom:1px solid rgba(225,210,220,.72);
+  color:#765d69;
+  font-size:21px;
+  letter-spacing:.3px;
+}
+#colorStudioModal .color-studio-dialog h2::before{
+  content:"✧";
+  display:grid;
+  place-items:center;
+  width:30px;height:30px;
+  border:1px solid #f0dce5;
+  border-radius:11px;
+  background:linear-gradient(145deg,#fff2f6,#f1f6f1);
+  color:#bd8da2;
+  font-size:16px;
+}
+#colorStudioModal .color-studio-dialog>.field-hint{
+  margin:0 0 14px;
+  color:#9a8490;
+  font-size:11px;
+  line-height:1.75;
+}
+#colorStudioModal .color-preset-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:0 0 16px;
+  padding:12px;
+  border:1px solid rgba(232,219,227,.82);
+  border-radius:16px;
+  background:rgba(255,255,255,.62);
+}
+#colorStudioModal .color-preset{
+  position:relative;
+  min-height:42px;
+  padding:9px 12px 9px 28px;
+  border:1px solid #eee3e9;
+  border-radius:12px;
+  background:linear-gradient(145deg,#fff,#fbf7fa);
+  color:#806c77;
+  font:inherit;
+  font-size:11px;
+  text-align:left;
+  transition:border-color .18s,background .18s,box-shadow .18s,transform .18s;
+}
+#colorStudioModal .color-preset::before{
+  content:"";
+  position:absolute;
+  left:11px;top:50%;
+  width:8px;height:8px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#e8b7c9,#d8e8dc);
+  transform:translateY(-50%);
+}
+#colorStudioModal .color-preset:hover{border-color:#e4c5d3;transform:translateY(-1px)}
+#colorStudioModal .color-preset.selected{
+  border-color:#d9a6ba;
+  background:linear-gradient(110deg,#fff0f5,#f0f7f1);
+  color:#8d6679;
+  box-shadow:0 0 0 2px rgba(217,166,186,.13);
+}
+#colorStudioModal .color-studio-controls{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  padding:12px;
+  border:1px solid rgba(232,219,227,.82);
+  border-radius:16px;
+  background:rgba(255,255,255,.58);
+}
+#colorStudioModal .color-range-field{
+  min-width:0;
+  margin:0;
+  padding:9px 10px 10px;
+  border:1px solid rgba(239,229,235,.9);
+  border-radius:12px;
+  background:rgba(255,255,255,.86);
+}
+#colorStudioModal .color-range-field>span{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:9px;
+  color:#8c7480;
+  font-size:11px;
+}
+#colorStudioModal .color-range-field b{
+  min-width:42px;
+  padding:3px 6px;
+  border-radius:8px;
+  background:#fbf0f4;
+  color:#a47789;
+  font-size:10px;
+  font-weight:600;
+  text-align:center;
+}
+#colorStudioModal .color-range-field input[type=range]{
+  display:block;
+  width:100%;
+  height:4px;
+  margin:0;
+  border-radius:99px;
+  accent-color:#d39bb1;
+  cursor:pointer;
+}
+#colorStudioModal .color-studio-dialog>.actions{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:16px;
+  padding-top:13px;
+  border-top:1px solid rgba(225,210,220,.72);
+}
+#colorStudioModal .color-studio-dialog>.actions button{
+  min-height:38px;
+  border-radius:13px;
+  font-size:11px;
+}
+#colorStudioModal #colorResetBtn{
+  border:1px solid #eadde5;
+  background:rgba(255,255,255,.8);
+  color:#927b87;
+}
+@media(max-width:620px){
+  #colorStudioModal .color-studio-dialog{
+    padding:17px 14px 14px;
+    border-radius:20px;
+  }
+  #colorStudioModal .color-preset-list{gap:6px;padding:9px}
+  #colorStudioModal .color-preset{min-height:39px;padding:8px 7px 8px 23px;font-size:10px}
+  #colorStudioModal .color-preset::before{left:8px;width:7px;height:7px}
+  #colorStudioModal .color-studio-controls{gap:7px;padding:9px}
+  #colorStudioModal .color-range-field{padding:8px}
+}
+@media(max-width:360px){
+  #colorStudioModal .color-studio-controls{grid-template-columns:1fr}
 }
 
 </style></body></html>
