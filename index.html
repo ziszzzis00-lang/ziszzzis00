@@ -512,21 +512,38 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 
 @media(max-width:620px){html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}}
 
-.home-manage-dialog{width:min(760px,100%);max-height:min(86vh,820px);overflow:auto}
+.home-manage-dialog{width:min(1040px,100%);max-height:min(88vh,860px);overflow:auto}
+.home-manage-layout{display:grid;grid-template-columns:minmax(0,1fr) 0;gap:0;align-items:stretch}
+.home-manage-layout.import-open{grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:18px}
+.home-manage-main{min-width:0}
 .home-manage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;font-size:12px;color:#8b7780}
 .home-manage-toolbar>div{display:flex;gap:7px}
 .home-manage-toolbar button{padding:7px 12px;font-size:12px}
-.home-manage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:48vh;overflow:auto;padding:2px}
+.home-manage-grid,.home-import-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:48vh;overflow:auto;padding:2px}
 .home-manage-card{position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;padding:7px;border:1px solid #eee3e7;border-radius:13px;background:#fff;cursor:pointer;text-align:left;color:#76636c}
 .home-manage-card.selected{border-color:#d98da7;background:#fff6f8;box-shadow:0 0 0 2px rgba(217,141,167,.13)}
 .home-manage-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px}
-.home-manage-card-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.home-manage-card-info{display:flex;flex-direction:column;gap:4px;min-width:0}
 .home-manage-card-info b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.home-manage-card-info small{font-size:10px;color:#a18e96}
+.home-manage-category{align-self:flex-start;max-width:100%;padding:2px 7px;border-radius:20px;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-manage-check{position:absolute;top:12px;right:12px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.94);color:#9b6c7e;font-size:14px;box-shadow:0 1px 5px rgba(70,40,50,.15)}
 .home-manage-card.selected .home-manage-check{background:#d98da7;color:white}
 .home-manage-empty{padding:24px 8px;text-align:center}
-@media(max-width:620px){.home-manage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:52vh}.home-manage-dialog{padding:20px 15px}.home-manage-toolbar{font-size:11px}}
+.home-import-panel{min-width:0;border-left:1px solid #f0e5e9;padding-left:16px;display:flex;flex-direction:column;gap:10px}
+.home-import-panel[hidden]{display:none}
+.home-import-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.home-import-head>div{display:flex;flex-direction:column;gap:3px}
+.home-import-head b{font-size:14px;color:#79636d}
+.home-import-head small,.home-import-category-label{font-size:11px;color:#9b8991}
+.home-import-head button{padding:3px 9px;font-size:19px;line-height:1}
+.home-import-panel select{width:100%;padding:10px 12px;border:1px solid #eadde2;border-radius:10px;background:#f8f1f4;color:#806b74;font:inherit;font-size:13px}
+.home-import-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:48vh}
+.home-import-grid .home-manage-card{padding:5px;gap:5px}
+.home-import-grid .home-manage-card img{border-radius:7px}
+.home-import-footer{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid #f0e5e9;font-size:11px;color:#8b7780}
+.home-import-footer button{width:100%}
+@media(max-width:760px){.home-manage-layout.import-open{grid-template-columns:minmax(0,1fr)}.home-import-panel{border-left:0;border-top:1px solid #f0e5e9;padding:14px 0 0}.home-import-grid{max-height:34vh}}
+@media(max-width:620px){.home-manage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:42vh}.home-manage-dialog{padding:20px 15px}.home-manage-toolbar{font-size:11px}.home-import-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
@@ -537,7 +554,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 <button type="button" id="addTextWorkspaceMenuBtn" role="menuitem"><span class="add-menu-icon">✎</span>新增文字卡片</button></div></div></section>
 <div class="gallery-layout"><aside class="tag-rail"><div class="tag-rail-title">CHAPTERS <span>✿</span></div><nav class="tabs-wrap"><div class="tabs-all" id="allTabSlot"></div><div class="tabs" id="tabs"></div></nav><div class="tag-manage"><button class="manage-tags editing-only" id="manageTagsBtn" type="button">＋ 管理標籤</button></div></aside><div class="gallery-content"><section class="collage-board" id="collageBoard"></section><section class="grid" id="gallery"></section></div></div><div class="footer"><div>Thank you for viewing ♡</div><small class="copyright-note">未經作者事先書面許可，禁止擅自下載、轉載、重製、印刷、商業使用，或將作品用於 AI 模型訓練。</small></div>
 </main>
-<div class="overlay" id="homeManageModal"><div class="dialog home-manage-dialog" role="dialog" aria-modal="true" aria-labelledby="homeManageTitle"><h2 id="homeManageTitle">管理主頁展示</h2><p class="field-hint" id="homeManageHint"></p><div class="home-manage-toolbar"><span id="homeManageCount">已選取 0 件</span><div><button class="secondary" id="homeManageSelectAllBtn" type="button">全選</button><button class="secondary" id="homeManageClearBtn" type="button">清除</button></div></div><div class="home-manage-grid" id="homeManageGrid"></div><p class="field-hint home-manage-empty" id="homeManageEmpty" hidden></p><div class="actions"><button class="secondary" id="homeManageCancelBtn" type="button">取消</button><button class="primary" id="homeManageSaveBtn" type="button" disabled>加入主頁展示</button></div></div></div>
+<div class="overlay" id="homeManageModal"><div class="dialog home-manage-dialog" role="dialog" aria-modal="true" aria-labelledby="homeManageTitle"><h2 id="homeManageTitle">管理主頁展示</h2><p class="field-hint" id="homeManageHint"></p><div class="home-manage-layout"><section class="home-manage-main"><div class="home-manage-toolbar" id="homeManageToolbar"><span id="homeManageCount">已選取 0 件</span><div><button class="secondary" id="homeManageSelectAllBtn" type="button">全選</button><button class="secondary" id="homeManageClearBtn" type="button">清除</button></div></div><div class="home-manage-grid" id="homeManageGrid"></div><p class="field-hint home-manage-empty" id="homeManageEmpty" hidden></p><div class="actions"><button class="secondary" id="homeManageCancelBtn" type="button">取消</button><button class="primary" id="homeManageSaveBtn" type="button" disabled>從主頁移除</button></div></section><aside class="home-import-panel" id="homeImportPanel" hidden><div class="home-import-head"><div><b>匯入標籤作品</b><small>選取作品後加入主頁展示</small></div><button class="secondary" id="homeImportCloseBtn" type="button" aria-label="關閉匯入面板">×</button></div><label class="home-import-category-label" for="homeImportCategory">選擇來源標籤</label><select id="homeImportCategory"></select><div class="home-import-grid" id="homeImportGrid"></div><p class="field-hint home-manage-empty" id="homeImportEmpty" hidden></p><div class="home-import-footer"><span id="homeImportCount">已選取 0 件</span><button class="primary" id="homeImportSaveBtn" type="button" disabled>匯入已選作品</button></div></aside></div></div></div>
 <div class="overlay" id="contactModal"><div class="dialog contact-dialog" role="dialog" aria-modal="true" aria-labelledby="contactTitle"><div class="contact-flower">✿</div><h2 id="contactTitle">@mail</h2><div class="contact-email-row"><p class="contact-email" id="contactEmail">ziszzzis00@gmail.com</p><button class="contact-copy-btn" id="copyContactEmail" type="button">複製</button></div><p class="contact-copy-status" id="contactCopyStatus" aria-live="polite"></p></div></div>
 <div class="overlay" id="createTagModal"><div class="dialog create-tag-dialog" role="dialog" aria-modal="true" aria-labelledby="createTagTitle"><div class="create-tag-flower">✿</div><div class="create-tag-kicker">A NEW LITTLE CHAPTER</div><h2 id="createTagTitle">新增標籤</h2><label class="field create-tag-field"><span>標籤名稱</span><input id="createTagInput" maxlength="60" autocomplete="off"></label><label class="private-tag-option"><input id="createTagPrivate" type="checkbox"><span class="private-tag-copy"><b>🔒 私密標籤</b><small>只有管理員登入後可以看見，訪客不會看到標籤與內容。</small></span></label><p class="create-tag-error" id="createTagError" role="alert"></p><div class="create-tag-actions"><button class="primary" id="createTagSubmit" type="button">建立標籤 <span>✧</span></button></div><div class="create-tag-footnote">made with a little love ♡</div></div></div>
 <div class="overlay" id="collageModal"><div class="dialog collage-dialog all-create-dialog"><h2 id="collageModalTitle">新增區域</h2><label class="field"><span id="collageNameLabel">拼貼區域名稱</span><input id="collageName" maxlength="50" placeholder="例如：Favorite Moments"></label><details class="optional-fields"><summary>／ 簡介（選填）</summary><div class="optional-fields-body"><label class="optional-inline-field"><span>／</span><input id="collageDescription" type="text" maxlength="1500" placeholder="填寫區域簡介…"></label></div></details><details class="optional-fields"><summary>※ 備註（選填）</summary><div class="optional-fields-body"><label class="optional-inline-field"><span>※</span><input id="collageCredits" type="text" maxlength="300" placeholder="填寫創作或 AI 輔助方式…"></label></div></details><section class="all-create-options"><div class="all-create-label">比例</div><div class="all-ratio-row"><div class="all-ratio-buttons"><button type="button" class="all-choice is-selected" data-edit-ratio="4 / 5">4:5</button><button type="button" class="all-choice" data-edit-ratio="3 / 4">3:4</button><button type="button" class="all-choice" data-edit-ratio="2 / 3">2:3</button><button type="button" class="all-choice" data-edit-ratio="9 / 16">9:16</button><button type="button" class="all-choice" data-edit-ratio="1 / 1">1:1</button></div><button type="button" class="all-direction-toggle" id="editCollageDirection" aria-pressed="false">↔　直向</button></div><div class="all-create-label">版型</div><div class="all-layout-buttons"><button type="button" class="all-choice" data-edit-layout="equal4"><span class="layout-preview layout-preview-equal4" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>四格</span></button><button type="button" class="all-choice" data-edit-layout="equal3"><span class="layout-preview layout-preview-equal3" aria-hidden="true"><i></i><i></i><i></i></span><span>三格長方平均</span></button><button type="button" class="all-choice" data-edit-layout="equalLong4"><span class="layout-preview layout-preview-equalLong4" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>四格長方平均</span></button><button type="button" class="all-choice" data-edit-layout="heroLeft"><span class="layout-preview layout-preview-heroLeft" aria-hidden="true"><i></i><i></i><i></i></span><span>左大右兩格</span></button><button type="button" class="all-choice" data-edit-layout="heroRight"><span class="layout-preview layout-preview-heroRight" aria-hidden="true"><i></i><i></i><i></i></span><span>右大左兩格</span></button><button type="button" class="all-choice" data-edit-layout="heroLeftFourRight"><span class="layout-preview layout-preview-heroLeftFourRight" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>左一大右四小</span></button><button type="button" class="all-choice" data-edit-layout="heroRightFourLeft"><span class="layout-preview layout-preview-heroRightFourLeft" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>右一大左四小</span></button><button type="button" class="all-choice" data-edit-layout="heroTop"><span class="layout-preview layout-preview-heroTop" aria-hidden="true"><i></i><i></i><i></i></span><span>上大下兩格</span></button><button type="button" class="all-choice" data-edit-layout="heroTopFourBottom"><span class="layout-preview layout-preview-heroTopFourBottom" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>上大下四小</span></button><button type="button" class="all-choice" data-edit-layout="heroBottomFourTop"><span class="layout-preview layout-preview-heroBottomFourTop" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>下大上四小</span></button></div><div class="all-create-label">特殊區域</div><button type="button" class="all-special-choice" id="editCollageBanner" aria-pressed="false"><span>▱　滿版裝飾橫幅</span><b>16:2</b></button></section><select id="collageRatio" class="collage-hidden-select" aria-hidden="true" tabindex="-1"><option value="4 / 5">直式 4:5</option><option value="3 / 4">直式 3:4</option><option value="2 / 3">直式 2:3</option><option value="9 / 16">直式 9:16</option><option value="16 / 9">橫式 16:9</option><option value="4 / 3">橫式 4:3</option><option value="3 / 2">橫式 3:2</option><option value="5 / 4">橫式 5:4</option><option value="1 / 1">正方形 1:1</option><option value="16 / 2">16:2</option></select><select id="collageLayout" class="collage-hidden-select" aria-hidden="true" tabindex="-1"><option value="equal4">十字四格</option><option value="equal3">三格長方平均</option><option value="equalLong4">四格長方平均</option><option value="heroLeft">左大右兩格</option><option value="heroRight">右大左兩格</option><option value="heroLeftFourRight">左一大格右四小格</option><option value="heroRightFourLeft">右一大格左四小格</option><option value="heroTop">上大下兩格</option><option value="heroTopFourBottom">上大下四小格</option><option value="heroBottomFourTop">下大上四小格</option><option value="banner">滿版裝飾橫幅</option></select><p class="field-hint">建立後直接點擊任一格子，貼上已上傳圖片的 HTTPS 網址即可加入；圖片可在預覽中拖曳裁切並縮放。</p><div class="actions"><button class="secondary close" type="button">取消</button><button class="primary all-create-submit" id="saveCollageBtn" type="button">建立拼貼 ✧</button></div></div></div>
@@ -950,48 +967,107 @@ $('editCollageBanner').onclick=()=>{$('collageLayout').value=$('collageLayout').
 $('collageLayout').onchange=syncCollageLayoutFields;
 $('collageAddBtn').onclick=()=>{if(!isAdmin)return;closeHeaderMenus();const menu=$('addMenu'),open=menu.hidden;menu.hidden=!open;$('collageAddBtn').setAttribute('aria-expanded',String(open))};
 function closeHeaderMenus(){[['addMenu','collageAddBtn'],['sortMenu','collageOrderBtn']].forEach(([menuId,buttonId])=>{$(menuId).hidden=true;$(buttonId).setAttribute('aria-expanded','false')})}
-$('collageOrderBtn').onclick=()=>{if(!isAdmin)return;closeHeaderMenus();$('openGalleryLayoutBtn').innerHTML='<span class="add-menu-icon">▦</span>'+(active==='All'?'主頁作品牆圖片排版':'作品牆圖片排版');$('openHomeManageBtn').innerHTML='<span class="add-menu-icon">♡</span>'+(active==='All'?'管理主頁展示':'加入作品到主頁');const menu=$('sortMenu'),open=menu.hidden;menu.hidden=!open;$('collageOrderBtn').setAttribute('aria-expanded',String(open))};
+$('collageOrderBtn').onclick=()=>{if(!isAdmin)return;closeHeaderMenus();$('openGalleryLayoutBtn').innerHTML='<span class="add-menu-icon">▦</span>'+(active==='All'?'主頁作品牆排序':'標籤作品牆排序');$('openHomeManageBtn').innerHTML='<span class="add-menu-icon">♡</span>'+(active==='All'?'管理主頁展示':'標籤作品牆管理');const menu=$('sortMenu'),open=menu.hidden;menu.hidden=!open;$('collageOrderBtn').setAttribute('aria-expanded',String(open))};
 $('openHomeManageBtn').onclick=()=>{closeHeaderMenus();if(!isAdmin)return;openHomeManage()};
 $('openRegionSortMenuBtn').onclick=()=>{closeHeaderMenus();if(!isAdmin)return;renderCollageOrderList();show('collageOrderModal')};
 let galleryPreviewOrder=[];
 let galleryPreviewDragId=null,galleryPreviewTouchId=null,galleryPreviewTouchPointer=null,galleryPreviewTouchTimer=null,galleryPreviewTouchActive=false;
 
 let homeManageMode='remove',homeManageSelected=new Set();
+function categoryStyle(category){
+ const o=(theme.overrides||{})[category]||{};
+ return {bg:o.bg||theme.tag||'#e8f2eb',text:o.text||theme.tagText||'#668675',fontSize:o.fontSize,fontBold:o.fontBold,fontUnderline:o.fontUnderline};
+}
+function applyHomeCategoryStyle(el,category){
+ const style=categoryStyle(category);el.style.background=style.bg;el.style.color=style.text;
+ if(style.fontSize)el.style.fontSize=style.fontSize+'px';
+ if(style.fontBold)el.style.fontWeight='900';
+ if(style.fontUnderline)el.style.textDecoration='underline';
+}
+function makeHomeManageCard(w,selected,mode){
+ const card=document.createElement('button');card.type='button';card.className='home-manage-card'+(selected?' selected':'');card.setAttribute('aria-pressed',String(selected));
+ const img=document.createElement('img');img.src=w.url;img.alt=w.title||'創作作品';img.loading='lazy';img.draggable=false;
+ const info=document.createElement('span');info.className='home-manage-card-info';
+ const title=document.createElement('b');title.textContent=w.title||'未命名作品';
+ const category=document.createElement('small');category.className='home-manage-category';category.textContent=w.category||'Unsorted';applyHomeCategoryStyle(category,w.category);
+ const mark=document.createElement('span');mark.className='home-manage-check';mark.textContent=selected?'✓':(mode==='remove'?'−':'＋');
+ info.append(title,category);card.append(img,info,mark);
+ card.onclick=()=>{if(homeManageSelected.has(w.id))homeManageSelected.delete(w.id);else homeManageSelected.add(w.id);mode==='import'?renderHomeImportChoices():renderHomeManageChoices()};
+ return card;
+}
 function renderHomeManageChoices(){
  const root=$('homeManageGrid');root.replaceChildren();
- const candidates=homeManageMode==='remove'?homeWorkOrder.map(id=>works.find(w=>w.id===id)).filter(Boolean):works.filter(w=>w.category===active&&!homeWorkOrder.includes(w.id));
+ const candidates=homeManageMode==='remove'?homeWorkOrder.map(id=>works.find(w=>w.id===id)).filter(Boolean):works.filter(w=>w.category===active);
  $('homeManageEmpty').hidden=candidates.length>0;
- $('homeManageEmpty').textContent=homeManageMode==='remove'?'主頁目前沒有展示作品。':'這個標籤的作品都已經在主頁展示了。';
- candidates.forEach(w=>{
-  const card=document.createElement('button');card.type='button';card.className='home-manage-card'+(homeManageSelected.has(w.id)?' selected':'');card.setAttribute('aria-pressed',String(homeManageSelected.has(w.id)));
-  const img=document.createElement('img');img.src=w.url;img.alt=w.title||'創作作品';img.loading='lazy';img.draggable=false;
-  const info=document.createElement('span');info.className='home-manage-card-info';
-  const title=document.createElement('b');title.textContent=w.title||'未命名作品';
-  const category=document.createElement('small');category.textContent=w.category||'Unsorted';
-  const mark=document.createElement('span');mark.className='home-manage-check';mark.textContent=homeManageSelected.has(w.id)?'✓':'＋';
-  info.append(title,category);card.append(img,info,mark);
-  card.onclick=()=>{if(homeManageSelected.has(w.id))homeManageSelected.delete(w.id);else homeManageSelected.add(w.id);renderHomeManageChoices()};
-  root.append(card);
- });
+ $('homeManageEmpty').textContent=homeManageMode==='remove'?'主頁目前沒有展示作品。':'這個標籤目前沒有作品。';
+ candidates.forEach(w=>root.append(makeHomeManageCard(w,homeManageSelected.has(w.id),'remove')));
  $('homeManageCount').textContent='已選取 '+homeManageSelected.size+' 件';
  $('homeManageSaveBtn').disabled=homeManageSelected.size===0;
+ $('homeManageSelectAllBtn').textContent='全選';
+ $('homeManageSelectAllBtn').disabled=candidates.length===0;
+}
+function renderHomeImportChoices(){
+ const category=$('homeImportCategory').value,root=$('homeImportGrid');root.replaceChildren();
+ const style=categoryStyle(category);$('homeImportCategory').style.background=style.bg;$('homeImportCategory').style.color=style.text;
+ if(style.fontSize)$('homeImportCategory').style.fontSize=style.fontSize+'px';else $('homeImportCategory').style.removeProperty('font-size');
+ $('homeImportCategory').style.fontWeight=style.fontBold?'900':'';
+ $('homeImportCategory').style.textDecoration=style.fontUnderline?'underline':'none';
+ const candidates=works.filter(w=>w.category===category&&!homeWorkOrder.includes(w.id));
+ $('homeImportEmpty').hidden=candidates.length>0;$('homeImportEmpty').textContent=candidates.length?'':'這個標籤目前沒有可匯入的作品。';
+ candidates.forEach(w=>root.append(makeHomeManageCard(w,homeManageSelected.has(w.id),'import')));
+ $('homeImportCount').textContent='已選取 '+homeManageSelected.size+' 件';
+ $('homeImportSaveBtn').disabled=homeManageSelected.size===0;
+}
+function openHomeImportPanel(){
+ const select=$('homeImportCategory');select.innerHTML='';
+ categories.filter(category=>category!=='All').forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;const style=categoryStyle(category);option.style.background=style.bg;option.style.color=style.text;select.append(option)});
+ if(!select.options.length){$('homeImportEmpty').hidden=false;$('homeImportEmpty').textContent='目前沒有可匯入的標籤。'}
+ else{select.value=categories.find(category=>category!=='All'&&works.some(w=>w.category===category&&!homeWorkOrder.includes(w.id)))||categories.find(category=>category!=='All')||'';renderHomeImportChoices()}
+ $('homeImportPanel').hidden=false;$('homeManageLayout').classList.add('import-open');
+}
+function closeHomeImportPanel(){
+ $('homeImportPanel').hidden=true;$('homeManageLayout').classList.remove('import-open');homeManageSelected.clear();renderHomeManageChoices();
 }
 function openHomeManage(){
- homeManageMode=active==='All'?'remove':'add';homeManageSelected.clear();
- $('homeManageTitle').textContent=homeManageMode==='remove'?'管理主頁展示':'加入作品到主頁';
- $('homeManageHint').textContent=homeManageMode==='remove'?'選取作品後從主頁移除。作品仍會保留在原本的分類中。':'從「'+active+'」選取作品加入主頁展示；不會移動或複製作品。';
- $('homeManageSaveBtn').textContent=homeManageMode==='remove'?'從主頁移除':'加入主頁展示';
+ homeManageMode=active==='All'?'remove':'delete';homeManageSelected.clear();
+ $('homeManageTitle').textContent=homeManageMode==='remove'?'管理主頁展示':'標籤作品牆管理';
+ $('homeManageHint').textContent=homeManageMode==='remove'?'選取作品後從主頁移除；原標籤中的作品會完整保留。':'選取此標籤的作品，可批量永久刪除。刪除後無法從主頁重新匯入。';
+ $('homeManageSaveBtn').textContent=homeManageMode==='remove'?'從主頁移除':'永久刪除所選';
+ $('homeManageSaveBtn').classList.toggle('danger',homeManageMode==='delete');
+ $('homeImportPanel').hidden=true;$('homeManageLayout').classList.remove('import-open');
+ $('homeManageToolbar').id='homeManageToolbar';
+ $('homeManageToolbar').querySelector('#homeImportOpenBtn')?.remove();
+ if(homeManageMode==='remove'){
+  const importBtn=document.createElement('button');importBtn.type='button';importBtn.id='homeImportOpenBtn';importBtn.className='secondary';importBtn.textContent='＋ 匯入標籤作品';importBtn.onclick=openHomeImportPanel;
+  $('homeManageToolbar').append(importBtn);
+ }else $('homeManageToolbar').querySelector('#homeImportOpenBtn')?.remove();
  renderHomeManageChoices();show('homeManageModal');
 }
-$('homeManageSelectAllBtn').onclick=()=>{const candidates=homeManageMode==='remove'?homeWorkOrder:works.filter(w=>w.category===active&&!homeWorkOrder.includes(w.id)).map(w=>w.id);homeManageSelected=new Set(candidates);renderHomeManageChoices()};
+$('homeImportCategory').onchange=()=>{homeManageSelected.clear();renderHomeImportChoices()};
+$('homeImportCloseBtn').onclick=closeHomeImportPanel;
+$('homeImportSaveBtn').onclick=async()=>{
+ const ids=works.filter(w=>homeManageSelected.has(w.id)&&!homeWorkOrder.includes(w.id)).map(w=>w.id);if(!ids.length)return;
+ const btn=$('homeImportSaveBtn');btn.disabled=true;
+ try{const next=[...homeWorkOrder,...ids];await api('/api/works/home-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:next})});homeWorkOrder=next;homeManageSelected.clear();renderHomeManageChoices();renderHomeImportChoices();$('homeImportEmpty').textContent='這個標籤目前沒有可匯入的作品。';}
+ catch(error){alert('匯入主頁失敗：'+error.message)}
+ finally{btn.disabled=homeManageSelected.size===0}
+};
+$('homeManageSelectAllBtn').onclick=()=>{const candidates=homeManageMode==='remove'?homeWorkOrder.map(id=>works.find(w=>w.id===id)).filter(Boolean):works.filter(w=>w.category===active);homeManageSelected=new Set(candidates.map(w=>w.id));renderHomeManageChoices()};
 $('homeManageClearBtn').onclick=()=>{homeManageSelected.clear();renderHomeManageChoices()};
 $('homeManageCancelBtn').onclick=()=>closeOverlay($('homeManageModal'));
 $('homeManageSaveBtn').onclick=async()=>{
  if(!homeManageSelected.size)return;
  const btn=$('homeManageSaveBtn');btn.disabled=true;
- const next=homeManageMode==='remove'?homeWorkOrder.filter(id=>!homeManageSelected.has(id)):[...homeWorkOrder,...works.filter(w=>homeManageSelected.has(w.id)).map(w=>w.id)];
- try{await api('/api/works/home-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:next})});homeWorkOrder=next;homeManageSelected.clear();closeOverlay($('homeManageModal'));render()}
- catch(error){alert('主頁展示清單儲存失敗：'+error.message)}
+ try{
+  if(homeManageMode==='remove'){
+   const next=homeWorkOrder.filter(id=>!homeManageSelected.has(id));await api('/api/works/home-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:next})});homeWorkOrder=next;
+  }else{
+   if(!confirmDailyDelete('確定永久刪除選取的 '+homeManageSelected.size+' 件作品嗎？此操作無法復原。'))return;
+   for(const id of homeManageSelected)await api('/api/works?id='+encodeURIComponent(id),{method:'DELETE'});
+   await loadState();
+  }
+  homeManageSelected.clear();closeOverlay($('homeManageModal'));render();
+ }catch(error){alert((homeManageMode==='remove'?'主頁展示清單':'作品刪除')+'儲存失敗：'+error.message);if(homeManageMode==='delete')await loadState()}
  finally{btn.disabled=homeManageSelected.size===0}
 };
 
@@ -1017,7 +1093,7 @@ function moveGalleryPreviewItem(moving,target,after){
  layoutGalleryMasonry($('galleryOrderPreview'));
  return true;
 }
-function openGalleryLayoutSettings(){const isAll=active==='All',override=(theme.overrides||{})[active]||{};$('galleryLayoutTitle').textContent=isAll?'主頁作品牆圖片排版':'作品牆圖片排版';$('galleryLayoutHint').textContent=isAll?'這裡調整主頁「All」作品牆的顯示方式。':'這裡只調整「'+active+'」標籤的作品牆，不會影響其他標籤。';const mode=$('newGalleryLayoutMode');mode.innerHTML='<option value="grid">並排圖片</option><option value="full">單張滿版</option>';mode.value=isAll?(theme.galleryMode||'grid'):(override.galleryMode==='full'?'full':'grid');$('newGalleryLayoutColumns').value=String(isAll?(theme.galleryColumns||3):(override.galleryColumns||theme.galleryColumns||3));$('newGalleryLayoutColumnsField').style.display=mode.value==='grid'?'block':'none';galleryPreviewOrder=works.filter(w=>isAll||w.category===active).map(w=>w.id);renderGalleryOrderPreview();syncGalleryPreviewLayout();show('galleryLayoutModal');requestAnimationFrame(()=>layoutGalleryMasonry($('galleryOrderPreview')))}
+function openGalleryLayoutSettings(){const isAll=active==='All',override=(theme.overrides||{})[active]||{};$('galleryLayoutTitle').textContent=isAll?'主頁作品牆排序':'標籤作品牆排序';$('galleryLayoutHint').textContent=isAll?'這裡調整主頁「All」作品牆的顯示方式。':'這裡只調整「'+active+'」標籤的作品牆，不會影響其他標籤。';const mode=$('newGalleryLayoutMode');mode.innerHTML='<option value="grid">並排圖片</option><option value="full">單張滿版</option>';mode.value=isAll?(theme.galleryMode||'grid'):(override.galleryMode==='full'?'full':'grid');$('newGalleryLayoutColumns').value=String(isAll?(theme.galleryColumns||3):(override.galleryColumns||theme.galleryColumns||3));$('newGalleryLayoutColumnsField').style.display=mode.value==='grid'?'block':'none';galleryPreviewOrder=works.filter(w=>isAll||w.category===active).map(w=>w.id);renderGalleryOrderPreview();syncGalleryPreviewLayout();show('galleryLayoutModal');requestAnimationFrame(()=>layoutGalleryMasonry($('galleryOrderPreview')))}
 $('openGalleryLayoutBtn').onclick=()=>{closeHeaderMenus();if(!isAdmin)return;openGalleryLayoutSettings()};
 $('newGalleryLayoutMode').onchange=()=>{$('newGalleryLayoutColumnsField').style.display=$('newGalleryLayoutMode').value==='grid'?'block':'none';syncGalleryPreviewLayout()};$('newGalleryLayoutColumns').onchange=syncGalleryPreviewLayout;
 $('galleryOrderPreview').addEventListener('dragstart',e=>{const item=e.target.closest('.gallery-order-thumb');if(!item)return;galleryPreviewDragId=item.dataset.workId;item.classList.add('is-dragging');if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',galleryPreviewDragId)}});
