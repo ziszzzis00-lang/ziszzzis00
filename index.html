@@ -1028,7 +1028,7 @@ document.querySelectorAll('[data-all-layout]').forEach(button=>button.onclick=()
 $('allDirectionToggle').onclick=()=>{if(allCreateRatio!=='1 / 1'&&!allCreateBanner){allCreateLandscape=!allCreateLandscape;syncAllCreateButtons()}};
 $('allBannerChoice').onclick=()=>{allCreateBanner=!allCreateBanner;if(allCreateBanner)allCreateLandscape=false;syncAllCreateButtons()};
 $('saveAllCollageCreateBtn').onclick=async()=>{
- const name=$('allNewCollageName').value.trim();if(!name){$('allNewCollageName').focus();return}
+ const name=$('allNewCollageName').value.trim();
  const region={id:crypto.randomUUID(),category:'All',name,description:$('allNewCollageDescription').value.trim(),credits:$('allNewCollageCredits').value.trim(),ratio:allRatioValue(),layout:allCreateBanner?'banner':allCreateLayout,items:[]};
  collages.push(region);allCollageOrder=[region.id,...allCollageOrder.filter(id=>id!==region.id)];
  const button=$('saveAllCollageCreateBtn');button.disabled=true;
