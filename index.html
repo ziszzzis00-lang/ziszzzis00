@@ -914,8 +914,8 @@ function renderAllCollageImportPreview(){
   $('allCollagePreviewInfo').textContent='已加入 All 的區域會自動排除，不會重複加入。';return;
  }
  if(!available.length){
-  const placeholder=document.createElement('div');placeholder.className='all-collage-preview-placeholder';placeholder.textContent='這個標籤目前沒有可調入的區域。';root.append(placeholder);
-  $('allCollagePreviewInfo').textContent='此標籤的區域都已加入 All，或目前尚未建立區域。';return;
+  const placeholder=document.createElement('div');placeholder.className='all-collage-preview-placeholder';placeholder.textContent='目前沒有區域可供預覽 ✧';root.append(placeholder);
+  $('allCollagePreviewInfo').textContent='已加入 All 的區域會自動略過；建立新區域後即可在此選取。';return;
  }
  const list=document.createElement('div');list.className='all-collage-import-choice-list';
  available.forEach(region=>{
