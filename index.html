@@ -674,6 +674,32 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .email-setup-send{justify-content:flex-start;margin:8px 0!important}
 .email-verify-panel .field{margin:12px 0}
 @media(max-width:480px){.email-verify-panel{padding:14px}.email-verified-card{gap:9px;padding:11px 9px}.email-verified-lock{font-size:8px;padding:4px 6px}}
+
+/* Modern, softer layout for the Add Work dialog only. */
+#uploadModal .dialog{width:min(560px,100%);max-height:min(92vh,900px);padding:26px 27px 22px;border:1px solid rgba(239,224,231,.9);border-radius:26px;background:linear-gradient(155deg,#fffdfc 0%,#fff9fb 58%,#faf7ff 100%);box-shadow:0 28px 90px rgba(61,37,52,.22)}
+#uploadModal .dialog h2{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 21px;padding:0 0 16px;border-bottom:1px solid rgba(230,215,224,.8);font-size:25px;letter-spacing:.1px;color:#6f5966}
+#uploadModal .dialog h2:after{content:"CREATE SOMETHING LOVELY";display:block;margin-left:auto;color:#b49eaa;font:600 8px/1.4 Arial,sans-serif;letter-spacing:1.5px;white-space:nowrap}
+#uploadModal .dialog>.field:first-of-type{margin-top:0}
+#uploadModal .dialog .field{margin:15px 0}
+#uploadModal .dialog .field>span,#uploadModal .dialog .all-create-label{font-size:11px;font-weight:650;letter-spacing:.35px;color:#927b88}
+#uploadModal .dialog .field input:not([type=range]),#uploadModal .dialog .field select{min-height:43px;padding:11px 13px;border:1px solid #eadfe5;border-radius:13px;background:rgba(255,255,255,.88);color:#66545e;box-shadow:0 2px 7px rgba(103,73,89,.025);transition:border-color .18s,box-shadow .18s}
+#uploadModal .dialog .field input:focus,#uploadModal .dialog .field select:focus{outline:none;border-color:#c7a9ba;box-shadow:0 0 0 3px rgba(199,169,186,.17)}
+#uploadModal .dialog .field-hint{margin:-7px 0 14px;padding:10px 12px;border-radius:11px;background:rgba(245,238,243,.72);color:#9b8791;font-size:10px;line-height:1.65}
+#uploadModal .work-image-editor{margin:14px 0 18px;padding:15px;border:1px solid rgba(226,211,222,.88);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(247,241,247,.8));box-shadow:inset 0 1px rgba(255,255,255,.8)}
+#uploadModal .work-image-editor .avatar-editor-hint{color:#9a8290;font-size:10px}
+#uploadModal .optional-fields{margin:15px 0;padding:12px 14px;border:1px solid #eee3e9;border-radius:14px;background:rgba(255,255,255,.58)}
+#uploadModal .optional-fields summary{color:#8c7481;font-size:11px;font-weight:600;cursor:pointer}
+#uploadModal .optional-fields-body{padding-top:8px}
+#uploadModal .work-choice-group{margin:17px 0 10px;padding:14px;border:1px solid #eee4ed;border-radius:16px;background:rgba(250,247,252,.78)}
+#uploadModal .work-choice-group .all-create-label{margin:0 0 10px}
+#uploadModal .work-ratio-row{grid-template-columns:minmax(0,1fr) 108px;gap:8px}
+#uploadModal .work-ratio-buttons{gap:6px}
+#uploadModal .work-ratio-buttons .all-choice{min-height:40px;border-radius:11px}
+#uploadModal .work-direction-toggle{border-radius:12px}
+#uploadModal .dialog>.actions:last-child{position:sticky;bottom:-22px;margin:19px -27px -22px;padding:15px 27px 18px;border-top:1px solid rgba(230,215,224,.8);background:rgba(255,251,252,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#uploadModal #saveWork{min-width:132px;padding:11px 19px;border-radius:24px;box-shadow:0 5px 14px rgba(174,133,155,.2);font-weight:650}
+#uploadModal .dialog .secondary{border-color:#e8dce3;background:rgba(255,255,255,.9)}
+@media(max-width:520px){#uploadModal .dialog{width:100%;max-height:94vh;padding:21px 17px 18px;border-radius:22px}#uploadModal .dialog h2{font-size:23px}#uploadModal .dialog h2:after{font-size:7px;letter-spacing:1px}#uploadModal .dialog>.actions:last-child{bottom:-18px;margin:18px -17px -18px;padding:13px 17px 15px}#uploadModal .work-ratio-row{grid-template-columns:minmax(0,1fr) 94px}#uploadModal .work-ratio-buttons{gap:4px}#uploadModal .work-ratio-buttons .all-choice{padding:7px 4px;font-size:10px}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
