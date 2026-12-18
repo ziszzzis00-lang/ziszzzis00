@@ -707,6 +707,138 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 #uploadModal #saveWork{min-width:132px;padding:11px 19px;border-radius:24px;box-shadow:0 5px 14px rgba(174,133,155,.2);font-weight:650}
 #uploadModal .dialog .secondary{border-color:#e8dce3;background:rgba(255,255,255,.9)}
 @media(max-width:520px){#uploadModal .dialog{width:100%;max-height:94vh;padding:21px 17px 18px;border-radius:22px}#uploadModal .dialog h2{font-size:23px}#uploadModal .dialog h2:after{font-size:7px;letter-spacing:1px}#uploadModal .dialog>.actions:last-child{bottom:-18px;margin:18px -17px -18px;padding:13px 17px 15px}#uploadModal .work-ratio-row{grid-template-columns:minmax(0,1fr) 94px}#uploadModal .work-ratio-buttons{gap:4px}#uploadModal .work-ratio-buttons .all-choice{padding:7px 4px;font-size:10px}}
+
+/* All 區域新增：入口視窗版面整理 */
+.collage-picker-dialog{
+  width:min(1160px,calc(100vw - 48px));
+  max-width:1160px;
+  padding:clamp(20px,3vw,30px);
+  border:1px solid rgba(255,255,255,.82);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(250,246,248,.96));
+  box-shadow:0 22px 65px rgba(72,48,62,.16);
+}
+.collage-picker-dialog>h2{
+  margin:0 0 22px;
+  padding-bottom:15px;
+  border-bottom:1px solid rgba(176,148,161,.18);
+  font-size:clamp(19px,2vw,23px);
+  letter-spacing:.4px;
+}
+.all-collage-picker-layout{
+  grid-template-columns:minmax(0,1fr) minmax(360px,.92fr);
+  gap:20px;
+}
+.all-collage-picker-controls{
+  display:grid;
+  gap:14px;
+}
+.all-collage-create-section,
+.all-collage-import-section{
+  padding:17px 18px;
+  border:1px solid rgba(190,165,177,.2);
+  border-radius:17px;
+  background:rgba(255,255,255,.64);
+  box-shadow:0 5px 18px rgba(93,69,81,.035);
+}
+.all-collage-section-title{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#796671;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.45px;
+}
+.all-collage-section-title::first-letter{color:#c58da4}
+.all-collage-create-section .field-hint,
+.all-collage-import-section>.field-hint{
+  margin:8px 0 13px;
+  line-height:1.75;
+}
+.all-collage-create-button{
+  min-height:44px;
+  margin-top:0;
+  border-radius:13px;
+  box-shadow:0 5px 14px rgba(177,119,146,.13);
+}
+.all-collage-section-divider{display:none}
+.all-collage-import-section .field{margin:13px 0 8px}
+.all-collage-import-section .field>span{
+  display:block;
+  margin-bottom:9px;
+  color:#887681;
+  font-size:11px;
+  font-weight:650;
+}
+.all-category-button-list{
+  grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+  gap:8px;
+  max-height:220px;
+  padding:3px 3px 5px;
+}
+.all-category-chip{
+  min-height:39px;
+  border-radius:11px;
+  background:rgba(255,255,255,.76);
+  font-size:11px;
+}
+.all-collage-import-hint{margin-top:10px}
+.all-collage-preview-panel{
+  position:sticky;
+  top:0;
+  padding:17px;
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:19px;
+  background:linear-gradient(155deg,rgba(255,255,255,.78),rgba(247,241,245,.62));
+  box-shadow:0 10px 28px rgba(103,82,95,.065);
+}
+.all-collage-preview-heading{
+  margin-bottom:14px;
+  padding-bottom:11px;
+  border-bottom:1px solid rgba(176,148,161,.16);
+  font-size:13px;
+}
+.all-collage-preview-heading small{
+  padding:5px 9px;
+  border-radius:20px;
+  background:rgba(255,255,255,.72);
+}
+.all-collage-preview-content{min-height:250px}
+.all-collage-preview-placeholder{
+  min-height:250px;
+  border-color:rgba(198,169,183,.55);
+  background:rgba(255,255,255,.34);
+}
+.all-collage-preview-info{
+  margin-top:13px;
+  padding:10px 11px;
+  border-radius:11px;
+  background:rgba(255,255,255,.48);
+  line-height:1.7;
+}
+.collage-picker-dialog>.actions{
+  margin-top:20px;
+  padding-top:15px;
+  border-top:1px solid rgba(176,148,161,.16);
+}
+.collage-picker-dialog>.actions button{min-height:40px;border-radius:12px}
+@media(max-width:760px){
+  .collage-picker-dialog{
+    width:calc(100vw - 24px);
+    max-height:calc(100dvh - 24px);
+    padding:18px 14px;
+    border-radius:19px;
+  }
+  .collage-picker-dialog>h2{margin-bottom:15px;padding-bottom:12px}
+  .all-collage-picker-layout{grid-template-columns:minmax(0,1fr);gap:13px}
+  .all-collage-picker-controls{gap:11px}
+  .all-collage-create-section,.all-collage-import-section{padding:14px}
+  .all-collage-preview-panel{position:static;order:2;padding:14px}
+  .all-collage-preview-content,.all-collage-preview-placeholder{min-height:170px}
+  .all-collage-preview-content .collage-order-preview-canvas{max-height:300px}
+}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
