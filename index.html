@@ -799,7 +799,7 @@ function syncEditCollageButtons(){
 function openCollageEditor(region=null,category=active){
  clearCollageFramePreview();editingCollageId=region?.id||null;collageCreateCategory=region?.category||category;editingCollageOriginal=region?JSON.parse(JSON.stringify(region)):null;editingCollageDraft=region?JSON.parse(JSON.stringify(region)):null;
  $('collageModalTitle').textContent=region?'Edit collage ✧':'新增區域';
- $('collageName').value=region?.name||'';
+ $('collageName').value=region?.name==='Little collage ✧'?'':(region?.name||'');
  $('collageDescription').value=region?.description||'';$('collageCredits').value=region?.credits||'';
  $('collageRatio').value=region?.ratio==='16 / 2'?'4 / 5':(region?.ratio||'4 / 5');editCollagePreviousRatio=$('collageRatio').value;
  $('collageLayout').value=region?.layout||'equal4';$('collageHideFrame').checked=region?.hideFrame===true;const bgMode=['tag','custom'].includes(region?.bgMode)?region.bgMode:'white';$('collageBgTag').checked=bgMode==='tag';$('collageBgCustom').checked=bgMode==='custom';$('collageBgColor').value=/^#[0-9a-f]{6}$/i.test(region?.bgColor||'')?region.bgColor:textWorkspaceTagColor(region?.category||collageCreateCategory);$('collageBgCustomField').classList.toggle('is-visible',bgMode==='custom');syncCollageLayoutFields();syncEditCollageButtons();$('collageModal').querySelectorAll('.optional-fields').forEach(section=>section.open=false);
@@ -840,7 +840,7 @@ function renderCollageOrderList(){
   const row=document.createElement('div');row.className='collage-order-item';row.dataset.regionId=region.id;
   const preview=createCollageOrderPreview(region);
   const info=document.createElement('div');info.className='collage-order-info';
-  const badge=document.createElement('span');badge.className='collage-order-banner-badge';const name=document.createElement('span');name.className='collage-order-custom-title';name.textContent=region.name||(region.layout==='textWorkspace'?'未命名文字卡片':'Little collage ✧');if(region.layout==='banner'){badge.textContent='16:2'}else if(region.layout==='textWorkspace'){badge.textContent='文字卡片'}else{badge.textContent='圖片區域'}info.append(name,badge);
+  const badge=document.createElement('span');badge.className='collage-order-banner-badge';const name=document.createElement('span');name.className='collage-order-custom-title';name.textContent=region.name==='Little collage ✧'?'':(region.name||(region.layout==='textWorkspace'?'未命名文字卡片':''));if(region.layout==='banner'){badge.textContent='16:2'}else if(region.layout==='textWorkspace'){badge.textContent='文字卡片'}else{badge.textContent='圖片區域'}info.append(name,badge);
   row.append(preview,info);
   const up=document.createElement('button');up.type='button';up.className='collage-order-move';up.textContent='↑';up.title='往上移';up.disabled=index===0;
   const down=document.createElement('button');down.type='button';down.className='collage-order-move';down.textContent='↓';down.title='往下移';down.disabled=index===list.length-1;
@@ -948,7 +948,7 @@ function populateAllCollageRegionOptions(){
  const category=$('allCollageSourceCategory').value,select=$('allCollageSourceRegion');select.innerHTML='';
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='請選擇區域…';select.append(placeholder);
  const available=collages.filter(region=>region.category===category&&!allCollageOrder.includes(region.id));
- available.forEach(region=>{const option=document.createElement('option');option.value=region.id;option.textContent=region.name||'Little collage ✧';select.append(option)});
+ available.forEach(region=>{const option=document.createElement('option');option.value=region.id;option.textContent=region.name==='Little collage ✧'?'':(region.name||'未命名區域');select.append(option)});
  select.value='';allCollageSelectedRegionIds=new Set();$('addSelectedCollageToAllBtn').disabled=true;
  $('allCollageImportHint').textContent='已加入 All 的區域會自動排除，不會重複加入。';
  renderAllCollageImportPreview();
@@ -1418,7 +1418,7 @@ function renderCollages(){
   if(region.layout==='textWorkspace'){renderTextWorkspaceRegion(root,region);return;}
   const article=document.createElement('article');article.className='collage-region'+(region.layout==='banner'?' collage-region-banner':'')+(!isAdmin&&region.hideFrame===true?' collage-region-no-frame':'')+(isAdmin&&region.hideFrame===true?' collage-region-admin-transparent':'');const articleBg=region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.bgColor||'')?region.bgColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#ffffff');if(region.hideFrame!==true){article.style.background=articleBg;article.style.borderColor=articleBg;}article.dataset.regionId=region.id;article.draggable=!!isAdmin;
   const head=document.createElement('div');head.className='collage-region-head';
-  const title=document.createElement('div');title.className='collage-region-title';if(region.name){const regionName=document.createElement('span');regionName.textContent=region.name;title.append(regionName)}appendInlineAnnotations(title,region.description,region.credits);if(region.layout!=='banner')head.append(title);
+  const title=document.createElement('div');title.className='collage-region-title';const displayRegionName=region.name==='Little collage ✧'?'':(region.name||'');if(displayRegionName){const regionName=document.createElement('span');regionName.textContent=displayRegionName;title.append(regionName)}appendInlineAnnotations(title,region.description,region.credits);if(region.layout!=='banner')head.append(title);
   if(isAdmin){
    const actions=document.createElement('div');actions.className='collage-region-actions';
    const edit=document.createElement('button');edit.type='button';edit.textContent='版面設定';edit.onclick=()=>openCollageEditor(region);
