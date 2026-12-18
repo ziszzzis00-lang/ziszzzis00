@@ -1281,7 +1281,12 @@ $('homeManageSaveBtn').onclick=async()=>{
    for(const id of homeManageSelected)await api('/api/works?id='+encodeURIComponent(id),{method:'DELETE'});
    await loadState();
   }
-  homeManageSelected.clear();closeOverlay($('homeManageModal'));render();
+  homeManageSelected.clear();
+  if(homeManageMode==='remove'){
+   render();renderHomeManageChoices();renderHomeImportChoices();
+  }else{
+   closeOverlay($('homeManageModal'));render();
+  }
  }catch(error){alert((homeManageMode==='remove'?'主頁展示清單':'作品刪除')+'儲存失敗：'+error.message);if(homeManageMode==='delete'){await loadState();homeManageSelected.clear();renderHomeManageChoices()}}
  finally{btn.disabled=homeManageSelected.size===0}
 };
