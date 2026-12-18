@@ -302,6 +302,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
  .collage-region-banner .collage-cell{border:0;border-radius:0}
  .collage-canvas.layout-banner{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .collage-region-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:22px;margin:0 2px 11px}
+ .collage-region-head.is-empty{min-height:0;margin:0}
 .collage-region-title{font:600 15px 'Klee One',sans-serif;color:var(--ink)}
 /* Non-banner collage controls live in a sibling row, fully outside the glass panel. */
 .collage-region-shell{display:flex;flex-direction:column;gap:8px;min-width:0;width:100%}
@@ -1459,7 +1460,7 @@ function renderCollages(){
   const shell=document.createElement('div');shell.className='collage-region-shell';
   const article=document.createElement('article');article.className='collage-region'+(region.bgMode!=='custom'&&region.bgMode!=='tag'?' collage-region-default-white':' collage-region-tinted-glass')+(region.layout==='banner'?' collage-region-banner':'')+(!isAdmin&&region.hideFrame===true?' collage-region-no-frame':'')+(isAdmin&&region.hideFrame===true?' collage-region-admin-transparent':'');const articleBg=region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.bgColor||'')?region.bgColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#ffffff');if(region.bgMode==='custom'||region.bgMode==='tag')article.style.setProperty('--collage-glass-tint',articleBg);const frameColor=region.hideFrame===true?'#ffffff':(region.bgMode==='custom'||region.bgMode==='tag'?'#ffffff':'#999999');article.style.setProperty('--collage-frame-color',frameColor);if(region.hideFrame!==true){article.style.background=articleBg;article.style.borderColor=articleBg;}article.dataset.regionId=region.id;article.draggable=!!isAdmin;
   const head=document.createElement('div');head.className='collage-region-head';
-  const title=document.createElement('div');title.className='collage-region-title';const displayRegionName=region.name==='Little collage ✧'?'':(region.name||'');if(displayRegionName){const regionName=document.createElement('span');regionName.textContent=displayRegionName;title.append(regionName)}appendInlineAnnotations(title,region.description,region.credits);if(region.layout!=='banner'){head.append(title)}
+  const title=document.createElement('div');title.className='collage-region-title';const displayRegionName=region.name==='Little collage ✧'?'':(region.name||'');if(displayRegionName){const regionName=document.createElement('span');regionName.textContent=displayRegionName;title.append(regionName)}appendInlineAnnotations(title,region.description,region.credits);if(!title.childNodes.length)head.classList.add('is-empty');if(region.layout!=='banner'){head.append(title)}
   if(isAdmin){
    const actions=document.createElement('div');actions.className='collage-region-actions';
    const edit=document.createElement('button');edit.type='button';edit.textContent='版面設定';edit.onclick=()=>openCollageEditor(region);
