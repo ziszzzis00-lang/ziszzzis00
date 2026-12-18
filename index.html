@@ -1428,8 +1428,9 @@ function renderCollages(){
   }
   const canvas=document.createElement('div');canvas.className='collage-canvas layout-'+(region.layout||'equal4');canvas.style.setProperty('--collage-ratio',region.ratio||'4 / 5');const regionBg=region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.bgColor||'')?region.bgColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#ffffff');if(region.hideFrame!==true)canvas.style.background=regionBg;canvas.dataset.regionId=region.id;
   const items=Array.isArray(region.items)?region.items:[];const count=Math.max(slotCount(region.layout),items.length);
+  const hasVisibleImages=items.some(entry=>!!collageImageInfo(entry));if(!isAdmin&&!hasVisibleImages)return;
   for(let i=0;i<count;i++){
-   const item=collageImageInfo(items[i]);
+   const item=collageImageInfo(items[i]);if(!isAdmin&&!item)continue;
    const cell=document.createElement('div');cell.className='collage-cell'+(item?' is-filled':' is-empty');cell.dataset.regionId=region.id;cell.dataset.slot=String(i);cell.draggable=!!(isAdmin&&item?.legacyId);if(!item&&region.hideFrame!==true){cell.style.background=regionBg;cell.style.borderColor=frameColor;}
    if(item){
     const img=document.createElement('img');img.alt='拼貼圖片';img.loading=prioritizedCollageImages<1?'eager':'lazy';img.decoding='async';if(prioritizedCollageImages<1)img.fetchPriority='high';prioritizedCollageImages++;img.style.filter=imageFilterCss(item.filter,item.color);monitorImageLoad(img,cell);img.src=item.url;cell.append(img);
