@@ -672,6 +672,7 @@ let postCountValidationRun=0;
 function updatePostCountFromImages(urls){
  const run=++postCountValidationRun;
  const unique=[...new Set(urls.filter(url=>typeof url==='string'&&url.trim()).map(url=>url.trim()))];
+ if($('postCount'))$('postCount').textContent=unique.length;
  Promise.all(unique.map(url=>{
   if(postImageValidationCache.has(url))return true;
   return new Promise(resolve=>{
@@ -932,7 +933,8 @@ async function removeCollageFromOrder(regionId){
  if(isAll){allCollageOrder=allCollageOrder.filter(id=>id!==regionId)}
  else{collages=collages.filter(item=>item.id!==regionId);allCollageOrder=allCollageOrder.filter(id=>id!==regionId);Object.keys(categoryCollageOrder).forEach(category=>categoryCollageOrder[category]=(categoryCollageOrder[category]||[]).filter(id=>id!==regionId))}
  renderCollageOrderList();
- try{await saveCollages();render()}
+ if(!isAll)render();
+ try{await saveCollages();if(isAll)render()}
  catch(error){collages=previousCollages;allCollageOrder=previousAll;categoryCollageOrder=previousCategories;renderCollageOrderList();alert((isAll?'從 All 移除':'刪除區域')+'失敗：'+error.message)}
 }
 async function moveCollageRegion(index,direction){
@@ -1461,7 +1463,7 @@ function renderCollages(){
   if(isAdmin){
    const actions=document.createElement('div');actions.className='collage-region-actions';
    const edit=document.createElement('button');edit.type='button';edit.textContent='版面設定';edit.onclick=()=>openCollageEditor(region);
-   if(active==='All'){const remove=document.createElement('button');remove.type='button';remove.textContent='從 All 移除';remove.onclick=async()=>{const previous=[...allCollageOrder];allCollageOrder=allCollageOrder.filter(id=>id!==region.id);try{await saveCollages();render()}catch(e){allCollageOrder=previous;alert('移除失敗：'+e.message)}};actions.append(edit,remove)}else{const del=document.createElement('button');del.type='button';del.textContent='刪除區域';del.onclick=async()=>{if(!confirmDailyDelete('確定刪除這個拼貼區域嗎？原本作品牆的圖片與排序不會受到影響。'))return;const previous=[...collages],previousOrder=[...allCollageOrder],previousCategoryOrders={...categoryCollageOrder};collages=collages.filter(x=>x.id!==region.id);allCollageOrder=allCollageOrder.filter(id=>id!==region.id);Object.keys(categoryCollageOrder).forEach(cat=>categoryCollageOrder[cat]=(categoryCollageOrder[cat]||[]).filter(id=>id!==region.id));try{await saveCollages();render()}catch(e){collages=previous;allCollageOrder=previousOrder;categoryCollageOrder=previousCategoryOrders;alert('刪除失敗：'+e.message)}};actions.append(edit,del)}
+   if(active==='All'){const remove=document.createElement('button');remove.type='button';remove.textContent='從 All 移除';remove.onclick=async()=>{const previous=[...allCollageOrder];allCollageOrder=allCollageOrder.filter(id=>id!==region.id);try{await saveCollages();render()}catch(e){allCollageOrder=previous;alert('移除失敗：'+e.message)}};actions.append(edit,remove)}else{const del=document.createElement('button');del.type='button';del.textContent='刪除區域';del.onclick=async()=>{if(!confirmDailyDelete('確定刪除這個拼貼區域嗎？原本作品牆的圖片與排序不會受到影響。'))return;const previous=[...collages],previousOrder=[...allCollageOrder],previousCategoryOrders={...categoryCollageOrder};collages=collages.filter(x=>x.id!==region.id);allCollageOrder=allCollageOrder.filter(id=>id!==region.id);Object.keys(categoryCollageOrder).forEach(cat=>categoryCollageOrder[cat]=(categoryCollageOrder[cat]||[]).filter(id=>id!==region.id));render();try{await saveCollages()}catch(e){collages=previous;allCollageOrder=previousOrder;categoryCollageOrder=previousCategoryOrders;render();alert('刪除失敗：'+e.message)}};actions.append(edit,del)}
    if(region.layout==='banner')head.append(actions);else shell.append(actions);
   }
   const canvas=document.createElement('div');canvas.className='collage-canvas layout-'+(region.layout||'equal4');canvas.style.setProperty('--collage-ratio',region.ratio||'4 / 5');const regionBg=region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.bgColor||'')?region.bgColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#ffffff');if(region.hideFrame!==true)canvas.style.background=regionBg;canvas.dataset.regionId=region.id;
@@ -1471,7 +1473,7 @@ function renderCollages(){
    const cell=document.createElement('div');cell.className='collage-cell'+(item?' is-filled':' is-empty');cell.dataset.regionId=region.id;cell.dataset.slot=String(i);cell.draggable=!!(isAdmin&&item?.legacyId);if(!item&&region.hideFrame!==true){cell.style.background=regionBg;cell.style.borderColor=frameColor;}
    if(item){
     const img=document.createElement('img');img.alt='拼貼圖片';img.loading=prioritizedCollageImages<1?'eager':'lazy';img.decoding='async';if(prioritizedCollageImages<1)img.fetchPriority='high';prioritizedCollageImages++;img.style.filter=imageFilterCss(item.filter,item.color);monitorImageLoad(img,cell);img.src=item.url;cell.append(img);
-    if(isAdmin){const remove=document.createElement('button');remove.className='collage-remove';remove.type='button';remove.textContent='×';remove.title='從拼貼移除';remove.onclick=async e=>{e.stopPropagation();region.items=items.filter((entry,index)=>index!==i);await saveCollages();render()};cell.append(remove)}
+    if(isAdmin){const remove=document.createElement('button');remove.className='collage-remove';remove.type='button';remove.textContent='×';remove.title='從拼貼移除';remove.onclick=async e=>{e.stopPropagation();const previousItems=region.items;region.items=items.filter((entry,index)=>index!==i);render();try{await saveCollages()}catch(error){region.items=previousItems;render();alert('移除拼貼圖片失敗：'+error.message)}};cell.append(remove)}
    }
    if(item){
     cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label','點擊查看大圖');
