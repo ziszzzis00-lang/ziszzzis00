@@ -1102,6 +1102,13 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 }
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 
+
+<style>
+/* Mobile tag rail: lift the entire tag area without changing tag order. */
+@media(max-width:700px){
+  .tag-rail{transform:translateY(-10px)!important;}
+}
+</style>
 </head>
 <body><main class="page">
 <header class="top"><div class="brand brand-only-signature"><small class="brand-signature">love · hope · faith <em>✧</em></small></div><div class="top-actions"><div class="topnote">A LITTLE SPACE FOR MY ART ✿</div><button class="contact-link" id="contactBtn" type="button" aria-label="工作聯絡" title="工作聯絡"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 7 5.5L19 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>工作聯絡</span></button><details class="admin-tools" id="adminTools"><summary class="edit-mode">✿ 管理工具 <span aria-hidden="true">⌄</span></summary><div class="admin-tools-panel"><button class="edit editing-only" id="themeBtn" type="button">✿ 主頁配色</button><button class="edit-mode editing-only" id="securityBtn" type="button">✿ 安全設定</button><button class="edit-mode editing-only" id="statsDashboardBtn" type="button">✧ 後台數據瀏覽</button></div></details><button class="edit-mode preview-mode-btn" id="visitorPreviewBtn" type="button" aria-pressed="false">◉ 訪客預覽</button><button class="edit-mode" id="editModeBtn" type="button">✿ 管理員登入</button><button class="edit-mode editing-only" id="logoutBtn" type="button">登出</button></div></header>
