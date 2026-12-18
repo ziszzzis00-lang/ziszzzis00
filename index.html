@@ -904,11 +904,15 @@ async function moveCollageRegion(index,direction){
  try{await saveCollages();render()}catch(error){categoryCollageOrder=previous;renderCollageOrderList();alert('區域排序儲存失敗：'+error.message)}
 }
 
+let allCollageSelectedRegionIds=new Set();
 function renderAllCollageImportPreview(){
- const category=$('allCollageSourceCategory').value,selectedId=$('allCollageSourceRegion').value,root=$('allCollagePreviewContent');
+ const category=$('allCollageSourceCategory').value,root=$('allCollagePreviewContent');
  root.replaceChildren();
  const available=collages.filter(region=>region.category===category&&!allCollageOrder.includes(region.id));
+ allCollageSelectedRegionIds=new Set([...allCollageSelectedRegionIds].filter(id=>available.some(region=>region.id===id)));
+ $('allCollageSourceRegion').value=[...allCollageSelectedRegionIds][0]||'';
  $('allCollagePreviewCategory').textContent=category?(available.length+' 個可調入區域'):'尚未選擇標籤';
+ $('addSelectedCollageToAllBtn').disabled=allCollageSelectedRegionIds.size===0;
  if(!category){
   const placeholder=document.createElement('div');placeholder.className='all-collage-preview-placeholder';placeholder.textContent='先選擇左側來源標籤，即可瀏覽可調入的區域 ✧';root.append(placeholder);
   $('allCollagePreviewInfo').textContent='已加入 All 的區域會自動排除，不會重複加入。';return;
@@ -919,24 +923,29 @@ function renderAllCollageImportPreview(){
  }
  const list=document.createElement('div');list.className='all-collage-import-choice-list';
  available.forEach(region=>{
-  const choice=document.createElement('button');choice.type='button';choice.className='all-collage-import-choice'+(region.id===selectedId?' is-selected':'');choice.setAttribute('aria-pressed',String(region.id===selectedId));
+  const selected=allCollageSelectedRegionIds.has(region.id);
+  const choice=document.createElement('button');choice.type='button';choice.className='all-collage-import-choice'+(selected?' is-selected':'');choice.setAttribute('aria-pressed',String(selected));
   const preview=createCollageOrderPreview(region);preview.classList.add('all-collage-import-choice-preview');
-  choice.setAttribute('aria-label','選取區域：'+(region.name||'未命名區域'));
+  choice.setAttribute('aria-label',(selected?'取消選取區域：':'選取區域：')+(region.name||'未命名區域'));
   choice.append(preview);
-  choice.onclick=()=>{$('allCollageSourceRegion').value=$('allCollageSourceRegion').value===region.id?'':region.id;$('addSelectedCollageToAllBtn').disabled=!$('allCollageSourceRegion').value;renderAllCollageImportPreview()};
+  choice.onclick=()=>{
+   if(allCollageSelectedRegionIds.has(region.id))allCollageSelectedRegionIds.delete(region.id);
+   else allCollageSelectedRegionIds.add(region.id);
+   renderAllCollageImportPreview();
+  };
   list.append(choice);
  });
  root.append(list);
- const selected=available.find(region=>region.id===selectedId);
- $('allCollageImportHint').textContent=selected?'已選取「'+(selected.name||'未命名區域')+'」，按下「加入 All」即可調入。':'點擊任一區域卡片即可選取；已加入 All 的區域不會重複顯示。';
- $('allCollagePreviewInfo').textContent=selected?(selected.description||'此區域沒有填寫簡介。')+(selected.credits?' ／ '+selected.credits:''):'點擊區域卡片即可選取要加入 All 的版型。';
+ const selected=available.filter(region=>allCollageSelectedRegionIds.has(region.id));
+ $('allCollageImportHint').textContent=selected.length?'已選取 '+selected.length+' 個區域，按下「加入 All」即可一次調入。':'可同時選取多個區域；再次點擊已選區域即可取消。';
+ $('allCollagePreviewInfo').textContent=selected.length?selected.map(region=>region.name||'未命名區域').join('、'):'點擊區域縮圖可多選，選取後再次點擊即可取消。';
 }
 function populateAllCollageRegionOptions(){
  const category=$('allCollageSourceCategory').value,select=$('allCollageSourceRegion');select.innerHTML='';
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='請選擇區域…';select.append(placeholder);
  const available=collages.filter(region=>region.category===category&&!allCollageOrder.includes(region.id));
  available.forEach(region=>{const option=document.createElement('option');option.value=region.id;option.textContent=region.name||'Little collage ✧';select.append(option)});
- select.value='';$('addSelectedCollageToAllBtn').disabled=true;
+ select.value='';allCollageSelectedRegionIds=new Set();$('addSelectedCollageToAllBtn').disabled=true;
  $('allCollageImportHint').textContent='已加入 All 的區域會自動排除，不會重複加入。';
  renderAllCollageImportPreview();
 }
@@ -948,16 +957,16 @@ function renderAllCategoryMenu(){
   const option=document.createElement('button');option.type='button';option.className='all-category-option all-category-chip'+(category.value===name?' is-selected':'');option.textContent=name;
   option.style.background=bg;option.style.color=color;option.style.fontSize=(Number(tagStyle.fontSize)||13)+'px';option.style.fontWeight=tagStyle.fontBold?'700':'500';option.style.textDecoration=tagStyle.fontUnderline?'underline':'none';
   option.setAttribute('aria-pressed',String(category.value===name));
-  option.onclick=()=>{category.value=name;renderAllCategoryMenu();populateAllCollageRegionOptions()};
+  option.onclick=()=>{category.value=name;allCollageSelectedRegionIds=new Set();renderAllCategoryMenu();populateAllCollageRegionOptions()};
   menu.append(option);
  });
 }
 function openAllCollagePicker(){
  const category=$('allCollageSourceCategory');category.innerHTML='<option value="">請先選擇標籤…</option>';
  categories.filter(name=>name!=='All').forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;category.append(option)});
- category.value='';renderAllCategoryMenu();populateAllCollageRegionOptions();show('allCollagePickerModal');
+ category.value='';allCollageSelectedRegionIds=new Set();renderAllCategoryMenu();populateAllCollageRegionOptions();show('allCollagePickerModal');
 }
-$('allCollageSourceCategory').onchange=()=>{renderAllCategoryMenu();populateAllCollageRegionOptions()};
+$('allCollageSourceCategory').onchange=()=>{allCollageSelectedRegionIds=new Set();renderAllCategoryMenu();populateAllCollageRegionOptions()};
 $('allCollageSourceRegion').onchange=()=>{$('addSelectedCollageToAllBtn').disabled=!$('allCollageSourceRegion').value;renderAllCollageImportPreview()};
 $('createAllCollageBtn').onclick=()=>{hide();openAllCollageCreate()};
 let allCreateRatio='4 / 5',allCreateLandscape=false,allCreateLayout='equal4',allCreateBanner=false;
@@ -983,9 +992,9 @@ $('saveAllCollageCreateBtn').onclick=async()=>{
  try{await saveCollages();hide();render()}catch(error){collages=collages.filter(item=>item.id!==region.id);allCollageOrder=allCollageOrder.filter(id=>id!==region.id);alert('建立區域失敗：'+error.message)}finally{button.disabled=false}
 };
 $('addSelectedCollageToAllBtn').onclick=async()=>{
- const id=$('allCollageSourceRegion').value;if(!id||allCollageOrder.includes(id))return;
- const previous=[...allCollageOrder];allCollageOrder=[id,...previous];const button=$('addSelectedCollageToAllBtn');button.disabled=true;
- try{await saveCollages();hide();render()}catch(error){allCollageOrder=previous;alert('加入 All 失敗：'+error.message)}finally{button.disabled=false}
+ const ids=[...allCollageSelectedRegionIds].filter(id=>!allCollageOrder.includes(id));if(!ids.length)return;
+ const previous=[...allCollageOrder];allCollageOrder=[...ids,...previous];const button=$('addSelectedCollageToAllBtn');button.disabled=true;
+ try{await saveCollages();allCollageSelectedRegionIds=new Set();hide();render()}catch(error){allCollageOrder=previous;alert('加入 All 失敗：'+error.message);button.disabled=false}
 };
 document.querySelectorAll('[data-edit-ratio]').forEach(button=>button.onclick=()=>{const base=button.dataset.editRatio;const horizontal=$('collageRatio').value==='16 / 9'||$('collageRatio').value==='4 / 3'||$('collageRatio').value==='3 / 2'||$('collageRatio').value==='5 / 4';const inverse={'4 / 5':'5 / 4','3 / 4':'4 / 3','2 / 3':'3 / 2','9 / 16':'16 / 9'};$('collageRatio').value=horizontal?(inverse[base]||base):base;$('collageLayout').value=$('collageLayout').value==='banner'?'equal4':$('collageLayout').value;syncCollageLayoutFields()});
 $('editCollageDirection').onclick=()=>{const current=$('collageRatio').value;const inverse={'4 / 5':'5 / 4','3 / 4':'4 / 3','2 / 3':'3 / 2','9 / 16':'16 / 9','5 / 4':'4 / 5','4 / 3':'3 / 4','3 / 2':'2 / 3','16 / 9':'9 / 16'};if(inverse[current])$('collageRatio').value=inverse[current];syncEditCollageButtons()};
