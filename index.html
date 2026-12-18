@@ -839,6 +839,99 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
   .all-collage-preview-content .collage-order-preview-canvas{max-height:300px}
 }
 
+
+
+/* New tag dialog v2: editorial, left-aligned panel with a clear form hierarchy. */
+#createTagModal .create-tag-dialog{
+  position:relative;
+  width:min(440px,calc(100vw - 32px));
+  padding:32px 30px 25px;
+  overflow:hidden;
+  text-align:left;
+  border:1px solid rgba(225,211,219,.88);
+  border-radius:26px;
+  background:linear-gradient(155deg,#fff 0%,#fffafd 58%,#f5faf7 100%);
+  box-shadow:0 26px 76px rgba(70,52,62,.19),0 4px 14px rgba(70,52,62,.05);
+}
+#createTagModal .create-tag-dialog:before{
+  inset:0 0 auto;
+  height:7px;
+  opacity:1;
+  background:linear-gradient(90deg,#d7eadf 0%,#edc5d3 48%,#d8dff0 100%);
+}
+#createTagModal .create-tag-flower{
+  width:52px;height:52px;margin:0 0 18px;
+  border-radius:17px;
+  background:linear-gradient(145deg,#f8e8ee,#e7f2eb);
+  color:#c985a0;font-size:26px;
+  box-shadow:0 5px 16px rgba(183,135,155,.12);
+}
+#createTagModal .create-tag-kicker{
+  color:#a98d9b;font:10px Georgia,serif;
+  letter-spacing:2.5px;
+}
+#createTagModal .create-tag-dialog h2{
+  margin:7px 0 22px;
+  color:#66515d;
+  font:26px 'Klee One',Georgia,serif;
+  text-align:left;
+}
+#createTagModal .create-tag-field{
+  display:block;
+  margin:0 0 14px;
+  padding:15px;
+  border:1px solid #eee3e8;
+  border-radius:17px;
+  background:rgba(255,255,255,.82);
+}
+#createTagModal .create-tag-field>span{
+  display:block;margin:0 0 9px 2px;
+  color:#8f7783;font-size:12px;font-weight:600;
+}
+#createTagModal .create-tag-field input{
+  width:100%;min-height:48px;padding:0 14px;
+  border:1px solid #e9dce3;border-radius:12px;
+  background:#fff;font-size:14px;
+  box-shadow:none;
+}
+#createTagModal .create-tag-field input:focus{
+  border-color:#d6a2b5;
+  box-shadow:0 0 0 3px rgba(214,162,181,.13);
+}
+#createTagModal .private-tag-option{
+  display:flex;align-items:flex-start;gap:12px;
+  margin:0;padding:15px;
+  border:1px solid #e6e9e4;border-radius:17px;
+  background:linear-gradient(110deg,rgba(239,247,241,.9),rgba(250,244,247,.9));
+}
+#createTagModal .private-tag-copy{gap:6px}
+#createTagModal .private-tag-copy b{font-size:13px;color:#6f6870}
+#createTagModal .private-tag-copy small{font-size:11px;line-height:1.7;color:#928b91}
+#createTagModal .create-tag-error{margin:9px 2px 0;min-height:16px}
+#createTagModal .create-tag-actions{
+  display:block;margin-top:18px;
+}
+#createTagModal .create-tag-actions button{
+  width:100%;min-height:49px;border-radius:14px;
+  background:linear-gradient(105deg,#dca9bb,#cbb8d8);
+  box-shadow:0 7px 18px rgba(192,145,169,.2);
+  color:#fff;font-size:13px;font-weight:600;
+}
+#createTagModal .create-tag-footnote{
+  margin-top:16px;text-align:center;
+  color:#b9a9b1;font-size:9px;letter-spacing:1px;
+}
+@media(max-width:620px){
+  #createTagModal .create-tag-dialog{
+    width:calc(100vw - 30px);max-width:420px;
+    padding:29px 20px 21px;border-radius:23px;
+  }
+  #createTagModal .create-tag-dialog h2{font-size:24px;margin-bottom:18px}
+  #createTagModal .create-tag-field{padding:13px;margin-bottom:12px}
+  #createTagModal .private-tag-option{padding:13px}
+  #createTagModal .create-tag-actions button{min-height:48px}
+}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body><main class="page">
