@@ -973,7 +973,7 @@ $('openRegionSortMenuBtn').onclick=()=>{closeHeaderMenus();if(!isAdmin)return;re
 let galleryPreviewOrder=[];
 let galleryPreviewDragId=null,galleryPreviewTouchId=null,galleryPreviewTouchPointer=null,galleryPreviewTouchTimer=null,galleryPreviewTouchActive=false;
 
-let homeManageMode='remove',homeManageSelected=new Set();
+let homeManageMode='remove',homeManageSelected=new Set(),homeImportSelected=new Set();
 function categoryStyle(category){
  const o=(theme.overrides||{})[category]||{};
  return {bg:o.bg||theme.tag||'#e8f2eb',text:o.text||theme.tagText||'#668675',fontSize:o.fontSize,fontBold:o.fontBold,fontUnderline:o.fontUnderline};
@@ -985,6 +985,7 @@ function applyHomeCategoryStyle(el,category){
  if(style.fontUnderline)el.style.textDecoration='underline';
 }
 function makeHomeManageCard(w,selected,mode){
+ const selectedSet=mode==='import'?homeImportSelected:homeManageSelected;
  const card=document.createElement('button');card.type='button';card.className='home-manage-card'+(selected?' selected':'');card.setAttribute('aria-pressed',String(selected));
  const img=document.createElement('img');img.src=w.url;img.alt=w.title||'創作作品';img.loading='lazy';img.draggable=false;
  const info=document.createElement('span');info.className='home-manage-card-info';
@@ -992,7 +993,7 @@ function makeHomeManageCard(w,selected,mode){
  const category=document.createElement('small');category.className='home-manage-category';category.textContent=w.category||'Unsorted';applyHomeCategoryStyle(category,w.category);
  const mark=document.createElement('span');mark.className='home-manage-check';mark.textContent=selected?'✓':(mode==='remove'?'−':'＋');
  info.append(title,category);card.append(img,info,mark);
- card.onclick=()=>{if(homeManageSelected.has(w.id))homeManageSelected.delete(w.id);else homeManageSelected.add(w.id);mode==='import'?renderHomeImportChoices():renderHomeManageChoices()};
+ card.onclick=()=>{if(selectedSet.has(w.id))selectedSet.delete(w.id);else selectedSet.add(w.id);mode==='import'?renderHomeImportChoices():renderHomeManageChoices()};
  return card;
 }
 function renderHomeManageChoices(){
@@ -1014,11 +1015,12 @@ function renderHomeImportChoices(){
  $('homeImportCategory').style.textDecoration=style.fontUnderline?'underline':'none';
  const candidates=works.filter(w=>w.category===category&&!homeWorkOrder.includes(w.id));
  $('homeImportEmpty').hidden=candidates.length>0;$('homeImportEmpty').textContent=candidates.length?'':'這個標籤目前沒有可匯入的作品。';
- candidates.forEach(w=>root.append(makeHomeManageCard(w,homeManageSelected.has(w.id),'import')));
- $('homeImportCount').textContent='已選取 '+homeManageSelected.size+' 件';
- $('homeImportSaveBtn').disabled=homeManageSelected.size===0;
+ candidates.forEach(w=>root.append(makeHomeManageCard(w,homeImportSelected.has(w.id),'import')));
+ $('homeImportCount').textContent='已選取 '+homeImportSelected.size+' 件';
+ $('homeImportSaveBtn').disabled=homeImportSelected.size===0;
 }
 function openHomeImportPanel(){
+ homeImportSelected.clear();renderHomeManageChoices();
  const select=$('homeImportCategory');select.innerHTML='';
  categories.filter(category=>category!=='All').forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;const style=categoryStyle(category);option.style.background=style.bg;option.style.color=style.text;select.append(option)});
  if(!select.options.length){$('homeImportEmpty').hidden=false;$('homeImportEmpty').textContent='目前沒有可匯入的標籤。'}
@@ -1026,7 +1028,7 @@ function openHomeImportPanel(){
  $('homeImportPanel').hidden=false;$('homeManageLayout').classList.add('import-open');
 }
 function closeHomeImportPanel(){
- $('homeImportPanel').hidden=true;$('homeManageLayout').classList.remove('import-open');homeManageSelected.clear();renderHomeManageChoices();
+ $('homeImportPanel').hidden=true;$('homeManageLayout').classList.remove('import-open');homeImportSelected.clear();renderHomeImportChoices();
 }
 function openHomeManage(){
  homeManageMode=active==='All'?'remove':'delete';homeManageSelected.clear();
@@ -1043,14 +1045,14 @@ function openHomeManage(){
  }else $('homeManageToolbar').querySelector('#homeImportOpenBtn')?.remove();
  renderHomeManageChoices();show('homeManageModal');
 }
-$('homeImportCategory').onchange=()=>{homeManageSelected.clear();renderHomeImportChoices()};
+$('homeImportCategory').onchange=()=>{homeImportSelected.clear();renderHomeImportChoices()};
 $('homeImportCloseBtn').onclick=closeHomeImportPanel;
 $('homeImportSaveBtn').onclick=async()=>{
- const ids=works.filter(w=>homeManageSelected.has(w.id)&&!homeWorkOrder.includes(w.id)).map(w=>w.id);if(!ids.length)return;
+ const ids=works.filter(w=>homeImportSelected.has(w.id)&&!homeWorkOrder.includes(w.id)).map(w=>w.id);if(!ids.length)return;
  const btn=$('homeImportSaveBtn');btn.disabled=true;
- try{const next=[...homeWorkOrder,...ids];await api('/api/works/home-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:next})});homeWorkOrder=next;homeManageSelected.clear();renderHomeManageChoices();renderHomeImportChoices();$('homeImportEmpty').textContent='這個標籤目前沒有可匯入的作品。';}
+ try{const next=[...homeWorkOrder,...ids];await api('/api/works/home-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:next})});homeWorkOrder=next;homeImportSelected.clear();renderHomeManageChoices();renderHomeImportChoices();$('homeImportEmpty').textContent='這個標籤目前沒有可匯入的作品。';}
  catch(error){alert('匯入主頁失敗：'+error.message)}
- finally{btn.disabled=homeManageSelected.size===0}
+ finally{btn.disabled=homeImportSelected.size===0}
 };
 $('homeManageSelectAllBtn').onclick=()=>{const candidates=homeManageMode==='remove'?homeWorkOrder.map(id=>works.find(w=>w.id===id)).filter(Boolean):works.filter(w=>w.category===active);homeManageSelected=new Set(candidates.map(w=>w.id));renderHomeManageChoices()};
 $('homeManageClearBtn').onclick=()=>{homeManageSelected.clear();renderHomeManageChoices()};
@@ -1067,7 +1069,7 @@ $('homeManageSaveBtn').onclick=async()=>{
    await loadState();
   }
   homeManageSelected.clear();closeOverlay($('homeManageModal'));render();
- }catch(error){alert((homeManageMode==='remove'?'主頁展示清單':'作品刪除')+'儲存失敗：'+error.message);if(homeManageMode==='delete')await loadState()}
+ }catch(error){alert((homeManageMode==='remove'?'主頁展示清單':'作品刪除')+'儲存失敗：'+error.message);if(homeManageMode==='delete'){await loadState();homeManageSelected.clear();renderHomeManageChoices()}}
  finally{btn.disabled=homeManageSelected.size===0}
 };
 
