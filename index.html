@@ -1118,6 +1118,13 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
     min-height:39px!important;
     max-height:39px!important;
   }
+  /* Lift all page content below the profile together on mobile. */
+  .profile~.intro,
+  .profile~.gallery-layout,
+  .profile~.footer{
+    position:relative;
+    top:-10px;
+  }
 }
 </style>
 </head>
