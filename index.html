@@ -156,6 +156,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 
 /* Mobile layout guard: keep the chapter rail inside the viewport and the diary ornaments on one line. */
 @media(max-width:700px){
+ .tag-rail{transform:translateY(-10px)}
  .tag-rail,.tabs-wrap,.tabs{min-width:0;max-width:100%;width:100%}
  .tabs{flex-direction:row;flex-wrap:nowrap;align-items:center;overflow-x:auto;overflow-y:hidden}
  .tab{flex:0 0 auto;white-space:nowrap}
