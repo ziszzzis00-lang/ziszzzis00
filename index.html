@@ -980,9 +980,6 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 
 /* Mobile tags: centered, slightly larger pills in one horizontal scroll row. */
 @media (max-width:700px){
-  .intro{flex-wrap:wrap!important}
-  .gallery-intro{flex:1 1 100%!important;min-width:0!important;width:100%!important}
-  .tag-rail{margin-top:12px!important}
   .tag-rail{
     position:relative!important;
     width:100%!important;
@@ -2419,24 +2416,4 @@ document.addEventListener('click',e=>{
  button.setAttribute('aria-pressed',String(enabled));
  button.textContent=enabled?'▦ 隱藏九宮格':'▦ 九宮格輔助線';
 });
-/* On phones, place the chapter rail directly below the decorative flower row. */
-(()=>{
- const rail=document.querySelector('.tag-rail');
- const intro=document.querySelector('.intro');
- const flowerRow=document.querySelector('.diary-flower-scatter');
- const layout=document.querySelector('.gallery-layout');
- const gallery=document.querySelector('.gallery-content');
- if(!rail||!intro||!flowerRow||!layout||!gallery)return;
- const mobile=window.matchMedia('(max-width:700px)');
- const place=()=>{
-  if(mobile.matches){
-   if(rail.parentElement!==intro)flowerRow.after(rail);
-  }else if(rail.parentElement!==layout){
-   layout.insertBefore(rail,gallery);
-  }
- };
- place();
- if(mobile.addEventListener)mobile.addEventListener('change',place);
- else mobile.addListener(place);
-})();
 </script></body></html>
