@@ -978,46 +978,61 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 #createTagModal .create-tag-footnote{color:#c2afb8}
 
 
-/* Mobile tags: one compact horizontal row; the tag list scrolls as a single line. */
+/* Mobile tags: centered, slightly larger pills in one horizontal scroll row. */
 @media (max-width:700px){
+  .tag-rail{
+    position:relative!important;
+    width:100%!important;
+    padding:9px 8px 4px!important;
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+  .tag-rail-title{margin:0 8px 8px!important}
   .tabs-wrap{
     display:flex!important;
     flex-direction:row!important;
     align-items:center!important;
     justify-content:flex-start!important;
-    gap:6px!important;
-    width:100%!important;
+    gap:7px!important;
+    width:calc(100% - 12px)!important;
+    margin:0 6px!important;
+    padding:5px 6px!important;
     min-width:0!important;
-    max-width:100%!important;
+    max-width:calc(100% - 12px)!important;
+    border:1px solid rgba(255,255,255,.88)!important;
+    border-radius:15px!important;
+    background:rgba(255,255,255,.36)!important;
+    box-shadow:0 5px 16px rgba(103,82,95,.045)!important;
     overflow:hidden!important;
   }
   #allTabSlot{
     display:flex!important;
-    flex:0 0 42px!important;
-    width:42px!important;
-    min-width:42px!important;
-    max-width:42px!important;
+    flex:0 0 48px!important;
+    width:48px!important;
+    min-width:48px!important;
+    max-width:48px!important;
     align-items:center!important;
     justify-content:center!important;
-    height:34px!important;
+    height:39px!important;
     position:relative!important;
     z-index:2!important;
   }
   #allTabSlot>.tab{
     display:inline-flex!important;
-    flex:0 0 42px!important;
-    width:42px!important;
-    min-width:42px!important;
-    max-width:42px!important;
-    height:32px!important;
-    min-height:32px!important;
-    max-height:32px!important;
+    flex:0 0 48px!important;
+    width:48px!important;
+    min-width:48px!important;
+    max-width:48px!important;
+    height:36px!important;
+    min-height:36px!important;
+    max-height:36px!important;
     margin:0!important;
-    padding:5px 7px!important;
+    padding:6px 8px!important;
     align-items:center!important;
     justify-content:center!important;
     white-space:nowrap!important;
-    font-size:10px!important;
+    font-size:11px!important;
     line-height:1!important;
   }
   #tabs{
@@ -1026,17 +1041,17 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
     width:0!important;
     min-width:0!important;
     max-width:none!important;
-    height:34px!important;
-    min-height:34px!important;
-    max-height:34px!important;
+    height:39px!important;
+    min-height:39px!important;
+    max-height:39px!important;
     flex-direction:row!important;
     flex-wrap:nowrap!important;
     align-items:center!important;
     justify-content:flex-start!important;
-    gap:5px!important;
+    gap:6px!important;
     overflow-x:auto!important;
     overflow-y:hidden!important;
-    padding:0 1px 2px!important;
+    padding:0 3px 1px 0!important;
     margin:0!important;
     grid-template:none!important;
     grid-auto-flow:initial!important;
@@ -1044,6 +1059,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
     scrollbar-width:none!important;
     -webkit-overflow-scrolling:touch;
     overscroll-behavior-x:contain;
+    scroll-snap-type:x proximity;
   }
   #tabs::-webkit-scrollbar{display:none!important}
   #tabs>.tab{
@@ -1052,25 +1068,40 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
     width:auto!important;
     min-width:max-content!important;
     max-width:none!important;
-    height:31px!important;
-    min-height:31px!important;
-    max-height:31px!important;
+    height:35px!important;
+    min-height:35px!important;
+    max-height:35px!important;
     margin:0!important;
-    padding:6px 9px!important;
+    padding:7px 12px!important;
     align-items:center!important;
     justify-content:center!important;
     white-space:nowrap!important;
     line-height:1.1!important;
-    font-size:10px!important;
+    font-size:11px!important;
     border-radius:999px!important;
+    scroll-snap-align:start;
   }
   #tabs>.tab.addtab{
-    flex:0 0 31px!important;
-    width:31px!important;
-    min-width:31px!important;
-    max-width:31px!important;
+    flex:0 0 35px!important;
+    width:35px!important;
+    min-width:35px!important;
+    max-width:35px!important;
     padding:0!important;
-    font-size:15px!important;
+    font-size:17px!important;
+  }
+  .tag-manage{
+    display:flex!important;
+    justify-content:flex-end!important;
+    margin:5px 8px 0!important;
+    text-align:right!important;
+  }
+  .tag-manage .manage-tags{
+    width:auto!important;
+    min-height:28px!important;
+    padding:5px 10px!important;
+    border-radius:10px!important;
+    background:rgba(255,255,255,.62)!important;
+    box-shadow:0 2px 8px rgba(103,82,95,.045)!important;
   }
 }
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
