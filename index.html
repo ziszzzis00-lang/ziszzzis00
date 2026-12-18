@@ -1303,6 +1303,7 @@ function orderedCollagesForCategory(category){
 }
 
 function textWorkspaceTagColor(category){const o=(theme.overrides||{})[category]||{};return /^#[0-9a-f]{6}$/i.test(o.bg||'')?o.bg:(/^#[0-9a-f]{6}$/i.test(theme.tag||'')?theme.tag:'#e8f2eb')}
+function textWorkspaceTagPageBg(category){const o=(theme.overrides||{})[category]||{};return /^#[0-9a-f]{6}$/i.test(o.pageBg||'')?o.pageBg:(/^#[0-9a-f]{6}$/i.test(theme.bg||'')?theme.bg:'#ffffff')}
 function renderTextWorkspaceRegion(root,region){
  const article=document.createElement('article');article.className='collage-region collage-region-text-workspace';article.dataset.regionId=region.id;
  const card=document.createElement('div');card.className='text-workspace-card'+(region.textCardDecor!==false?' has-decoration':'');
@@ -1416,7 +1417,7 @@ function renderCollages(){
  let prioritizedCollageImages=0;
  list.forEach(region=>{
   if(region.layout==='textWorkspace'){renderTextWorkspaceRegion(root,region);return;}
-  const article=document.createElement('article');article.className='collage-region'+(region.layout==='banner'?' collage-region-banner':'')+(!isAdmin&&region.hideFrame===true?' collage-region-no-frame':'')+(isAdmin&&region.hideFrame===true?' collage-region-admin-transparent':'');const articleBg=region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.bgColor||'')?region.bgColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#ffffff');const frameColor=region.hideFrame===true?'#ffffff':(region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.frameColor||'')?region.frameColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#999999'));article.style.setProperty('--collage-frame-color',frameColor);if(region.hideFrame!==true){article.style.background=articleBg;article.style.borderColor=articleBg;}article.dataset.regionId=region.id;article.draggable=!!isAdmin;
+  const article=document.createElement('article');article.className='collage-region'+(region.layout==='banner'?' collage-region-banner':'')+(!isAdmin&&region.hideFrame===true?' collage-region-no-frame':'')+(isAdmin&&region.hideFrame===true?' collage-region-admin-transparent':'');const articleBg=region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.bgColor||'')?region.bgColor:(region.bgMode==='tag'?textWorkspaceTagPageBg(region.category):'#ffffff');const frameColor=region.hideFrame===true?'#ffffff':(region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.frameColor||'')?region.frameColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#999999'));article.style.setProperty('--collage-frame-color',frameColor);if(region.hideFrame!==true){article.style.background=articleBg;article.style.borderColor=articleBg;}article.dataset.regionId=region.id;article.draggable=!!isAdmin;
   const head=document.createElement('div');head.className='collage-region-head';
   const title=document.createElement('div');title.className='collage-region-title';const displayRegionName=region.name==='Little collage ✧'?'':(region.name||'');if(displayRegionName){const regionName=document.createElement('span');regionName.textContent=displayRegionName;title.append(regionName)}appendInlineAnnotations(title,region.description,region.credits);if(region.layout!=='banner')head.append(title);
   if(isAdmin){
