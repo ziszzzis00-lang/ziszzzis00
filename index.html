@@ -1104,10 +1104,20 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 
 
 <style>
-/* Mobile spacing: lift the tag rail a little more and give the artwork wall more breathing room. */
+/* Mobile spacing and All-tab alignment refinements. */
 @media(max-width:700px){
   .tag-rail{transform:translateY(-35px)!important;}
-  .gallery-layout{gap:25px!important;}
+  .gallery-layout{gap:20px!important;}
+  #allTabSlot{height:39px!important;}
+  #allTabSlot>.tab{
+    flex:0 0 48px!important;
+    width:48px!important;
+    min-width:48px!important;
+    max-width:48px!important;
+    height:39px!important;
+    min-height:39px!important;
+    max-height:39px!important;
+  }
 }
 </style>
 </head>
