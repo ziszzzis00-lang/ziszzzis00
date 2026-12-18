@@ -560,11 +560,11 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-workspace-decoration-icon:before,.text-workspace-decoration-icon:after{content:"";position:absolute;width:11px;height:14px;border:1px solid #c48da4;border-radius:2px;background:#f4dce5;left:1px;top:1px;transform:rotate(-9deg)}
 .text-workspace-decoration-icon:after{left:7px;top:4px;background:#dceee4;border-color:#9abca9;transform:rotate(9deg)}
 .text-workspace-radius-icon{width:19px;height:19px;display:block}
-.text-workspace-editor{width:100%;min-height:260px;max-height:52vh;overflow:auto;padding:18px 19px;border:1px solid #eadfe5;border-radius:12px;background:#fff;color:#49343d;font:14px/1.9 "Noto Sans TC",sans-serif;outline-color:#e9a9bd;overflow-wrap:anywhere}
+.text-workspace-editor{width:100%;min-height:260px;max-height:52vh;overflow:auto;padding:18px 19px;border:1px solid #dfe2e4;border-radius:12px;background:#f0f1f2;color:#49343d;font:14px/1.9 "Noto Sans TC",sans-serif;outline:none;overflow-wrap:anywhere}
 .text-workspace-editor:empty:before{content:"在這裡開始寫下文字……也可以使用上方工具調整格式，或插入圖片網址。";color:#b7a5ad;pointer-events:none}
 .text-workspace-editor img{display:block;max-width:100%;height:auto;margin:14px auto;border-radius:9px}
 .text-workspace-editor p{margin:.45em 0}
-.text-workspace-editor:focus{border-color:#e4b7c6;box-shadow:0 0 0 3px rgba(233,169,189,.12)}
+.text-workspace-editor:focus{border-color:#cbd0d3;box-shadow:0 0 0 1px rgba(120,130,138,.08)}
 .text-workspace-style-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:11px 0 4px;padding:10px 11px;border:1px solid #eee4e9;border-radius:12px;background:rgba(255,255,255,.48)}
 .text-workspace-style-row label{display:inline-flex;align-items:center;gap:6px;color:#8b747e;font-size:11px}
 .text-workspace-style-row input[type=color]{width:29px;height:27px;padding:2px;border:1px solid #eadfe5;border-radius:7px;background:#fff}
@@ -775,7 +775,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
     <div class="text-workspace-control">
      <button type="button" id="textWorkspaceColors" aria-expanded="false" title="卡片顏色設定" aria-label="卡片顏色設定"><svg class="text-workspace-swatches-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="6.2" width="12.5" height="14" rx="2.2" fill="#dceee4" stroke="currentColor" stroke-width="1.25"/><rect x="8.3" y="3.2" width="12.5" height="14" rx="2.2" fill="#f4dce5" stroke="currentColor" stroke-width="1.25"/></svg></button>
      <div class="text-workspace-color-panel" id="textWorkspaceColorPanel" hidden>
-      <label>色卡背景 <input id="textWorkspaceBg" type="color" value="#e8f2eb" aria-label="色卡背景顏色"></label>
+      <label>色卡背景 <input id="textWorkspaceBg" type="color" value="#f0f1f2" aria-label="色卡背景顏色"></label>
       <label>邊框顏色 <input id="textWorkspaceBorderColor" type="color" value="#eadfe5" aria-label="邊框顏色"></label>
      </div>
     </div>
@@ -1512,7 +1512,7 @@ function renderTextWorkspaceCategoryButtons(){
   const style=(theme.overrides||{})[option.value]||{},bg=style.bg||theme.tag||'#e8f2eb',color=style.text||theme.tagText||'#668675';
   const button=document.createElement('button');button.type='button';button.textContent=option.textContent;button.className=select.value===option.value?'is-selected':'';
   button.style.background=bg;button.style.color=color;button.style.borderColor=select.value===option.value?color:bg;button.setAttribute('aria-pressed',String(select.value===option.value));
-  button.disabled=select.disabled;button.onclick=()=>{if(select.disabled)return;const previous=select.value;select.value=option.value;renderTextWorkspaceCategoryButtons();if(previous!==option.value){const tagColor=textWorkspaceTagColor(option.value);$('textWorkspaceBg').value=tagColor;updateTextWorkspaceEditorStyle()}};
+  button.disabled=select.disabled;button.onclick=()=>{if(select.disabled)return;select.value=option.value;renderTextWorkspaceCategoryButtons()};
   root.append(button);
  });
 }
@@ -1522,7 +1522,7 @@ function openTextWorkspaceEditor(region=null){
  $('textWorkspaceName').value=region?.name||'';$('textWorkspaceTitleFont').value=region?.textTitleFont||'Georgia';$('textWorkspaceTitleSize').value=String(region?.textTitleSize??18);$('textWorkspaceTitleColor').value=/^#[0-9a-f]{6}$/i.test(region?.textTitleColor||'')?region.textTitleColor:'#806b75';$('textWorkspaceTitleBold').checked=region?.textTitleBold!==false;$('textWorkspaceTitleOutline').checked=!!region?.textTitleOutline;updateTextWorkspaceTitleToolbar();const categorySelect=$('textWorkspaceCategory');categorySelect.replaceChildren();categories.forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;categorySelect.append(option)});categorySelect.value=region?.category||(categories.includes(active)?active:(categories[1]||'All'));
  $('textWorkspaceCategory').disabled=!!region;const categoryField=$('textWorkspaceCategoryButtons').closest('.text-workspace-category-field');categoryField?.classList.add('is-collapsed');$('textWorkspaceCategoryToggle').setAttribute('aria-expanded','false');$('textWorkspaceCategoryToggle').setAttribute('aria-label','展開標籤選擇');renderTextWorkspaceCategoryButtons();
  $('textWorkspaceEditor').innerHTML=region?.textBody||'';textWorkspaceSavedRange=null;
- $('textWorkspaceBg').value=region?.textCardBg||textWorkspaceTagColor(region?.category||$('textWorkspaceCategory').value);
+ $('textWorkspaceBg').value=/^#[0-9a-f]{6}$/i.test(region?.textCardBg||'')?region.textCardBg:'#f0f1f2';
  $('textWorkspaceBorderEnabled').checked=region?.textCardBorder!==false;
 
  $('textWorkspaceRadiusValue').value=String(region?.textCardRadius??18);
