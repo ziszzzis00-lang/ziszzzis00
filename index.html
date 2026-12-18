@@ -2342,7 +2342,7 @@ function renderEditWorkFilterChoices(){
   button.append(thumb,label);button.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}))});root.append(button);
  });
 }
-function updateEditWorkCropPreview(){const img=$('editWorkCropImage');fitWorkCropFrame($('editWorkCropFrame'),$('editWorkRatio').value);setPanImage(img,$('editWorkCropFrame'),editWorkCrop);img.style.filter=imageFilterCss(editWorkCrop.filter,editWorkCrop.color);syncFilterDot('editWorkFilterDot',editWorkCrop.filter);$('editWorkImageZoom').value=String(editWorkCrop.scale);$('editWorkImageFilter').value=editWorkCrop.filter;renderEditWorkFilterChoices()}
+function updateEditWorkCropPreview(){const img=$('editWorkCropImage'),frame=$('editWorkCropFrame'),ratioValue=$('editWorkRatio').value,[rw,rh]=ratioValue.split('/').map(x=>Number(x.trim()));frame.style.setProperty('--edit-preview-ratio',ratioValue);frame.style.setProperty('--edit-preview-ratio-number',String((rw/rh)||1));fitWorkCropFrame(frame,ratioValue);setPanImage(img,frame,editWorkCrop);img.style.filter=imageFilterCss(editWorkCrop.filter,editWorkCrop.color);syncFilterDot('editWorkFilterDot',editWorkCrop.filter);$('editWorkImageZoom').value=String(editWorkCrop.scale);$('editWorkImageFilter').value=editWorkCrop.filter;renderEditWorkFilterChoices()}
 $('editWorkImageUrl').addEventListener('input',()=>{const typed=$('editWorkImageUrl').value.trim(),url=typed||editWorkOriginalUrl,img=$('editWorkCropImage');if(url&&validHttpsImageUrl(url)){if(img.dataset.url!==url){img.dataset.url=url;img.src=url;$('editWorkImageEditor').style.display='block'}}else if(!url){img.removeAttribute('src');img.dataset.url='';$('editWorkImageEditor').style.display='none'}});
 $('editWorkCropImage').addEventListener('error',()=>{$('editWorkImageEditor').style.display='none'});$('editWorkCropImage').addEventListener('load',()=>{$('editWorkImageEditor').style.display='block';updateEditWorkCropPreview()});
 $('editWorkRatio').addEventListener('change',updateEditWorkCropPreview);$('editWorkImageZoom').addEventListener('input',e=>{editWorkCrop.scale=Number(e.target.value)||1;updateEditWorkCropPreview()});$('editWorkImageFilter').addEventListener('change',e=>{editWorkCrop.filter=e.target.value;updateEditWorkCropPreview()});
@@ -2616,4 +2616,89 @@ document.addEventListener('click',e=>{
 });
 </script>
 
-</body></html>
+
+<style id="artwork-editor-layout-v2">
+/* Artwork editor: landscape 4:3 workspace, live-ratio preview, controls at right, filters below. */
+.dialog:has(#editWorkCategoryBadge){
+  width:min(1000px,calc(100vw - 36px),calc(122.66vh));
+  aspect-ratio:4/3;
+  max-height:92vh;
+  padding:22px 25px;
+  display:block;
+}
+.dialog:has(#editWorkCategoryBadge)>.work-image-editor{
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  grid-template-rows:auto auto auto;
+  align-items:start;
+  column-gap:24px;
+  row-gap:10px;
+  margin:0 0 10px;
+  padding:14px 16px 12px;
+}
+.dialog:has(#editWorkCategoryBadge) .work-image-crop-frame{
+  grid-column:1;
+  grid-row:1;
+  width:min(100%,calc(38vh * var(--edit-preview-ratio-number,1)))!important;
+  height:auto!important;
+  max-height:38vh;
+  aspect-ratio:var(--edit-preview-ratio,1/1);
+  margin:0 auto;
+  flex:none;
+}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .crop-grid-toggle{
+  grid-column:1;grid-row:2;justify-self:start;
+}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .crop-grid-tone{
+  grid-column:1;grid-row:2;justify-self:end;
+}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .avatar-editor-hint{
+  grid-column:1;grid-row:2;align-self:end;margin:34px 0 0;
+}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .collage-zoom-field{
+  grid-column:2;grid-row:1;margin:8px 0 0;align-self:center;
+}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .collage-zoom-field input{
+  width:100%;
+}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .color-studio-open{
+  grid-column:2;grid-row:2;justify-self:start;align-self:start;
+}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .edit-filter-block{
+  grid-column:1/-1;grid-row:3;min-width:0;margin:8px 0 0;padding-top:10px;
+  border-top:1px solid rgba(225,211,219,.58);
+}
+.dialog:has(#editWorkCategoryBadge) .edit-filter-choices{
+  gap:13px;padding:7px 2px 5px;
+}
+.dialog:has(#editWorkCategoryBadge) .edit-filter-choice{flex-basis:58px;width:58px}
+.dialog:has(#editWorkCategoryBadge) .edit-filter-choice img{width:50px;height:50px}
+.dialog:has(#editWorkCategoryBadge)>.actions{margin-top:8px;padding-top:10px}
+@media(max-width:680px){
+  .dialog:has(#editWorkCategoryBadge){
+    width:min(100%,calc(100vw - 24px));
+    aspect-ratio:auto;
+    max-height:92vh;
+    padding:18px 15px;
+  }
+  .dialog:has(#editWorkCategoryBadge)>.work-image-editor{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto auto auto;
+    gap:9px;
+    margin:12px 0;
+    padding:12px;
+  }
+  .dialog:has(#editWorkCategoryBadge) .work-image-crop-frame{
+    grid-column:1;grid-row:1;
+    width:min(100%,calc(38vh * var(--edit-preview-ratio-number,1)))!important;
+    height:auto!important;max-height:38vh;margin:0 auto;
+  }
+  .dialog:has(#editWorkCategoryBadge) .work-image-editor .crop-grid-toggle{grid-column:1;grid-row:2;justify-self:start}
+  .dialog:has(#editWorkCategoryBadge) .work-image-editor .crop-grid-tone{grid-column:1;grid-row:2;justify-self:end}
+  .dialog:has(#editWorkCategoryBadge) .work-image-editor .avatar-editor-hint{grid-column:1;grid-row:3;margin:2px 0}
+  .dialog:has(#editWorkCategoryBadge) .work-image-editor .collage-zoom-field{grid-column:1;grid-row:4;margin:4px 0}
+  .dialog:has(#editWorkCategoryBadge) .work-image-editor .color-studio-open{grid-column:1;grid-row:5}
+  .dialog:has(#editWorkCategoryBadge) .work-image-editor .edit-filter-block{grid-column:1;grid-row:6;margin-top:4px}
+}
+</style></body></html>
