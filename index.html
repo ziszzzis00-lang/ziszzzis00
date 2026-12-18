@@ -979,6 +979,97 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 }
 #createTagModal .create-tag-footnote{color:#c2afb8}
 
+/* Create-tag dialog: quieter, minimal pastel treatment. */
+#createTagModal .create-tag-dialog{
+  background:#fffdfd;
+  border-color:#f0e7eb;
+  box-shadow:0 18px 48px rgba(92,69,81,.12);
+}
+#createTagModal .create-tag-dialog:before{
+  height:3px;
+  background:#edd5df;
+}
+#createTagModal .create-tag-flower{
+  width:auto;height:auto;margin:0 0 12px;
+  border-radius:0;background:transparent;
+  color:#c995a8;font-size:23px;
+  box-shadow:none;
+}
+#createTagModal .create-tag-kicker{
+  color:#b6a0aa;
+  letter-spacing:2px;
+}
+#createTagModal .create-tag-dialog h2{
+  margin-bottom:20px;
+  color:#76636d;
+}
+#createTagModal .create-tag-field{
+  margin:0 0 17px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+#createTagModal .create-tag-field>span{
+  margin:0 0 8px 2px;
+  color:#94818a;
+  font-weight:500;
+}
+#createTagModal .create-tag-field input{
+  min-height:46px;
+  border-color:#eee4e9;
+  border-radius:11px;
+  background:#fff;
+}
+#createTagModal .create-tag-field input:focus{
+  border-color:#dcb6c5;
+  box-shadow:0 0 0 3px rgba(220,182,197,.12);
+}
+#createTagModal .private-tag-option{
+  gap:11px;
+  margin:0;
+  padding:13px 2px;
+  border:0;
+  border-top:1px solid #f1e9ed;
+  border-bottom:1px solid #f1e9ed;
+  border-radius:0;
+  background:transparent;
+}
+#createTagModal .private-tag-option input{
+  accent-color:#c995a8;
+}
+#createTagModal .private-tag-copy b{
+  color:#81727a;
+  font-weight:550;
+}
+#createTagModal .private-tag-copy small{
+  color:#a3989e;
+}
+#createTagModal .create-tag-actions{
+  margin-top:17px;
+}
+#createTagModal .create-tag-actions button{
+  min-height:45px;
+  border:1px solid #e8ccd7;
+  border-radius:12px;
+  background:#f3e4ea;
+  box-shadow:0 2px 7px rgba(150,112,130,.07);
+  color:#806574;
+}
+#createTagModal .create-tag-actions button:hover{
+  background:#efdae3;
+}
+#createTagModal .create-tag-footnote{
+  margin-top:13px;
+  color:#c0afb6;
+}
+@media(max-width:620px){
+  #createTagModal .create-tag-dialog{padding:27px 20px 20px}
+  #createTagModal .create-tag-field{padding:0;margin-bottom:15px}
+  #createTagModal .private-tag-option{padding:12px 2px}
+  #createTagModal .create-tag-actions button{min-height:45px}
+}
+
 
 /* Mobile tags: centered, slightly larger pills in one horizontal scroll row. */
 @media (max-width:700px){
