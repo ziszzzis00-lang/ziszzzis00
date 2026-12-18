@@ -2246,3 +2246,24 @@ document.addEventListener('click',e=>{
   .create-tag-actions{margin-top:15px}
   .create-tag-actions button{width:100%;min-height:46px}
 }
+
+
+/* Gentle interaction feedback: keep clicks calm, without bounce or pop */
+button:active,
+[role="button"]:active,
+.tab:active,
+.tile:active,
+.contact-link:active,
+.add:active {
+  transform: none !important;
+  transition-duration: .12s !important;
+  animation: none !important;
+}
+button,
+[role="button"],
+.tab,
+.tile,
+.contact-link,
+.add {
+  -webkit-tap-highlight-color: transparent;
+}
