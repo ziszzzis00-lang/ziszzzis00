@@ -365,6 +365,7 @@ export async function onRequest(context) {
         const cfg = await settings(env);
         cfg.workOrder = (Array.isArray(cfg.workOrder) ? cfg.workOrder : [])
           .filter(workId => workId !== id);
+        cfg.homeWorkOrder = (Array.isArray(cfg.homeWorkOrder) ? cfg.homeWorkOrder : []).filter(workId => workId !== id);
 
         if (cfg.workVisuals && typeof cfg.workVisuals === 'object') {
           delete cfg.workVisuals[id];
