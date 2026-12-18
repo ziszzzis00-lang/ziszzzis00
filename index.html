@@ -1397,7 +1397,8 @@ function openHomeManage(){
  $('homeManageTitle').textContent=homeManageMode==='remove'?'管理主頁展示':'標籤作品牆管理';
  $('homeManageHint').textContent=homeManageMode==='remove'?'選取作品後從主頁移除；原標籤中的作品會完整保留。':'選取此標籤的作品，可批量永久刪除。刪除後無法從主頁重新匯入。';
  $('homeManageSaveBtn').textContent=homeManageMode==='remove'?'從主頁移除':'永久刪除所選';
- $('homeManageCancelBtn').textContent=homeManageMode==='remove'?'儲存':'取消';
+ $('homeManageCancelBtn').textContent='儲存';
+ $('homeManageCancelBtn').hidden=homeManageMode==='delete';
  $('homeManageSaveBtn').classList.toggle('danger',homeManageMode==='delete');
  $('homeImportPanel').hidden=true;$('homeManageLayout').classList.remove('import-open');
  $('homeManageToolbar').id='homeManageToolbar';
