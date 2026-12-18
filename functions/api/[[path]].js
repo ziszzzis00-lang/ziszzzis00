@@ -154,7 +154,7 @@ export async function onRequest(context) {
       const visibleIds = new Set(visibleWorkRows.map(w => w.id));
       const visibleCollageIds = new Set(visibleCollages.map(item => item.id));
       const visibleTheme = { ...(data.theme || {}), overrides: Object.fromEntries(Object.entries((data.theme || {}).overrides || {}).filter(([category]) => admin || !privateCategories.includes(category))) };
-      const response = { ...data, categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: visibleWorkRows.map(w => ({ ...w, ...(visuals[w.id] || {}), url: publicImageUrl(w.image_key) })) };
+      const response = { ...data, categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : workRows.map(w => w.id)).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: visibleWorkRows.map(w => ({ ...w, ...(visuals[w.id] || {}), url: publicImageUrl(w.image_key) })) };
       if (!admin) delete response.privateCategories;
       return json(response);
     }
@@ -290,10 +290,21 @@ export async function onRequest(context) {
       const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
       profile.avatarColor = cleanImageColor(profile.avatarColor);
       if (profile.avatar && !imageUrl(profile.avatar) && !String(profile.avatar).startsWith('/api/image/')) return json({ error: '頭像必須使用有效的 HTTPS 圖片網址。' }, 400);
-      const previous = await settings(env); const nextCategories = Array.isArray(body.categories) ? body.categories.slice(0, 80) : []; const privateCategories = Array.isArray(body.privateCategories) ? [...new Set(body.privateCategories.filter(category => typeof category === 'string' && category !== 'All' && nextCategories.includes(category)))].slice(0, 80) : (Array.isArray(previous.privateCategories) ? previous.privateCategories : []); const value = { categories: nextCategories, privateCategories, profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], categoryOrders: previous.categoryOrders && typeof previous.categoryOrders === 'object' ? previous.categoryOrders : {}, workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {} };
+      const previous = await settings(env); const nextCategories = Array.isArray(body.categories) ? body.categories.slice(0, 80) : []; const privateCategories = Array.isArray(body.privateCategories) ? [...new Set(body.privateCategories.filter(category => typeof category === 'string' && category !== 'All' && nextCategories.includes(category)))].slice(0, 80) : (Array.isArray(previous.privateCategories) ? previous.privateCategories : []); const value = { categories: nextCategories, privateCategories, profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], categoryOrders: previous.categoryOrders && typeof previous.categoryOrders === 'object' ? previous.categoryOrders : {}, workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {}, homeWorkOrder: Array.isArray(previous.homeWorkOrder) ? previous.homeWorkOrder : [] };
       await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run();
       if (Array.isArray(body.works)) { for (const w of body.works.slice(0, 500)) if (w && typeof w.id === 'string' && typeof w.category === 'string') await env.DB.prepare('UPDATE works SET category = ? WHERE id = ?').bind(w.category.slice(0, 60), w.id).run(); }
       return json({ ok: true });
+    }
+    if (path === 'works/home-order' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      let body; try { body = await request.json(); } catch { return json({ error: '主頁展示清單格式錯誤' }, 400); }
+      if (!Array.isArray(body.order) || body.order.length > 500 || body.order.some(id => typeof id !== 'string')) return json({ error: '主頁展示清單無效' }, 400);
+      const rows = await env.DB.prepare('SELECT id FROM works').all();
+      const existing = new Set((rows.results || []).map(row => row.id));
+      const cfg = await settings(env);
+      cfg.homeWorkOrder = [...new Set(body.order.filter(id => existing.has(id)))];
+      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      return json({ ok: true, count: cfg.homeWorkOrder.length });
     }
     if (path === 'works/reorder' && request.method === 'POST') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
