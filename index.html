@@ -296,16 +296,12 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
  .collage-canvas.layout-banner{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .collage-region-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:22px;margin:0 2px 11px}
 .collage-region-title{font:600 15px 'Klee One',sans-serif;color:var(--ink)}
-/* Titleless collage regions place admin controls above the glass frame, outside its measured height. */
-/* Keep collage titles and admin controls above the glass frame; the frame starts below this row. */
-/* Admin controls stay outside; title remains in normal flow inside the glass frame. */
-.collage-region-head-outside{position:relative;margin-top:38px}
-.collage-region-head-outside>.collage-region-head{position:relative;min-height:22px;margin:0 2px 11px;overflow:visible;z-index:4}
-.collage-region-head-outside .collage-region-title{display:block;min-width:0}
-.collage-region-head-outside .collage-region-actions{position:absolute;right:0;top:-34px;z-index:4;width:auto}
-.collage-region-titleless>.collage-region-head.is-titleless{position:absolute;left:0;right:0;top:-34px;height:28px;min-height:0;margin:0;overflow:visible}
-.collage-region-titleless .collage-region-head.is-titleless .collage-region-title{display:none}
-@media(max-width:700px){.collage-region-head-outside{margin-top:68px}.collage-region-head-outside>.collage-region-head{align-items:flex-start;flex-direction:column;gap:5px}.collage-region-head-outside .collage-region-actions{top:-64px;right:0;width:auto}.collage-region-head-outside .collage-region-actions select{max-width:150px;flex:0 1 auto}.collage-region-head-outside .collage-region-title{font-size:14px;line-height:1.5}.collage-region-titleless>.collage-region-head.is-titleless{top:-34px;height:28px}.collage-region-titleless .collage-region-head.is-titleless .collage-region-actions{top:0}}
+/* Non-banner collage controls live in a sibling row, fully outside the glass panel. */
+.collage-region-shell{display:flex;flex-direction:column;gap:8px;min-width:0;width:100%}
+.collage-region-shell>.collage-region-actions{position:relative;align-self:flex-end;justify-content:flex-end;width:auto;z-index:2}
+.collage-region-shell>.collage-region-actions select{max-width:150px}
+.collage-region-shell>.collage-region{width:100%;min-width:0}
+@media(max-width:700px){.collage-region-shell{gap:7px}.collage-region-shell>.collage-region-actions{width:auto;align-self:flex-end}.collage-region-shell>.collage-region-actions select{max-width:150px;flex:0 1 auto}}
 
 .collage-region[draggable="true"]{cursor:grab}.collage-region.is-region-dragging{opacity:.45}.collage-region.is-region-over{outline:2px dashed var(--accent);outline-offset:3px}
 .collage-hidden-select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}.edit-collage-options{margin:15px 0 8px}.edit-collage-options .all-create-label{margin:14px 0 8px}.edit-ratio-buttons{grid-template-columns:repeat(5,minmax(0,1fr))}.edit-layout-buttons{grid-template-columns:repeat(5,minmax(0,1fr))}.edit-layout-buttons .work-choice-group{margin:13px 0}.work-ratio-row{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:8px;align-items:stretch}.work-ratio-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.work-ratio-buttons .all-choice,.work-category-buttons .all-choice{min-height:39px;padding:8px 7px;border-radius:12px;font-size:12px}.work-ratio-buttons .all-choice{background:#f5f1fc;border:1px solid #e8e0f5;color:#8173aa}.work-ratio-buttons .all-choice.is-selected{box-shadow:0 0 0 2px rgba(154,137,198,.2);border-color:#b7a9d8;background:#e9e2f6;color:#75669f}.work-direction-toggle{border:1px solid #e5dcf1;border-radius:24px;background:#f0edfa;color:#8173aa;font-size:12px;padding:8px 10px}.work-category-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.work-category-buttons .all-choice{white-space:normal;line-height:1.35}.work-image-crop-frame{max-height:none!important;flex:none;margin:0 auto}
@@ -1434,14 +1430,15 @@ function renderCollages(){
  let prioritizedCollageImages=0;
  list.forEach(region=>{
   if(region.layout==='textWorkspace'){renderTextWorkspaceRegion(root,region);return;}
+  const shell=document.createElement('div');shell.className='collage-region-shell';
   const article=document.createElement('article');article.className='collage-region'+(region.bgMode!=='custom'&&region.bgMode!=='tag'?' collage-region-default-white':'')+(region.layout==='banner'?' collage-region-banner':'')+(!isAdmin&&region.hideFrame===true?' collage-region-no-frame':'')+(isAdmin&&region.hideFrame===true?' collage-region-admin-transparent':'');const articleBg=region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.bgColor||'')?region.bgColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#ffffff');const frameColor=region.hideFrame===true?'#ffffff':(region.bgMode==='custom'||region.bgMode==='tag'?'#ffffff':'#999999');article.style.setProperty('--collage-frame-color',frameColor);if(region.hideFrame!==true){article.style.background=articleBg;article.style.borderColor=articleBg;}article.dataset.regionId=region.id;article.draggable=!!isAdmin;
   const head=document.createElement('div');head.className='collage-region-head';
-  const title=document.createElement('div');title.className='collage-region-title';const displayRegionName=region.name==='Little collage ✧'?'':(region.name||'');if(displayRegionName){const regionName=document.createElement('span');regionName.textContent=displayRegionName;title.append(regionName)}appendInlineAnnotations(title,region.description,region.credits);if(region.layout!=='banner'){article.classList.add('collage-region-head-outside');if(!title.childNodes.length){head.classList.add('is-titleless');article.classList.add('collage-region-titleless')}else{article.classList.add('collage-region-has-title')}head.append(title)}
+  const title=document.createElement('div');title.className='collage-region-title';const displayRegionName=region.name==='Little collage ✧'?'':(region.name||'');if(displayRegionName){const regionName=document.createElement('span');regionName.textContent=displayRegionName;title.append(regionName)}appendInlineAnnotations(title,region.description,region.credits);if(region.layout!=='banner'){head.append(title)}
   if(isAdmin){
    const actions=document.createElement('div');actions.className='collage-region-actions';
    const edit=document.createElement('button');edit.type='button';edit.textContent='版面設定';edit.onclick=()=>openCollageEditor(region);
    if(active==='All'){const remove=document.createElement('button');remove.type='button';remove.textContent='從 All 移除';remove.onclick=async()=>{const previous=[...allCollageOrder];allCollageOrder=allCollageOrder.filter(id=>id!==region.id);try{await saveCollages();render()}catch(e){allCollageOrder=previous;alert('移除失敗：'+e.message)}};actions.append(edit,remove)}else{const del=document.createElement('button');del.type='button';del.textContent='刪除區域';del.onclick=async()=>{if(!confirmDailyDelete('確定刪除這個拼貼區域嗎？原本作品牆的圖片與排序不會受到影響。'))return;const previous=[...collages],previousOrder=[...allCollageOrder],previousCategoryOrders={...categoryCollageOrder};collages=collages.filter(x=>x.id!==region.id);allCollageOrder=allCollageOrder.filter(id=>id!==region.id);Object.keys(categoryCollageOrder).forEach(cat=>categoryCollageOrder[cat]=(categoryCollageOrder[cat]||[]).filter(id=>id!==region.id));try{await saveCollages();render()}catch(e){collages=previous;allCollageOrder=previousOrder;categoryCollageOrder=previousCategoryOrders;alert('刪除失敗：'+e.message)}};actions.append(edit,del)}
-   head.append(actions);
+   if(region.layout==='banner')head.append(actions);else shell.append(actions);
   }
   const canvas=document.createElement('div');canvas.className='collage-canvas layout-'+(region.layout||'equal4');canvas.style.setProperty('--collage-ratio',region.ratio||'4 / 5');const regionBg=region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.bgColor||'')?region.bgColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#ffffff');if(region.hideFrame!==true)canvas.style.background=regionBg;canvas.dataset.regionId=region.id;
   const items=Array.isArray(region.items)?region.items:[];const count=Math.max(slotCount(region.layout),items.length);
@@ -1462,8 +1459,8 @@ function renderCollages(){
    canvas.append(cell);
   }
   article.append(head);article.append(canvas);
-  
-  root.append(article);canvas.querySelectorAll('.collage-cell.is-filled').forEach(cell=>{const item=collageImageInfo(items[Number(cell.dataset.slot)]);if(item)setPanImage(cell.querySelector('img'),cell,item)});
+  if(region.layout==='banner')root.append(article);else{shell.append(article);root.append(shell)}
+  canvas.querySelectorAll('.collage-cell.is-filled').forEach(cell=>{const item=collageImageInfo(items[Number(cell.dataset.slot)]);if(item)setPanImage(cell.querySelector('img'),cell,item)});
  });
 }
 
