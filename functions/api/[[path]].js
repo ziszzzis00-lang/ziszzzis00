@@ -116,6 +116,48 @@ export async function onRequest(context) {
       return json({ authenticated: true }, 200, { 'set-cookie': cookie(token, 7 * 24 * 60 * 60) });
     }
     if (path === 'logout' && request.method === 'POST') { if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403); const raw = getCookie(request, 'archive_session'); if (raw) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(raw)).run(); return json({ ok: true }, 200, { 'set-cookie': clearCookie }); }
+    if (path === 'security/email/status' && request.method === 'GET') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_email_settings (id INTEGER PRIMARY KEY CHECK (id = 1), email TEXT NOT NULL, verified_at INTEGER NOT NULL)').run();
+      const row = await env.DB.prepare('SELECT email, verified_at FROM admin_email_settings WHERE id = 1').first();
+      return json({ email: row?.email || '', verified: !!row?.verified_at });
+    }
+    if (path === 'security/email/send-code' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      if (!env.RESEND_API_KEY) return json({ error: '寄信服務尚未設定 API Key。' }, 503);
+      let body; try { body = await request.json(); } catch { return json({ error: '資料格式錯誤' }, 400); }
+      const email = String(body.email || '').trim().toLowerCase();
+      if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: '請輸入有效的電子郵件地址。' }, 400);
+      const now = Date.now();
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_email_challenges (id INTEGER PRIMARY KEY CHECK (id = 1), email TEXT NOT NULL, code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, sent_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0)').run();
+      const previous = await env.DB.prepare('SELECT sent_at FROM admin_email_challenges WHERE id = 1').first();
+      if (previous && now - previous.sent_at < 60000) return json({ error: '請稍等一分鐘再重新寄送驗證碼。' }, 429);
+      const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+      const codeHash = await sha256(email + ':' + code);
+      await env.DB.prepare('INSERT OR REPLACE INTO admin_email_challenges (id, email, code_hash, expires_at, sent_at, attempts) VALUES (1, ?, ?, ?, ?, 0)').bind(email, codeHash, now + 10 * 60 * 1000, now).run();
+      const from = String(env.EMAIL_FROM || 'onboarding@resend.dev').trim();
+      const sent = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to: [email], subject: 'Zis 管理員信箱驗證碼', text: '你的 Zis 管理員信箱驗證碼是：' + code + '\\n\\n驗證碼 10 分鐘內有效，請勿轉寄或分享。', html: '<div style="font-family:Arial,sans-serif;color:#765c69;line-height:1.8"><h2>Zis 管理員信箱驗證</h2><p>你的驗證碼是：</p><p style="font-size:30px;font-weight:700;letter-spacing:8px">' + code + '</p><p>驗證碼 10 分鐘內有效，請勿轉寄或分享。</p></div>' }) });
+      if (!sent.ok) { await env.DB.prepare('DELETE FROM admin_email_challenges WHERE id = 1').run(); return json({ error: '驗證信寄送失敗，請確認 Resend 設定及收件地址。' }, 502); }
+      return json({ ok: true, message: '驗證碼已寄出，請查看信箱（包含垃圾郵件匣）。' });
+    }
+    if (path === 'security/email/verify-code' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      let body; try { body = await request.json(); } catch { return json({ error: '資料格式錯誤' }, 400); }
+      const email = String(body.email || '').trim().toLowerCase(), code = String(body.code || '').trim();
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !/^\\d{6}$/.test(code)) return json({ error: '信箱或驗證碼格式不正確。' }, 400);
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_email_challenges (id INTEGER PRIMARY KEY CHECK (id = 1), email TEXT NOT NULL, code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, sent_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0)').run();
+      const challenge = await env.DB.prepare('SELECT email, code_hash, expires_at, attempts FROM admin_email_challenges WHERE id = 1').first();
+      if (!challenge || challenge.email !== email || challenge.expires_at < Date.now()) return json({ error: '驗證碼不存在或已過期，請重新寄送。' }, 400);
+      if (challenge.attempts >= 5) { await env.DB.prepare('DELETE FROM admin_email_challenges WHERE id = 1').run(); return json({ error: '驗證錯誤次數過多，請重新寄送驗證碼。' }, 429); }
+      if (!safeEqual(await sha256(email + ':' + code), challenge.code_hash)) {
+        await env.DB.prepare('UPDATE admin_email_challenges SET attempts = attempts + 1 WHERE id = 1').run();
+        return json({ error: '驗證碼不正確，請再試一次。' }, 400);
+      }
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_email_settings (id INTEGER PRIMARY KEY CHECK (id = 1), email TEXT NOT NULL, verified_at INTEGER NOT NULL)').run();
+      await env.DB.prepare('INSERT OR REPLACE INTO admin_email_settings (id, email, verified_at) VALUES (1, ?, ?)').bind(email, Date.now()).run();
+      await env.DB.prepare('DELETE FROM admin_email_challenges WHERE id = 1').run();
+      return json({ ok: true, email });
+    }
     if (path === 'security/password' && request.method === 'POST') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       let body; try { body = await request.json(); } catch { return json({ error: '資料格式錯誤' }, 400); }
