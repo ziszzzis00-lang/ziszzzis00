@@ -2342,7 +2342,7 @@ function renderEditWorkFilterChoices(){
   button.append(thumb,label);button.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}))});root.append(button);
  });
 }
-function updateEditWorkCropPreview(){const img=$('editWorkCropImage'),frame=$('editWorkCropFrame'),ratioValue=$('editWorkRatio').value,[rw,rh]=ratioValue.split('/').map(x=>Number(x.trim())),ratio=(rw/rh)||1;frame.style.setProperty('--edit-preview-ratio',ratioValue);frame.style.setProperty('--edit-preview-ratio-number',String(ratio));fitWorkCropFrame(frame,ratioValue);const editorWidth=frame.parentElement.clientWidth,mobile=window.matchMedia('(max-width:680px)').matches,maxWidth=Math.max(120,mobile?editorWidth-24:(editorWidth-56)*.52),maxHeight=Math.max(150,window.innerHeight*.38),previewWidth=Math.min(maxWidth,maxHeight*ratio);frame.style.setProperty('width',previewWidth+'px','important');frame.style.setProperty('height',(previewWidth/ratio)+'px','important');setPanImage(img,frame,editWorkCrop);img.style.filter=imageFilterCss(editWorkCrop.filter,editWorkCrop.color);syncFilterDot('editWorkFilterDot',editWorkCrop.filter);$('editWorkImageZoom').value=String(editWorkCrop.scale);$('editWorkImageFilter').value=editWorkCrop.filter;renderEditWorkFilterChoices()}
+function updateEditWorkCropPreview(){const img=$('editWorkCropImage'),frame=$('editWorkCropFrame'),ratioValue=$('editWorkRatio').value,[rw,rh]=ratioValue.split('/').map(x=>Number(x.trim())),ratio=(rw/rh)||1;frame.style.setProperty('--edit-preview-ratio',ratioValue);frame.style.setProperty('--edit-preview-ratio-number',String(ratio));fitWorkCropFrame(frame,ratioValue);const editorWidth=frame.parentElement.clientWidth,mobile=window.matchMedia('(max-width:680px)').matches,maxWidth=Math.max(120,mobile?editorWidth-24:(editorWidth-56)*.52),maxHeight=Math.max(120,window.innerHeight*(mobile?.30:.27)),previewWidth=Math.min(maxWidth,maxHeight*ratio);frame.style.setProperty('width',previewWidth+'px','important');frame.style.setProperty('height',(previewWidth/ratio)+'px','important');setPanImage(img,frame,editWorkCrop);img.style.filter=imageFilterCss(editWorkCrop.filter,editWorkCrop.color);syncFilterDot('editWorkFilterDot',editWorkCrop.filter);$('editWorkImageZoom').value=String(editWorkCrop.scale);$('editWorkImageFilter').value=editWorkCrop.filter;renderEditWorkFilterChoices()}
 $('editWorkImageUrl').addEventListener('input',()=>{const typed=$('editWorkImageUrl').value.trim(),url=typed||editWorkOriginalUrl,img=$('editWorkCropImage');if(url&&validHttpsImageUrl(url)){if(img.dataset.url!==url){img.dataset.url=url;img.src=url;$('editWorkImageEditor').style.display='block'}}else if(!url){img.removeAttribute('src');img.dataset.url='';$('editWorkImageEditor').style.display='none'}});
 $('editWorkCropImage').addEventListener('error',()=>{$('editWorkImageEditor').style.display='none'});$('editWorkCropImage').addEventListener('load',()=>{$('editWorkImageEditor').style.display='block';updateEditWorkCropPreview()});
 $('editWorkRatio').addEventListener('change',updateEditWorkCropPreview);$('editWorkImageZoom').addEventListener('input',e=>{editWorkCrop.scale=Number(e.target.value)||1;updateEditWorkCropPreview()});$('editWorkImageFilter').addEventListener('change',e=>{editWorkCrop.filter=e.target.value;updateEditWorkCropPreview()});
@@ -2701,5 +2701,47 @@ document.addEventListener('click',e=>{
   .dialog:has(#editWorkCategoryBadge) .work-image-editor .collage-zoom-field{grid-column:1;grid-row:4;margin:4px 0}
   .dialog:has(#editWorkCategoryBadge) .work-image-editor .color-studio-open{grid-column:1;grid-row:5}
   .dialog:has(#editWorkCategoryBadge) .work-image-editor .edit-filter-block{grid-column:1;grid-row:6;margin-top:4px}
+}
+</style>
+<style id="artwork-editor-compact-v3">
+/* A more compact 4:3 artwork editor with less visual bulk. */
+.dialog:has(#editWorkCategoryBadge){
+  box-sizing:border-box;
+  width:min(820px,calc(100vw - 40px),calc((100vh - 40px)*4/3));
+  aspect-ratio:4/3;
+  max-height:calc(100vh - 36px);
+  padding:17px 20px 15px;
+  overflow-y:auto;
+}
+.dialog:has(#editWorkCategoryBadge)>h2{font-size:20px;margin:0 0 9px}
+.dialog:has(#editWorkCategoryBadge) .edit-work-info{
+  gap:6px 12px;padding:9px 12px;margin-bottom:9px;border-radius:13px;
+}
+.dialog:has(#editWorkCategoryBadge) .edit-work-info .field{margin:0}
+.dialog:has(#editWorkCategoryBadge) .edit-work-info .field>span{margin-bottom:4px}
+.dialog:has(#editWorkCategoryBadge) .edit-work-info .field input{padding:8px 10px}
+.dialog:has(#editWorkCategoryBadge) .edit-work-info>.work-choice-group{margin-top:0;padding-top:6px}
+.dialog:has(#editWorkCategoryBadge) .edit-work-info .work-ratio-row{grid-template-columns:minmax(0,1fr) 104px}
+.dialog:has(#editWorkCategoryBadge)>.work-image-editor{
+  column-gap:18px;row-gap:7px;margin:0 0 7px;padding:10px 12px;
+}
+.dialog:has(#editWorkCategoryBadge) .work-image-crop-frame{max-height:27vh}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .collage-zoom-field{margin-top:4px}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .collage-zoom-field>span{margin-bottom:7px}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .color-studio-open{padding:8px 12px}
+.dialog:has(#editWorkCategoryBadge) .work-image-editor .edit-filter-block{margin-top:4px;padding-top:7px}
+.dialog:has(#editWorkCategoryBadge) .edit-filter-choices{gap:9px;padding:4px 2px 2px}
+.dialog:has(#editWorkCategoryBadge) .edit-filter-choice{flex-basis:49px;width:49px;font-size:9px}
+.dialog:has(#editWorkCategoryBadge) .edit-filter-choice img{width:40px;height:40px;margin-bottom:3px}
+.dialog:has(#editWorkCategoryBadge)>.actions{margin-top:5px;padding-top:7px}
+@media(max-width:680px){
+  .dialog:has(#editWorkCategoryBadge){
+    width:min(100%,calc(100vw - 24px));aspect-ratio:auto;
+    max-height:92vh;padding:16px 14px;overflow-y:auto;
+  }
+  .dialog:has(#editWorkCategoryBadge)>.work-image-editor{padding:10px;gap:8px}
+  .dialog:has(#editWorkCategoryBadge) .work-image-crop-frame{max-height:30vh}
+  .dialog:has(#editWorkCategoryBadge) .edit-filter-choice{flex-basis:52px;width:52px}
+  .dialog:has(#editWorkCategoryBadge) .edit-filter-choice img{width:44px;height:44px}
 }
 </style></body></html>
