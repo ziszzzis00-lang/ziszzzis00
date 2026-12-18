@@ -756,7 +756,7 @@ $('largeHeartBtn').onclick=e=>{e.stopPropagation();if(previewCollage)likeCollage
 async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||'發生錯誤，請稍後再試');return data}
 function syncModalScrollLock(){const open=!!document.querySelector('.overlay.show');document.documentElement.classList.toggle('modal-open',open);document.body.classList.toggle('modal-open',open)}
 function show(id){const modal=$(id);if(!modal)return;modal.classList.add('show');syncModalScrollLock()}
-function clearCollageFramePreview(){if(editingCollageId){const article=[...document.querySelectorAll('.collage-region[data-region-id]')].find(node=>node.dataset.regionId===editingCollageId);if(article)article.classList.remove('collage-region-preview-no-frame')}}
+function clearCollageFramePreview(){if(editingCollageId&&editingCollageOriginal){const index=collages.findIndex(item=>item.id===editingCollageId);if(index>=0)collages[index]=editingCollageOriginal;editingCollageOriginal=null;editingCollageDraft=null;renderCollages()}if(editingCollageId){const article=[...document.querySelectorAll('.collage-region[data-region-id]')].find(node=>node.dataset.regionId===editingCollageId);if(article)article.classList.remove('collage-region-preview-no-frame')}}
 function closeOverlay(overlay){if(overlay?.id==='collageModal')clearCollageFramePreview();if(overlay?.classList.contains('overlay'))overlay.classList.remove('show');syncModalScrollLock()}
 function hide(){clearCollageFramePreview();document.querySelectorAll('.overlay').forEach(x=>x.classList.remove('show'));syncModalScrollLock()}
 $('contactBtn').onclick=()=>show('contactModal');
@@ -772,7 +772,9 @@ $('copyContactEmail').onclick=async()=>{
  }catch(error){button.textContent='再試一次';status.textContent='複製未成功，請手動選取信箱地址。'}
 };
 
-let editingCollageId=null,collageCreateCategory='',editCollagePreviousRatio='4 / 5';
+let editingCollageId=null,collageCreateCategory='',editCollagePreviousRatio='4 / 5',editingCollageOriginal=null,editingCollageDraft=null;
+function collageEditorSlotCount(layout){return ({banner:1,equal4:4,equal3:3,equalLong4:4,heroLeft:3,heroRight:3,heroTop:3,heroLeftFourRight:5,heroRightFourLeft:5,heroTopFourBottom:5,heroBottomFourTop:5}[layout]||4)}
+function updateCollageEditorPreview(){if(!editingCollageId||!editingCollageDraft||!editingCollageOriginal)return;editingCollageDraft.name=$('collageName').value.trim();editingCollageDraft.description=$('collageDescription').value.trim();editingCollageDraft.credits=$('collageCredits').value.trim();editingCollageDraft.ratio=$('collageRatio').value;editingCollageDraft.layout=$('collageLayout').value;editingCollageDraft.hideFrame=$('collageHideFrame').checked;const index=collages.findIndex(item=>item.id===editingCollageId);if(index<0)return;const originalItems=Array.isArray(editingCollageOriginal.items)?editingCollageOriginal.items:[];collages[index]={...editingCollageDraft,items:originalItems.slice(0,collageEditorSlotCount(editingCollageDraft.layout))};renderCollages();const article=[...document.querySelectorAll('.collage-region[data-region-id]')].find(node=>node.dataset.regionId===editingCollageId);if(article)article.classList.toggle('collage-region-preview-no-frame',editingCollageDraft.hideFrame===true)}
 function syncCollageLayoutFields(){
  const banner=$('collageLayout').value==='banner';
  if(banner&&$('collageRatio').value!=='16 / 2')editCollagePreviousRatio=$('collageRatio').value;
@@ -795,7 +797,7 @@ function syncEditCollageButtons(){
  $('editCollageBanner').setAttribute('aria-pressed',String(banner));
 }
 function openCollageEditor(region=null,category=active){
- clearCollageFramePreview();editingCollageId=region?.id||null;collageCreateCategory=region?.category||category;
+ clearCollageFramePreview();editingCollageId=region?.id||null;collageCreateCategory=region?.category||category;editingCollageOriginal=region?JSON.parse(JSON.stringify(region)):null;editingCollageDraft=region?JSON.parse(JSON.stringify(region)):null;
  $('collageModalTitle').textContent=region?'Edit collage ✧':'新增區域';
  $('collageName').value=region?.name||'';
  $('collageDescription').value=region?.description||'';$('collageCredits').value=region?.credits||'';
@@ -998,11 +1000,11 @@ $('addSelectedCollageToAllBtn').onclick=async()=>{
  const previous=[...allCollageOrder];allCollageOrder=[...ids,...previous];const button=$('addSelectedCollageToAllBtn');button.disabled=true;
  try{await saveCollages();allCollageSelectedRegionIds=new Set();hide();render()}catch(error){allCollageOrder=previous;alert('加入 All 失敗：'+error.message);button.disabled=false}
 };
-document.querySelectorAll('[data-edit-ratio]').forEach(button=>button.onclick=()=>{const base=button.dataset.editRatio;const horizontal=$('collageRatio').value==='16 / 9'||$('collageRatio').value==='4 / 3'||$('collageRatio').value==='3 / 2'||$('collageRatio').value==='5 / 4';const inverse={'4 / 5':'5 / 4','3 / 4':'4 / 3','2 / 3':'3 / 2','9 / 16':'16 / 9'};$('collageRatio').value=horizontal?(inverse[base]||base):base;$('collageLayout').value=$('collageLayout').value==='banner'?'equal4':$('collageLayout').value;syncCollageLayoutFields()});
-$('editCollageDirection').onclick=()=>{const current=$('collageRatio').value;const inverse={'4 / 5':'5 / 4','3 / 4':'4 / 3','2 / 3':'3 / 2','9 / 16':'16 / 9','5 / 4':'4 / 5','4 / 3':'3 / 4','3 / 2':'2 / 3','16 / 9':'9 / 16'};if(inverse[current])$('collageRatio').value=inverse[current];syncEditCollageButtons()};
-document.querySelectorAll('[data-edit-layout]').forEach(button=>button.onclick=()=>{$('collageLayout').value=button.dataset.editLayout;syncCollageLayoutFields()});
-$('editCollageBanner').onclick=()=>{$('collageLayout').value=$('collageLayout').value==='banner'?'equal4':'banner';syncCollageLayoutFields()};
-$('collageLayout').onchange=syncCollageLayoutFields;
+document.querySelectorAll('[data-edit-ratio]').forEach(button=>button.onclick=()=>{const base=button.dataset.editRatio;const horizontal=$('collageRatio').value==='16 / 9'||$('collageRatio').value==='4 / 3'||$('collageRatio').value==='3 / 2'||$('collageRatio').value==='5 / 4';const inverse={'4 / 5':'5 / 4','3 / 4':'4 / 3','2 / 3':'3 / 2','9 / 16':'16 / 9'};$('collageRatio').value=horizontal?(inverse[base]||base):base;$('collageLayout').value=$('collageLayout').value==='banner'?'equal4':$('collageLayout').value;syncCollageLayoutFields();updateCollageEditorPreview()});
+$('editCollageDirection').onclick=()=>{const current=$('collageRatio').value;const inverse={'4 / 5':'5 / 4','3 / 4':'4 / 3','2 / 3':'3 / 2','9 / 16':'16 / 9','5 / 4':'4 / 5','4 / 3':'3 / 4','3 / 2':'2 / 3','16 / 9':'9 / 16'};if(inverse[current])$('collageRatio').value=inverse[current];syncEditCollageButtons();updateCollageEditorPreview()};
+document.querySelectorAll('[data-edit-layout]').forEach(button=>button.onclick=()=>{$('collageLayout').value=button.dataset.editLayout;syncCollageLayoutFields();updateCollageEditorPreview()});
+$('editCollageBanner').onclick=()=>{$('collageLayout').value=$('collageLayout').value==='banner'?'equal4':'banner';syncCollageLayoutFields();updateCollageEditorPreview()};
+$('collageLayout').onchange=()=>{syncCollageLayoutFields();updateCollageEditorPreview()};
 $('collageAddBtn').onclick=()=>{if(!isAdmin)return;closeHeaderMenus();const menu=$('addMenu'),open=menu.hidden;menu.hidden=!open;$('collageAddBtn').setAttribute('aria-expanded',String(open))};
 function closeHeaderMenus(){[['addMenu','collageAddBtn'],['sortMenu','collageOrderBtn']].forEach(([menuId,buttonId])=>{$(menuId).hidden=true;$(buttonId).setAttribute('aria-expanded','false')})}
 $('collageOrderBtn').onclick=()=>{if(!isAdmin)return;closeHeaderMenus();$('openGalleryLayoutBtn').innerHTML='<span class="add-menu-icon">▦</span>'+(active==='All'?'主頁作品牆排序':'標籤作品牆排序');$('openHomeManageBtn').innerHTML='<span class="add-menu-icon">♡</span>'+(active==='All'?'管理主頁展示':'標籤作品牆管理');const menu=$('sortMenu'),open=menu.hidden;menu.hidden=!open;$('collageOrderBtn').setAttribute('aria-expanded',String(open))};
@@ -1150,13 +1152,13 @@ $('addRegionMenuBtn').onclick=()=>{closeAddMenu();if(!isAdmin)return;if(active==
 $('addTextWorkspaceMenuBtn').onclick=()=>{closeAddMenu();openTextWorkspaceEditor()};
 document.addEventListener('click',event=>{if(!event.target.closest('.add-menu-wrap'))closeAddMenu()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAddMenu()});
-$('collageHideFrame').addEventListener('change',()=>{if(!editingCollageId)return;const article=[...document.querySelectorAll('.collage-region[data-region-id]')].find(node=>node.dataset.regionId===editingCollageId);if(article)article.classList.toggle('collage-region-preview-no-frame',$('collageHideFrame').checked)});
+$('collageHideFrame').addEventListener('change',updateCollageEditorPreview);
 $('saveCollageBtn').onclick=async()=>{
  const name=$('collageName').value.trim();
  const previousCollages=JSON.parse(JSON.stringify(collages)),previousAllOrder=[...allCollageOrder],previousCategoryOrders=JSON.parse(JSON.stringify(categoryCollageOrder));
- if(editingCollageId){const item=collages.find(x=>x.id===editingCollageId);if(!item)return;item.name=name;item.description=$('collageDescription').value.trim();item.credits=$('collageCredits').value.trim();item.ratio=$('collageRatio').value;item.layout=$('collageLayout').value;item.hideFrame=$('collageHideFrame').checked}
+ if(editingCollageId){const index=collages.findIndex(x=>x.id===editingCollageId);if(index<0)return;const source=editingCollageDraft||collages[index];const originalItems=Array.isArray(editingCollageOriginal?.items)?editingCollageOriginal.items:(Array.isArray(source.items)?source.items:[]);collages[index]={...source,name,description:$('collageDescription').value.trim(),credits:$('collageCredits').value.trim(),ratio:$('collageRatio').value,layout:$('collageLayout').value,hideFrame:$('collageHideFrame').checked,items:originalItems.slice(0,collageEditorSlotCount($('collageLayout').value))};}
  else {const targetCategory=collageCreateCategory||active;const newRegion={id:crypto.randomUUID(),category:targetCategory,name,description:$('collageDescription').value.trim(),credits:$('collageCredits').value.trim(),ratio:$('collageRatio').value,layout:$('collageLayout').value,hideFrame:$('collageHideFrame').checked,items:[]};collages.push(newRegion);if(targetCategory==='All')allCollageOrder=[newRegion.id,...allCollageOrder.filter(id=>id!==newRegion.id)];else categoryCollageOrder[targetCategory]=[newRegion.id,...(categoryCollageOrder[targetCategory]||[])]}
- const btn=$('saveCollageBtn');btn.disabled=true;try{await saveCollages();hide();render()}catch(e){collages=previousCollages;allCollageOrder=previousAllOrder;categoryCollageOrder=previousCategoryOrders;render();alert('拼貼設定儲存失敗，已還原畫面中的修改；原本資料不會被清除：'+e.message)}finally{btn.disabled=false}
+ const btn=$('saveCollageBtn');btn.disabled=true;try{await saveCollages();editingCollageOriginal=null;editingCollageDraft=null;editingCollageId=null;hide();render()}catch(e){collages=previousCollages;allCollageOrder=previousAllOrder;categoryCollageOrder=previousCategoryOrders;render();updateCollageEditorPreview();alert('拼貼設定儲存失敗，已還原畫面中的修改；原本資料不會被清除：'+e.message)}finally{btn.disabled=false}
 };
 let editingCollageImage=null,collageCrop={x:50,y:50,scale:1,filter:'original',color:normalizeImageColor()},collageCropPointer=null,collageCropAspectRatio=1;
 function collageImageInfo(item){
