@@ -1327,9 +1327,9 @@ $('editCollageDirection').onclick=()=>{const current=$('collageRatio').value;con
 document.querySelectorAll('[data-edit-layout]').forEach(button=>button.onclick=()=>{$('collageLayout').value=button.dataset.editLayout;syncCollageLayoutFields();updateCollageEditorPreview()});
 $('editCollageBanner').onclick=()=>{$('collageLayout').value=$('collageLayout').value==='banner'?'equal4':'banner';syncCollageLayoutFields();updateCollageEditorPreview()};
 $('collageLayout').onchange=()=>{syncCollageLayoutFields();updateCollageEditorPreview()};
-$('collageAddBtn').onclick=()=>{if(!isAdmin)return;closeHeaderMenus();const menu=$('addMenu'),open=menu.hidden;menu.hidden=!open;$('collageAddBtn').setAttribute('aria-expanded',String(open))};
+$('collageAddBtn').onclick=()=>{if(!isAdmin)return;const menu=$('addMenu'),open=menu.hidden;closeHeaderMenus();if(open){menu.hidden=false;$('collageAddBtn').setAttribute('aria-expanded','true')}};
 function closeHeaderMenus(){[['addMenu','collageAddBtn'],['sortMenu','collageOrderBtn']].forEach(([menuId,buttonId])=>{$(menuId).hidden=true;$(buttonId).setAttribute('aria-expanded','false')})}
-$('collageOrderBtn').onclick=()=>{if(!isAdmin)return;closeHeaderMenus();$('openGalleryLayoutBtn').innerHTML='<span class="add-menu-icon">▦</span>'+(active==='All'?'主頁作品牆排序':'標籤作品牆排序');$('openHomeManageBtn').innerHTML='<span class="add-menu-icon">♡</span>'+(active==='All'?'管理主頁展示':'標籤作品牆管理');const menu=$('sortMenu'),open=menu.hidden;menu.hidden=!open;$('collageOrderBtn').setAttribute('aria-expanded',String(open))};
+$('collageOrderBtn').onclick=()=>{if(!isAdmin)return;const menu=$('sortMenu'),open=menu.hidden;closeHeaderMenus();if(open){$('openGalleryLayoutBtn').innerHTML='<span class="add-menu-icon">▦</span>'+(active==='All'?'主頁作品牆排序':'標籤作品牆排序');$('openHomeManageBtn').innerHTML='<span class="add-menu-icon">♡</span>'+(active==='All'?'管理主頁展示':'標籤作品牆管理');menu.hidden=false;$('collageOrderBtn').setAttribute('aria-expanded','true')}};
 $('openHomeManageBtn').onclick=()=>{closeHeaderMenus();if(!isAdmin)return;openHomeManage()};
 $('openRegionSortMenuBtn').onclick=()=>{closeHeaderMenus();if(!isAdmin)return;renderCollageOrderList();show('collageOrderModal')};
 let galleryPreviewOrder=[];
@@ -2201,4 +2201,48 @@ document.addEventListener('click',e=>{
   .tabs-all{flex-basis:56px;min-width:56px}
   .tabs-all .tab{width:56px;flex-basis:56px}
   .tabs{grid-template-columns:repeat(3,68px);grid-auto-columns:68px}
+}
+
+
+/* Refined new-tag dialog: soft editorial card with comfortable mobile controls. */
+.create-tag-dialog{
+  width:min(430px,100%);
+  padding:30px 28px 24px;
+  border:1px solid rgba(255,255,255,.94);
+  border-radius:24px;
+  background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(255,249,250,.96));
+  box-shadow:0 22px 68px rgba(73,52,61,.16),0 2px 8px rgba(73,52,61,.035);
+}
+.create-tag-dialog:before{height:4px;opacity:.85}
+.create-tag-flower{width:46px;height:46px;margin-bottom:12px;box-shadow:0 4px 14px rgba(205,153,173,.14)}
+.create-tag-kicker{font-size:9px;letter-spacing:2.3px}
+.create-tag-dialog h2{margin:8px 0 12px;font-size:25px}
+.create-tag-field{text-align:left;margin:14px 0 12px}
+.create-tag-field>span{margin-bottom:7px;font-size:11px;letter-spacing:.25px}
+.create-tag-field input{
+  min-height:46px;
+  padding:12px 14px;
+  border:1px solid rgba(218,199,208,.72);
+  border-radius:13px;
+  background:rgba(255,255,255,.88);
+  font-size:13px;
+  transition:border-color .18s,box-shadow .18s;
+}
+.create-tag-field input:focus{border-color:#d9a2b6;box-shadow:0 0 0 3px rgba(217,162,182,.12);outline:none}
+.private-tag-option{padding:12px 13px;border:1px solid rgba(225,211,219,.7);border-radius:13px;background:rgba(255,255,255,.56);text-align:left}
+.create-tag-actions{margin-top:14px}
+.create-tag-actions button{min-height:43px;min-width:150px;border-radius:13px}
+.create-tag-footnote{margin-top:17px;letter-spacing:.4px}
+@media(max-width:620px){
+  .create-tag-dialog{
+    width:100%;
+    max-width:420px;
+    padding:26px 19px 21px;
+    border-radius:22px;
+  }
+  .create-tag-dialog h2{font-size:23px}
+  .create-tag-field input{min-height:48px;font-size:16px}
+  .private-tag-option{gap:11px;padding:13px}
+  .create-tag-actions{margin-top:15px}
+  .create-tag-actions button{width:100%;min-height:46px}
 }
