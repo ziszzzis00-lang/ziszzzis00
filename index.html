@@ -527,25 +527,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-workspace-card{position:relative;box-sizing:border-box;width:100%;max-width:none;margin:0;padding:26px 30px;border:1px solid rgba(255,255,255,.78);border-radius:18px;box-shadow:0 12px 34px rgba(73,52,61,.08);overflow:hidden;min-width:0}
 .text-workspace-card.is-glass:before,.text-workspace-card.is-tag:before{content:"";position:absolute;inset:0;z-index:0;display:block!important;pointer-events:none;border-radius:inherit;background:none;opacity:0}
 .text-workspace-card.is-glass:after{content:"";position:absolute;inset:0;z-index:0;display:block!important;pointer-events:none;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.34),transparent 32%,transparent 72%,rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.52)}
-/* Dappled light belongs to the card's outer shadow only; never paint the card face. */
-.collage-region-text-workspace.has-tag-shadow{isolation:isolate;overflow:visible}
-.collage-region-text-workspace.has-tag-shadow:before{
- content:"";position:absolute;z-index:2;pointer-events:none;
- inset:-12px -9px;padding:12px 9px;border-radius:28px;opacity:.9;
- background:
-  radial-gradient(ellipse 13% 38% at 8% 17%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 48%,#fff0c8) 0%,rgba(255,248,224,.65) 32%,transparent 76%),
-  radial-gradient(ellipse 17% 30% at 27% 91%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 38%,#fff1d2) 0%,rgba(255,247,222,.56) 35%,transparent 78%),
-  radial-gradient(ellipse 14% 42% at 53% 7%,rgba(255,247,216,.88) 0%,rgba(255,250,235,.48) 35%,transparent 78%),
-  radial-gradient(ellipse 18% 34% at 78% 92%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 42%,#fff0cf) 0%,rgba(255,247,222,.62) 34%,transparent 78%),
-  radial-gradient(ellipse 12% 36% at 96% 21%,rgba(255,255,255,.9) 0%,rgba(255,247,220,.5) 35%,transparent 78%);
- filter:blur(7px);
- mix-blend-mode:screen;
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
- -webkit-mask-composite:xor;
- mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
- mask-composite:exclude;
-}
-.collage-region-text-workspace.has-tag-shadow>.text-workspace-card{z-index:1}
+
 .text-workspace-card.has-decoration:before,.text-workspace-card.has-decoration:after{content:"";position:absolute;width:42px;height:58px;border-radius:7px;top:-22px;right:24px;transform:rotate(28deg);background:var(--text-card-accent,#e9a9bd);opacity:.14;pointer-events:none}
 .text-workspace-card.has-decoration:after{right:48px;top:-28px;transform:rotate(28deg);background:var(--text-card-second,#dceee4);opacity:.55}
 .text-workspace-card-body{position:relative;z-index:1;min-width:0;color:var(--ink);font-size:14px;line-height:1.9;overflow-wrap:anywhere}
@@ -2085,7 +2067,7 @@ function orderedCollagesForCategory(category){
 function textWorkspaceTagColor(category){const o=(theme.overrides||{})[category]||{};return /^#[0-9a-f]{6}$/i.test(o.bg||'')?o.bg:(/^#[0-9a-f]{6}$/i.test(theme.tag||'')?theme.tag:'#e8f2eb')}
 function textWorkspaceTagPageBg(category){const o=(theme.overrides||{})[category]||{};return /^#[0-9a-f]{6}$/i.test(o.pageBg||'')?o.pageBg:(/^#[0-9a-f]{6}$/i.test(theme.bg||'')?theme.bg:'#ffffff')}
 function renderTextWorkspaceRegion(root,region){
- const article=document.createElement('article');const mode=['glass','tag','custom'].includes(region.textCardMode)?region.textCardMode:'custom';article.className='collage-region collage-region-text-workspace'+(mode==='tag'?' has-tag-shadow':'');article.dataset.regionId=region.id;article.style.setProperty('--text-card-accent',textWorkspaceTagColor(region.category));
+ const article=document.createElement('article');article.className='collage-region collage-region-text-workspace';article.dataset.regionId=region.id;
  const card=document.createElement('div');
  card.className='text-workspace-card'+(region.textCardDecor!==false&&mode==='legacy'?' has-decoration':'')+(mode==='glass'?' is-glass':mode==='tag'?' is-tag':'');
  const bg=textWorkspaceCardBackground(mode,region.category,region.textCardBg);
