@@ -3275,4 +3275,37 @@ document.addEventListener('click',e=>{
 .contact-menu-option-icon{width:24px;height:24px;font-size:14px}
 .contact-menu-arrow{font-size:14px}
 </style>
+
+<style id="text-card-dappled-light-v1">
+/* Trial: soft, tag-tinted dappled sunlight inside text-card surfaces.
+   Existing card shadow dimensions and blur remain untouched. */
+.text-region-card{
+  position:relative;
+  isolation:isolate;
+}
+.text-region-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  border-radius:inherit;
+  background:
+    radial-gradient(ellipse at 18% 16%,color-mix(in srgb,currentColor 11%,transparent) 0%,transparent 34%),
+    radial-gradient(ellipse at 83% 78%,color-mix(in srgb,currentColor 9%,transparent) 0%,transparent 38%),
+    radial-gradient(circle at 12% 28%,rgba(255,255,255,.62) 0 1.2px,transparent 3.8px),
+    radial-gradient(circle at 27% 12%,rgba(255,255,255,.5) 0 1px,transparent 3.3px),
+    radial-gradient(circle at 39% 34%,color-mix(in srgb,currentColor 12%,white) 0 1.1px,transparent 4px),
+    radial-gradient(circle at 67% 17%,rgba(255,255,255,.56) 0 1.3px,transparent 4.2px),
+    radial-gradient(circle at 86% 31%,color-mix(in srgb,currentColor 13%,white) 0 1px,transparent 3.7px),
+    radial-gradient(circle at 73% 68%,rgba(255,255,255,.48) 0 1.2px,transparent 4px),
+    radial-gradient(circle at 24% 82%,color-mix(in srgb,currentColor 10%,white) 0 1px,transparent 3.5px),
+    radial-gradient(circle at 51% 88%,rgba(255,255,255,.48) 0 1.1px,transparent 3.8px);
+  opacity:.72;
+}
+.text-region-card>*{
+  position:relative;
+  z-index:1;
+}
+</style>
 </body></html>
