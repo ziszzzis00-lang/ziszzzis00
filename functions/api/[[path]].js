@@ -121,7 +121,7 @@ export async function onRequest(context) {
       const verifiedEmail = await env.DB.prepare('SELECT email FROM admin_email_settings WHERE id = 1').first();
       // The isolated preview site uses its own D1 database and ADMIN_USERNAME/ADMIN_PASSWORD
       // secrets. Skip email OTP only on this exact preview alias; production keeps email OTP.
-      if (url.hostname === 'feature-inner-frames-in-text.ziszzzis00.pages.dev') {
+      if (url.hostname === 'feature-inner-frames-in-text.ziszzzis00.pages.dev' || url.hostname === 'integration-collage-warm-bei.ziszzzis00.pages.dev') {
         const sessionToken = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('');
         await env.DB.prepare('INSERT INTO sessions (token_hash, expires_at) VALUES (?, ?)').bind(await sha256(sessionToken), Date.now() + 7 * 24 * 60 * 60 * 1000).run();
         return json({ authenticated: true, previewEmailOtpSkipped: true }, 200, { 'set-cookie': cookie(sessionToken, 7 * 24 * 60 * 60) });
