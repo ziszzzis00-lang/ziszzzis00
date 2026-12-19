@@ -3513,4 +3513,28 @@ document.addEventListener('click',e=>{
 #textWorkspaceShadowToggle.is-on{border-color:#d9a9bd;background:linear-gradient(110deg,#fff0f5,#f0f7f1);color:#8d6679;box-shadow:0 0 0 2px rgba(217,166,186,.12)}
 #textWorkspaceShadowToggle.is-on::before{background:#c78da7;box-shadow:0 0 0 3px rgba(199,141,167,.15)}
 </style>
+<style id="filter-strip-horizontal-scroll-v1">
+
+/* Make every circular filter strip reliably horizontally scrollable. */
+.edit-filter-choices{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(190,150,170,.55) transparent;
+  cursor:grab;
+}
+.edit-filter-choices:active{cursor:grabbing}
+.edit-filter-choices::-webkit-scrollbar{display:block;height:4px}
+.edit-filter-choices::-webkit-scrollbar-thumb{background:rgba(190,150,170,.55);border-radius:99px}
+.edit-filter-choices::-webkit-scrollbar-track{background:transparent}
+</style>
 </body></html>
