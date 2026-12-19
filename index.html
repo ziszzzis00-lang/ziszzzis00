@@ -2159,8 +2159,8 @@ function createTextInnerFrame(data={}){
  const resize=document.createElement('button');resize.type='button';resize.className='text-inner-frame-resize';resize.title='拖曳調整大小';const rotate=document.createElement('button');rotate.type='button';rotate.className='text-inner-frame-rotate';rotate.textContent='↻';rotate.title='拖曳旋轉；雙擊回正';frame.append(content,tools,rotate,resize);editor.append(frame);
  // Keep a real editable line after absolutely-positioned frames so the outer editor
  // can always place its caret and continue typing.
- editor.querySelectorAll(':scope > .text-inner-frame-caret-anchor').forEach(node=>node.remove());
- const caretAnchor=document.createElement('p');caretAnchor.className='text-inner-frame-caret-anchor';caretAnchor.contentEditable='true';caretAnchor.innerHTML='<br>';editor.append(caretAnchor);
+ let caretAnchor=editor.querySelector(':scope > .text-inner-frame-caret-anchor');
+ if(!caretAnchor){caretAnchor=document.createElement('p');caretAnchor.className='text-inner-frame-caret-anchor';caretAnchor.contentEditable='true';caretAnchor.innerHTML='<br>';editor.append(caretAnchor)}
  selectTextInnerFrame(frame);
  const caretRange=document.createRange();caretRange.selectNodeContents(caretAnchor);caretRange.collapse(true);
  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(caretRange);caretAnchor.focus();
@@ -2269,7 +2269,7 @@ $('textWorkspaceBorderValue').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceRadiusValue').oninput=updateTextWorkspaceEditorStyle;
 $('saveTextWorkspace').onclick=async()=>{
  if(!isAdmin)return;const category=editingTextWorkspaceId?collages.find(item=>item.id===editingTextWorkspaceId)?.category:$('textWorkspaceCategory').value;
- const frameData=collectTextInnerFrames();const bodyNode=$('textWorkspaceEditor').cloneNode(true);bodyNode.querySelectorAll('.text-inner-frame,.text-inner-frame-caret-anchor').forEach(node=>node.remove());const body=bodyNode.innerHTML.trim();if(!body&&!frameData.some(frame=>frame.html.trim())){alert('先寫一點文字、插入圖片或新增有內容的內框再儲存喔！');return}
+ const frameData=collectTextInnerFrames();const bodyNode=$('textWorkspaceEditor').cloneNode(true);bodyNode.querySelectorAll('.text-inner-frame').forEach(node=>node.remove());bodyNode.querySelectorAll('.text-inner-frame-caret-anchor').forEach(node=>{if(!node.textContent.trim()&&!node.querySelector('img'))node.remove();else node.classList.remove('text-inner-frame-caret-anchor')});const body=bodyNode.innerHTML.trim();if(!body&&!frameData.some(frame=>frame.html.trim())){alert('先寫一點文字、插入圖片或新增有內容的內框再儲存喔！');return}
  if(body.length>16000||frameData.some(frame=>frame.html.length>6000)){alert('內容稍微太長了，請精簡一些再儲存。');return}
  const name=$('textWorkspaceName').value.trim(),bg=$('textWorkspaceBg').value,cardMode=$('textWorkspaceColorPanel').dataset.mode||'glass';
  const borderWidth=Number($('textWorkspaceBorderValue').value)||0;const data={name,category,textBody:body,textFrames:frameData,textCardMode:cardMode,textTitleFont:$('textWorkspaceTitleFont').value||'Georgia',textTitleSize:Number($('textWorkspaceTitleSize').value)||18,textTitleColor:$('textWorkspaceTitleColor').value,textTitleBold:$('textWorkspaceTitleBold').checked,textTitleOutline:$('textWorkspaceTitleOutline').checked,textCardBg:bg,textCardBorder:borderWidth>0,textCardBorderWidth:borderWidth,textCardBorderColor:$('textWorkspaceBorderColor').value,textCardShadow:$('textWorkspaceShadowToggle').getAttribute('aria-pressed')==='true',textCardRadius:Number($('textWorkspaceRadiusValue').value)||0,layout:'textWorkspace',ratio:'1 / 1',items:[]};
