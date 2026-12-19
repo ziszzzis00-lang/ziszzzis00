@@ -1630,7 +1630,7 @@ function createCollageOrderPreview(region){
   const body=document.createElement('div');body.className='text-workspace-card-body';body.innerHTML=region.textBody||'';if(Array.isArray(region.textFrames)&&region.textFrames.length)body.style.minHeight='150px';card.append(body);preview.append(card);
  }else{
   const canvas=document.createElement('div');canvas.className='collage-order-preview-canvas collage-canvas layout-'+(region.layout||'equal4');canvas.style.setProperty('--collage-ratio',region.layout==='banner'?'16 / 2':(region.ratio||'4 / 5'));
-  const slotCount={banner:1,equal4:4,equal3:3,equalLong4:4,heroLeft:3,heroRight:3,heroTop:3,heroLeftFourRight:5,heroRightFourLeft:5,heroTopFourBottom:5,heroBottomFourTop:5,heroLeftSevenRight:8,heroRightSevenLeft:8,heroTopSevenBottom:8,heroBottomSevenTop:8}[region.layout]||4;
+  const slotCount={fullBleed:1,banner:1,equal4:4,equal3:3,equalLong4:4,heroLeft:3,heroRight:3,heroTop:3,heroLeftFourRight:5,heroRightFourLeft:5,heroTopFourBottom:5,heroBottomFourTop:5,heroLeftSevenRight:8,heroRightSevenLeft:8,heroTopSevenBottom:8,heroBottomSevenTop:8}[region.layout]||4;
   const items=Array.isArray(region.items)?region.items:[],count=Math.max(slotCount,items.length);
   for(let i=0;i<count;i++){
    const item=collageImageInfo(items[i]),cell=document.createElement('div');cell.className='collage-order-preview-cell collage-cell'+(item?' is-filled':' is-empty');
@@ -1804,7 +1804,7 @@ function renderAllCreateLivePreview(){
  const title=document.createElement('div');title.className='collage-region-title';if(region.name){const span=document.createElement('span');span.textContent=region.name;title.append(span)}appendInlineAnnotations(title,region.description,region.credits);if(!title.childNodes.length)title.textContent='區域名稱預覽';
  if(!allCreateBanner)article.append(title);
  const canvas=document.createElement('div');canvas.className='collage-canvas layout-'+region.layout;canvas.style.setProperty('--collage-ratio',region.ratio);if(!allCreateHideFrame)canvas.style.background=bg;
- const count=({banner:1,equal4:4,equal3:3,equalLong4:4,heroLeft:3,heroRight:3,heroTop:3,heroLeftFourRight:5,heroRightFourLeft:5,heroTopFourBottom:5,heroBottomFourTop:5,heroLeftSevenRight:8,heroRightSevenLeft:8,heroTopSevenBottom:8,heroBottomSevenTop:8})[region.layout]||4;
+ const count=({fullBleed:1,banner:1,equal4:4,equal3:3,equalLong4:4,heroLeft:3,heroRight:3,heroTop:3,heroLeftFourRight:5,heroRightFourLeft:5,heroTopFourBottom:5,heroBottomFourTop:5,heroLeftSevenRight:8,heroRightSevenLeft:8,heroTopSevenBottom:8,heroBottomSevenTop:8})[region.layout]||4;
  for(let i=0;i<count;i++){const cell=document.createElement('div');cell.className='collage-cell is-empty';if(!allCreateHideFrame){cell.style.background=bg;cell.style.borderColor=allCreateBgMode==='white'?'#999999':'#ffffff'}canvas.append(cell)}
  article.append(canvas);root.append(article);
 }
