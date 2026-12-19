@@ -121,7 +121,7 @@ export async function onRequest(context) {
       const verifiedEmail = await env.DB.prepare('SELECT email FROM admin_email_settings WHERE id = 1').first();
       // The isolated preview site uses its own D1 database and ADMIN_USERNAME/ADMIN_PASSWORD
       // secrets. Skip email OTP only on this exact preview alias; production keeps email OTP.
-      if (url.hostname === 'feature-inner-frames-in-text.ziszzzis00.pages.dev') {
+      if (url.hostname === 'feature-inner-frames-in-text.ziszzzis00.pages.dev' || url.hostname === 'integration-collage-warm-bei.ziszzzis00.pages.dev') {
         const sessionToken = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('');
         await env.DB.prepare('INSERT INTO sessions (token_hash, expires_at) VALUES (?, ?)').bind(await sha256(sessionToken), Date.now() + 7 * 24 * 60 * 60 * 1000).run();
         return json({ authenticated: true, previewEmailOtpSkipped: true }, 200, { 'set-cookie': cookie(sessionToken, 7 * 24 * 60 * 60) });
@@ -376,8 +376,8 @@ export async function onRequest(context) {
       let body; try { body = await request.json(); } catch { return json({ error: '拼貼資料格式錯誤' }, 400); }
       if (!Array.isArray(body.collages) || body.collages.length > 120) return json({ error: '拼貼區域數量無效' }, 400);
       const cfg = await settings(env); const validCategories = new Set(cfg.categories || []);
-      const validLayouts = new Set(['equal4', 'equal3', 'equalLong4', 'heroLeft', 'heroRight', 'heroTop', 'heroLeftFourRight', 'heroRightFourLeft', 'heroTopFourBottom', 'heroBottomFourTop', 'banner', 'text', 'textWorkspace']);
-      const validRatios = new Set(['4 / 5', '3 / 4', '2 / 3', '9 / 16', '16 / 9', '4 / 3', '3 / 2', '5 / 4', '1 / 1', '16 / 2']);
+      const validLayouts = new Set(['equal4', 'equal3', 'equalLong4', 'heroLeft', 'heroRight', 'heroTop', 'heroLeftFourRight', 'heroRightFourLeft', 'heroTopFourBottom', 'heroBottomFourTop', 'heroLeftSevenRight', 'heroRightSevenLeft', 'heroTopSevenBottom', 'heroBottomSevenTop', 'fullBleed', 'banner', 'text', 'textWorkspace']);
+      const validRatios = new Set(['4 / 5', '3 / 4', '2 / 3', '9 / 16', '16 / 9', '4 / 3', '3 / 2', '5 / 4', '1 / 1', '5 / 7', '7 / 5', '16 / 2']);
       const existingRows = await env.DB.prepare('SELECT id FROM works').all();
       const existingIds = new Set((existingRows.results || []).map(row => row.id));
       const cleaned = [];
@@ -386,6 +386,7 @@ export async function onRequest(context) {
         const ids = Array.isArray(item.items) ? item.items.slice(0, 20).map(entry => {
           if (typeof entry === 'string' && existingIds.has(entry)) return entry;
           if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+            if (entry.type === 'color' && /^#[0-9a-f]{6}$/i.test(String(entry.color || ''))) return { type: 'color', color: String(entry.color).toLowerCase() };
             const url = imageUrl(entry.url);
             if (!url) return null;
             const clamp = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
