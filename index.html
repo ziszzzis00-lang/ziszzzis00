@@ -3571,4 +3571,55 @@ document.addEventListener('click',e=>{
 #workEditModal #editWorkFilterChoices::-webkit-scrollbar{display:block!important;height:4px}
 #workEditModal #editWorkFilterChoices::-webkit-scrollbar-thumb{background:rgba(190,150,170,.55);border-radius:99px}
 </style>
+
+<script id="filter-strip-drag-to-scroll-v1">
+/* Let users grab a filter circle and drag the whole rail with a mouse.
+   Touch devices keep native horizontal panning, while taps still select filters. */
+(()=>{
+  let active=null;
+  let suppressClickUntil=0;
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0)return;
+    const button=e.target.closest('.edit-filter-choices .edit-filter-choice');
+    if(!button)return;
+    const rail=button.closest('.edit-filter-choices');
+    if(!rail||rail.scrollWidth<=rail.clientWidth+2)return;
+    active={rail,startX:e.clientX,lastX:e.clientX,moved:false};
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(!active)return;
+    const dx=e.clientX-active.lastX;
+    if(!active.moved&&Math.abs(e.clientX-active.startX)>5){
+      active.moved=true;
+      active.rail.classList.add('is-dragging');
+    }
+    if(active.moved){
+      active.rail.scrollLeft-=dx;
+      e.preventDefault();
+    }
+    active.lastX=e.clientX;
+  },{capture:true,passive:false});
+  const finish=()=>{
+    if(!active)return;
+    if(active.moved)suppressClickUntil=Date.now()+350;
+    active.rail.classList.remove('is-dragging');
+    active=null;
+  };
+  document.addEventListener('pointerup',finish,true);
+  document.addEventListener('pointercancel',finish,true);
+  document.addEventListener('click',e=>{
+    if(Date.now()<suppressClickUntil&&e.target.closest('.edit-filter-choices .edit-filter-choice')){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  },true);
+})();
+</script>
+<style id="filter-strip-drag-feedback-v1">
+.edit-filter-choices .edit-filter-choice{user-select:none;-webkit-user-select:none}
+.edit-filter-choices .edit-filter-choice img{pointer-events:none;-webkit-user-drag:none}
+.edit-filter-choices.is-dragging{cursor:grabbing;scroll-behavior:auto!important}
+.edit-filter-choices.is-dragging .edit-filter-choice{pointer-events:none}
+</style>
+
 </body></html>
