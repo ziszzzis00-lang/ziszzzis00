@@ -530,14 +530,20 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 /* Dappled light belongs to the card's outer shadow only; never paint the card face. */
 .collage-region-text-workspace.has-tag-shadow{isolation:isolate;overflow:visible}
 .collage-region-text-workspace.has-tag-shadow:before{
- content:"";position:absolute;z-index:0;pointer-events:none;
- inset:-13px -9px;border-radius:27px;filter:blur(13px);opacity:.78;
+ content:"";position:absolute;z-index:2;pointer-events:none;
+ inset:-12px -9px;padding:12px 9px;border-radius:28px;opacity:.9;
  background:
-  radial-gradient(ellipse 8% 30% at 10% 18%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 42%,#fff1cf) 0%,transparent 76%),
-  radial-gradient(ellipse 12% 25% at 27% 83%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 34%,#fff4dc) 0%,transparent 78%),
-  radial-gradient(ellipse 9% 32% at 51% 13%,rgba(255,247,220,.86) 0%,transparent 77%),
-  radial-gradient(ellipse 13% 28% at 76% 82%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 38%,#fff1d5) 0%,transparent 78%),
-  radial-gradient(ellipse 8% 24% at 94% 23%,rgba(255,255,255,.82) 0%,transparent 78%);
+  radial-gradient(ellipse 13% 38% at 8% 17%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 48%,#fff0c8) 0%,rgba(255,248,224,.65) 32%,transparent 76%),
+  radial-gradient(ellipse 17% 30% at 27% 91%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 38%,#fff1d2) 0%,rgba(255,247,222,.56) 35%,transparent 78%),
+  radial-gradient(ellipse 14% 42% at 53% 7%,rgba(255,247,216,.88) 0%,rgba(255,250,235,.48) 35%,transparent 78%),
+  radial-gradient(ellipse 18% 34% at 78% 92%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 42%,#fff0cf) 0%,rgba(255,247,222,.62) 34%,transparent 78%),
+  radial-gradient(ellipse 12% 36% at 96% 21%,rgba(255,255,255,.9) 0%,rgba(255,247,220,.5) 35%,transparent 78%);
+ filter:blur(7px);
+ mix-blend-mode:screen;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ mask-composite:exclude;
 }
 .collage-region-text-workspace.has-tag-shadow>.text-workspace-card{z-index:1}
 .text-workspace-card.has-decoration:before,.text-workspace-card.has-decoration:after{content:"";position:absolute;width:42px;height:58px;border-radius:7px;top:-22px;right:24px;transform:rotate(28deg);background:var(--text-card-accent,#e9a9bd);opacity:.14;pointer-events:none}
