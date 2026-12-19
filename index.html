@@ -2040,9 +2040,12 @@ function openCollageImageEditor(region,slot,cell){
  collageCellRemoveRequested=false;$('collageCellRestoreEmpty').hidden=rawCurrent?.type!=='color';
  $('collageCellColor').value=initialCellColor;
  collageCellPreviewState={cell,background:cell.style.background,backgroundColor:cell.style.backgroundColor,className:cell.className};
- cell.classList.remove('is-empty');cell.classList.add('is-color');
- cell.style.setProperty('background-color',initialCellColor,'important');
- $('collageCellColor').oninput=e=>{collageCellRemoveRequested=false;$('collageCellRestoreEmpty').hidden=false;cell.classList.remove('is-empty');cell.classList.add('is-color');cell.style.setProperty('background-color',e.target.value,'important')};
+ const applyCollageCellColorPreview=color=>{
+  collageCellRemoveRequested=false;$('collageCellRestoreEmpty').hidden=false;
+  cell.classList.remove('is-empty');cell.classList.add('is-color');
+  cell.style.setProperty('background-color',color,'important');
+ };
+ $('collageCellColor').oninput=e=>applyCollageCellColorPreview(e.target.value);
  $('collageCellRestoreEmpty').onclick=()=>{collageCellRemoveRequested=true;$('collageCellRestoreEmpty').hidden=true;cell.classList.remove('is-color');cell.classList.add('is-empty');cell.style.removeProperty('background');cell.style.removeProperty('background-color');$('collageCellColor').value='#e8dfe5'};
  collageCrop={x:current?.x??50,y:current?.y??50,scale:current?.scale??1,filter:current?.filter||'original',color:normalizeImageColor(current?.color)};
  $('collageImageTitle').textContent=current?'調整拼貼圖片 ✧':(rawCurrent?.type==='color'?'調整格子顏色 ✧':'加入圖片 ✧');
@@ -2057,9 +2060,9 @@ function openCollageImageEditor(region,slot,cell){
  cropImage.onerror=()=>{$('collageImageHint').textContent='目前無法載入這張圖片，請確認網址是公開可讀取的圖片直連。'};
  cropImage.removeAttribute('src');
  show('collageImageModal');
+ /* Apply the existing swatch immediately on entry, without requiring the user to move the picker. */
+ $('collageCellColor').oninput({target:$('collageCellColor')});
  requestAnimationFrame(()=>{
-  /* Apply the currently selected swatch once the editor is visible, just like a color change. */
-  $('collageCellColor').dispatchEvent(new Event('input',{bubbles:true}));
   fitCollageCropFrame();
   if(cropImage.complete&&cropImage.naturalWidth)updateCollageCropPreview();
  });
