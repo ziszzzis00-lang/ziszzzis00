@@ -2058,6 +2058,8 @@ function openCollageImageEditor(region,slot,cell){
  cropImage.removeAttribute('src');
  show('collageImageModal');
  requestAnimationFrame(()=>{
+  /* Apply the currently selected swatch once the editor is visible, just like a color change. */
+  $('collageCellColor').dispatchEvent(new Event('input',{bubbles:true}));
   fitCollageCropFrame();
   if(cropImage.complete&&cropImage.naturalWidth)updateCollageCropPreview();
  });
