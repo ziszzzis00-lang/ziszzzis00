@@ -1284,7 +1284,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-inner-frame-rotate{position:absolute;left:50%;top:-48px;transform:translateX(-50%);width:24px;height:24px;border:1px solid #d9c6d2;border-radius:50%;background:#fff;color:#8d7182;cursor:grab;touch-action:none}
 .text-workspace-card-body{position:relative}
 .text-workspace-card-body .text-home-inner-frame{position:absolute;box-sizing:border-box;overflow:hidden;transform-origin:center;border-radius:10px;box-shadow:0 4px 13px rgba(73,52,61,.10)}
-.text-home-inner-frame .text-home-inner-frame-content{width:100%;height:100%;overflow:hidden;padding:8px;box-sizing:border-box;overflow-wrap:anywhere}
+.text-home-inner-frame .text-home-inner-frame-content{width:100%;height:100%;overflow:auto;padding:8px;box-sizing:border-box;overflow-wrap:anywhere;overscroll-behavior:contain}
 .text-home-inner-frame img{max-width:100%;height:auto}
 @media(max-width:620px){.text-workspace-editor{min-height:280px}.text-inner-frame-content{padding:7px;font-size:12px}}
 </style>
@@ -2154,9 +2154,9 @@ function openTextWorkspaceEditor(region=null){
 
 let textInnerFrameSelected=null;
 function createTextInnerFrame(data={}){
- const editor=$('textWorkspaceEditor'),frame=document.createElement('section');frame.className='text-inner-frame';frame.dataset.frameId=data.id||crypto.randomUUID();
+ const editor=$('textWorkspaceEditor'),frame=document.createElement('section');frame.className='text-inner-frame';frame.contentEditable='false';frame.dataset.frameId=data.id||crypto.randomUUID();
  frame.style.left=(Number(data.x)||8)+'%';frame.style.top=(Number(data.y)||12)+'%';frame.style.width=(Number(data.w)||42)+'%';frame.style.height=(Number(data.h)||38)+'%';frame.style.transform='rotate('+(Number(data.rotation)||0)+'deg)';frame.dataset.rotation=String(Number(data.rotation)||0);frame.dataset.bg=/^#[0-9a-f]{6}$/i.test(data.bg||'')?data.bg:'#ffffff';frame.style.border=(Number(data.borderWidth)||2)+'px '+(data.style||'solid')+' '+(data.border||'#a78ab5');frame.dataset.border=data.border||'#a78ab5';frame.dataset.style=data.style||'solid';frame.dataset.borderWidth=String(Number(data.borderWidth)||2);frame.dataset.radius=String(Number(data.radius)||10);frame.dataset.opacity=String(Number(data.opacity)||88);frame.style.borderColor=textInnerFrameBorderColor(frame.dataset.border,frame.dataset.opacity);frame.style.borderRadius=(Number(data.radius)||10)+'px';frame.style.background=textInnerFrameBackground(frame.dataset.bg,frame.dataset.opacity);
- const content=document.createElement('div');content.className='text-inner-frame-content';content.contentEditable='true';content.innerHTML=data.html||'';
+ const content=document.createElement('div');content.className='text-inner-frame-content';content.contentEditable='true';content.setAttribute('spellcheck','true');content.innerHTML=data.html||'';
  const tools=document.createElement('div');tools.className='text-inner-frame-tools';const move=document.createElement('button');move.type='button';move.textContent='✥';move.title='拖曳移動';const design=document.createElement('button');design.type='button';design.textContent='⚙';design.title='框線設計';const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='刪除內框';tools.append(move,design,remove);
  const resize=document.createElement('button');resize.type='button';resize.className='text-inner-frame-resize';resize.title='拖曳調整大小';const rotate=document.createElement('button');rotate.type='button';rotate.className='text-inner-frame-rotate';rotate.textContent='↻';rotate.title='拖曳旋轉；雙擊回正';frame.append(content,tools,rotate,resize);editor.append(frame);
  // Keep a real editable line after absolutely-positioned frames so the outer editor
