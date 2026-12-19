@@ -61,8 +61,17 @@ function select(el){active=el;canvas.querySelectorAll('.frame').forEach(f=>f.cla
 const design=document.createElement('button');design.className='design-trigger';design.textContent='✧ 設計';design.addEventListener('pointerdown',e=>e.stopPropagation());design.addEventListener('click',e=>{e.stopPropagation();openPanel(el)});el.append(design);
 const move=document.createElement('button');move.type='button';move.className='move-handle';move.title='拖曳移動內框';move.textContent='✥';el.append(move);move.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();beginMove(e,el)});
 const stem=document.createElement('i');stem.className='rotate-stem';el.append(stem);
-const rotate=document.createElement('button');rotate.type='button';rotate.className='rotate-handle';rotate.title='拖曳旋轉內框';rotate.textContent='↻';el.append(rotate);rotate.addEventListener('pointerdown',beginRotate);
-rotate.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();gesture=null;el.dataset.rotation='0';el.classList.add('resetting');el.style.transform='rotate(0deg)';say('已回正 · 0°');window.setTimeout(()=>el.classList.remove('resetting'),240)});
+const rotate=document.createElement('button');rotate.type='button';rotate.className='rotate-handle';rotate.title='拖曳旋轉內框';rotate.textContent='↻';el.append(rotate);let lastRotateTap=0;
+rotate.addEventListener('pointerdown',e=>{
+ const now=Date.now();
+ if(now-lastRotateTap<380){
+  lastRotateTap=0;gesture=null;e.preventDefault();e.stopPropagation();
+  el.dataset.rotation='0';el.classList.add('resetting');el.style.transform='rotate(0deg)';
+  say('已回正 · 0°');window.setTimeout(()=>el.classList.remove('resetting'),240);
+  return;
+ }
+ lastRotateTap=now;beginRotate(e);
+});
 ['nw','n','ne','e','se','s','sw','w'].forEach(pos=>{const h=document.createElement('i');h.className='handle '+pos;h.dataset.handle=pos;el.append(h);h.addEventListener('pointerdown',beginResize)});
 }
 function openPanel(el){document.querySelectorAll('.panel').forEach(n=>n.remove());const p=document.createElement('div');p.className='panel';p.innerHTML='<h3>內框外觀</h3><label class="field">背景顏色 <input type="color" data-prop="bg"></label><label class="field">邊框顏色 <input type="color" data-prop="border"></label><label class="field">基礎線條 <select data-prop="style"><option value="solid">實線</option><option value="dashed">虛線</option><option value="dotted">點線</option><option value="double">雙線</option><option value="groove">凹刻立體線</option><option value="ridge">凸起立體線</option><option value="inset">內嵌線</option><option value="outset">外凸線</option><option value="none">無邊框</option></select></label><label class="field">裝飾圖案 <select data-prop="ornament"><option value="none">無裝飾</option><option value="cross">✚ 十字</option><option value="flower">✿ 小花</option><option value="star">☆ 星星</option><option value="ring">○ 中空圓</option><option value="square">□ 小方形</option><option value="diamond">◇ 菱形</option><option value="heart">♡ 小愛心</option><option value="pearl">• 珍珠點</option><option value="fleur">⚜ 古典百合</option><option value="mixed">✧ 混合星花</option></select></label><label class="field">圖案顏色 <input type="color" data-prop="ornamentColor"></label><label class="field">圖案大小 <input type="range" min="9" max="25" value="15" data-prop="ornamentSize"></label><label class="field">圖案密度 <input type="range" min="18" max="54" value="30" data-prop="ornamentGap"></label><label class="field">線條粗細 <input type="range" min="1" max="7" value="2" data-prop="borderWidth"></label><label class="field">圓角 <input type="range" min="0" max="32" value="10" data-prop="radius"></label><label class="field">透明度 <input type="range" min="20" max="100" value="88" data-prop="opacity"></label>';
