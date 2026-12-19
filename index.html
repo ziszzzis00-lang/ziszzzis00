@@ -2458,8 +2458,8 @@ function renderCollages(){
   const canvas=document.createElement('div');canvas.className='collage-canvas layout-'+(region.layout||'equal4');canvas.style.setProperty('--collage-ratio',region.ratio||'4 / 5');const regionBg=region.bgMode==='custom'&&/^#[0-9a-f]{6}$/i.test(region.bgColor||'')?region.bgColor:(region.bgMode==='tag'?textWorkspaceTagColor(region.category):'#ffffff');if(region.hideFrame!==true)canvas.style.background=regionBg;canvas.dataset.regionId=region.id;
   const items=Array.isArray(region.items)?region.items:[];const count=Math.max(slotCount(region.layout),items.length);
   for(let i=0;i<count;i++){
-   const item=collageImageInfo(items[i]);
-   const cell=document.createElement('div');cell.className='collage-cell'+(item?' is-filled':' is-empty');cell.dataset.regionId=region.id;cell.dataset.slot=String(i);cell.draggable=!!(isAdmin&&item?.legacyId);if(!item&&region.hideFrame!==true){cell.style.background=regionBg;cell.style.borderColor=frameColor;}
+   const item=collageImageInfo(items[i]),colorOnly=items[i]?.type==='color'&&/^#[0-9a-f]{6}$/i.test(items[i].color||'');
+   const cell=document.createElement('div');cell.className='collage-cell'+(item?' is-filled':colorOnly?' is-color':' is-empty');cell.dataset.regionId=region.id;cell.dataset.slot=String(i);cell.draggable=!!(isAdmin&&item?.legacyId);if(colorOnly)cell.style.backgroundColor=items[i].color;if(!item&&!colorOnly&&region.hideFrame!==true){cell.style.background=regionBg;cell.style.borderColor=frameColor;}
    if(item){
     const img=document.createElement('img');img.alt='拼貼圖片';img.loading=prioritizedCollageImages<1?'eager':'lazy';img.decoding='async';if(prioritizedCollageImages<1)img.fetchPriority='high';prioritizedCollageImages++;img.style.filter=imageFilterCss(item.filter,item.color);monitorImageLoad(img,cell);img.src=item.url;cell.append(img);
     if(isAdmin){const remove=document.createElement('button');remove.className='collage-remove';remove.type='button';remove.textContent='×';remove.title='從拼貼移除';remove.onclick=async e=>{e.stopPropagation();const previousItems=region.items;region.items=items.filter((entry,index)=>index!==i);render();try{await saveCollages()}catch(error){region.items=previousItems;render();alert('移除拼貼圖片失敗：'+error.message)}};cell.append(remove)}
@@ -2470,7 +2470,7 @@ function renderCollages(){
     cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCollagePreview(region,item,i)}};
     const heart=document.createElement('button');heart.type='button';heart.className='collage-thumb-heart';heart.dataset.likeKey=collageLikeKey(region,item,i);heart.innerHTML='<span class="heart-icon">♡</span><span class="heart-count">0</span>';heart.setAttribute('aria-label','喜歡這張拼貼圖片');syncCollageHeart(heart,region,item,i);heart.onclick=e=>{e.stopPropagation();likeCollageImage(region,item,i,heart)};cell.append(heart);
     if(isAdmin){const editImage=document.createElement('button');editImage.type='button';editImage.className='collage-image-edit';editImage.textContent='✎';editImage.title='編輯拼貼圖片';editImage.setAttribute('aria-label','編輯拼貼圖片');editImage.onclick=e=>{e.stopPropagation();openCollageImageEditor(region,i,cell)};cell.append(editImage)}
-   }else if(isAdmin){cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label','點擊加入圖片');cell.onclick=()=>openCollageImageEditor(region,i,cell);cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCollageImageEditor(region,i,cell)}};}
+   }else if(isAdmin){cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label',colorOnly?'點擊編輯格子顏色':'點擊加入圖片');cell.onclick=()=>openCollageImageEditor(region,i,cell);cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCollageImageEditor(region,i,cell)}};}
    canvas.append(cell);
   }
   article.append(head);article.append(canvas);
