@@ -2026,9 +2026,17 @@ function fitCollageCropFrame(){
  frame.style.width=width+'px';frame.style.height=height+'px';
  frame.style.maxWidth='100%';frame.style.maxHeight='none';frame.style.margin='0 auto';
 }
+let collageCellPreviewState=null;
+function restoreCollageCellPreview(){if(!collageCellPreviewState)return;const {cell,background,backgroundColor}=collageCellPreviewState;cell.style.background=background;cell.style.backgroundColor=backgroundColor;collageCellPreviewState=null}
 function openCollageImageEditor(region,slot,cell){
  editingCollageImage={regionId:region.id,slot};
- const current=collageImageInfo(region.items?.[slot]);
+ restoreCollageCellPreview();
+ const rawCurrent=region.items?.[slot];
+ const current=collageImageInfo(rawCurrent);
+ const initialCellColor=rawCurrent?.type==='color'&&/^#[0-9a-f]{6}$/i.test(rawCurrent.color||'')?rawCurrent.color:'#e8dfe5';
+ $('collageCellColor').value=initialCellColor;
+ collageCellPreviewState={cell,background:cell.style.background,backgroundColor:cell.style.backgroundColor};
+ $('collageCellColor').oninput=e=>{cell.style.background='';cell.style.backgroundColor=e.target.value};
  collageCrop={x:current?.x??50,y:current?.y??50,scale:current?.scale??1,filter:current?.filter||'original',color:normalizeImageColor(current?.color)};
  $('collageImageTitle').textContent=current?'調整拼貼圖片 ✧':'加入圖片 ✧';
  $('collageImageUrl').value=current?.url||'';
