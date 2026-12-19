@@ -2276,7 +2276,7 @@ function getTextWorkspaceSelectedSegments(range,editor){
  }
  return segments;
 }
-function syncTextWorkspaceToolbarFromSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(!editor.contains(range.commonAncestorContainer))return;const segments=getTextWorkspaceSelectedSegments(range,editor);const node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;if(element){const style=getComputedStyle(element),font=$('textWorkspaceFont'),size=$('textWorkspaceSize'),color=$('textWorkspaceColor'),family=style.fontFamily.replace(/^["']|["']$/g,'');const fontOption=[...font.options].find(option=>option.value.toLowerCase()===family.toLowerCase()||style.fontFamily.toLowerCase().includes(option.value.toLowerCase()));if(fontOption)font.value=fontOption.value;const px=Math.round(parseFloat(style.fontSize)||16),sizeOption=[...size.options].find(option=>Number(option.value)===px);if(sizeOption)size.value=sizeOption.value;const rgb=style.color.match(/\d+/g);if(rgb&&rgb.length>=3)color.value='#'+rgb.slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('')}const outline=segments.length>0&&segments.every(item=>{const marker=item.node.parentElement?.closest('.text-workspace-outline-text, .text-workspace-outline-reset');return marker?.classList.contains('text-workspace-outline-text')&&!item.node.parentElement?.closest('.text-workspace-outline-reset')});$('textWorkspaceOutline').setAttribute('aria-pressed',String(outline))}
+function syncTextWorkspaceToolbarFromSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(!editor.contains(range.commonAncestorContainer))return;const segments=getTextWorkspaceSelectedSegments(range,editor);const node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;if(element){const style=getComputedStyle(element),font=$('textWorkspaceFont'),size=$('textWorkspaceSize'),color=$('textWorkspaceColor'),family=style.fontFamily.replace(/^["']|["']$/g,'');const fontOption=[...font.options].find(option=>option.value.toLowerCase()===family.toLowerCase()||style.fontFamily.toLowerCase().includes(option.value.toLowerCase()));if(fontOption)font.value=fontOption.value;const px=Math.round(parseFloat(style.fontSize)||16),sizeOption=[...size.options].find(option=>Number(option.value)===px);if(sizeOption)size.value=sizeOption.value;const rgb=style.color.match(/\d+/g);if(rgb&&rgb.length>=3)color.value='#'+rgb.slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('')}const outline=segments.length>0&&segments.every(item=>item.node.parentElement?.closest('.text-workspace-outline-text')) ;$('textWorkspaceOutline').setAttribute('aria-pressed',String(outline))}
 document.addEventListener('selectionchange',()=>{rememberTextWorkspaceSelection();syncTextWorkspaceToolbarFromSelection()});
 document.querySelectorAll('[data-text-command]').forEach(button=>{button.addEventListener('mousedown',event=>event.preventDefault());button.onclick=()=>{restoreTextWorkspaceSelection();textWorkspaceCommand(button.dataset.textCommand);rememberTextWorkspaceSelection()}});
 $('textWorkspaceFont').onchange=()=>{if(restoreTextWorkspaceSelection())textWorkspaceCommand('fontName',$('textWorkspaceFont').value)};
@@ -2291,11 +2291,7 @@ $('textWorkspaceOutline').onclick=()=>{
  try{
   const segments=getTextWorkspaceSelectedSegments(range,editor);
   if(!segments.length)return;
-  const isOutlined=item=>{
-   const reset=item.node.parentElement?.closest('.text-workspace-outline-reset');
-   if(reset)return false;
-   return !!item.node.parentElement?.closest('.text-workspace-outline-text');
-  };
+  const isOutlined=item=>!!item.node.parentElement?.closest('.text-workspace-outline-text');
   const turnOff=segments.every(isOutlined);
   const selectedNodes=[];
   for(let i=segments.length-1;i>=0;i--){
@@ -2305,29 +2301,20 @@ $('textWorkspaceOutline').onclick=()=>{
    if(turnOff){
     const oldWrapper=selected.parentElement?.closest('.text-workspace-outline-text');
     if(oldWrapper&&editor.contains(oldWrapper)){
-     // Legacy versions sometimes wrapped an entire line for a one-character selection.
-     // Unwrap that oversized wrapper so the accidental row-wide effect is removed.
-     const wrapperTextLength=oldWrapper.textContent?.length||0;
-     if(wrapperTextLength>selected.nodeValue.length){
-      const parent=oldWrapper.parentNode;
-      while(oldWrapper.firstChild)parent.insertBefore(oldWrapper.firstChild,oldWrapper);
-      oldWrapper.remove();
-     }
+     // Remove the legacy wrapper itself: older builds could accidentally apply it to a whole row.
+     const parent=oldWrapper.parentNode;
+     while(oldWrapper.firstChild)parent.insertBefore(oldWrapper.firstChild,oldWrapper);
+     oldWrapper.remove();
     }
-   }
-   const wrapper=document.createElement('span');
-   wrapper.className=turnOff?'text-workspace-outline-reset':'text-workspace-outline-text';
-   if(turnOff){
-    wrapper.style.webkitTextFillColor='currentColor';
-    wrapper.style.webkitTextStroke='0px transparent';
-    wrapper.style.textShadow='none';
    }else{
+    const wrapper=document.createElement('span');
+    wrapper.className='text-workspace-outline-text';
     wrapper.style.webkitTextFillColor='transparent';
     wrapper.style.webkitTextStroke='1px currentColor';
     wrapper.style.textShadow='none';
+    selected.parentNode.insertBefore(wrapper,selected);
+    wrapper.append(selected);
    }
-   selected.parentNode.insertBefore(wrapper,selected);
-   wrapper.append(selected);
    selectedNodes.unshift(selected);
   }
   if(selectedNodes.length){
