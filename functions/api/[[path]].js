@@ -113,6 +113,13 @@ export async function onRequest(context) {
       await env.DB.prepare('DELETE FROM login_attempts WHERE ip = ?').bind(ip).run();
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_email_settings (id INTEGER PRIMARY KEY CHECK (id = 1), email TEXT NOT NULL, verified_at INTEGER NOT NULL)').run();
       const verifiedEmail = await env.DB.prepare('SELECT email FROM admin_email_settings WHERE id = 1').first();
+      // The isolated preview site uses its own D1 database and ADMIN_USERNAME/ADMIN_PASSWORD
+      // secrets. Skip email OTP only on this exact preview alias; production keeps email OTP.
+      if (!verifiedEmail?.email && url.hostname === 'feature-inner-frames-in-text.ziszzzis00.pages.dev') {
+        const sessionToken = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('');
+        await env.DB.prepare('INSERT INTO sessions (token_hash, expires_at) VALUES (?, ?)').bind(await sha256(sessionToken), Date.now() + 7 * 24 * 60 * 60 * 1000).run();
+        return json({ authenticated: true, previewEmailOtpSkipped: true }, 200, { 'set-cookie': cookie(sessionToken, 7 * 24 * 60 * 60) });
+      }
       if (!verifiedEmail?.email) return json({ error: '尚未設定已驗證的管理員信箱，請先完成信箱綁定。' }, 403);
       if (!env.RESEND_API_KEY) return json({ error: '寄信服務暫時無法使用，請稍後再試。' }, 503);
       const previousLoginCode = await env.DB.prepare('SELECT sent_at FROM admin_login_challenges WHERE id = 1').first().catch(() => null);
