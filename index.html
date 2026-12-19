@@ -2276,7 +2276,7 @@ function getTextWorkspaceSelectedSegments(range,editor){
  }
  return segments;
 }
-function syncTextWorkspaceToolbarFromSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(!editor.contains(range.commonAncestorContainer))return;const segments=getTextWorkspaceSelectedSegments(range,editor);const node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;if(element){const style=getComputedStyle(element),font=$('textWorkspaceFont'),size=$('textWorkspaceSize'),color=$('textWorkspaceColor'),family=style.fontFamily.replace(/^["']|["']$/g,'');const fontOption=[...font.options].find(option=>option.value.toLowerCase()===family.toLowerCase()||style.fontFamily.toLowerCase().includes(option.value.toLowerCase()));if(fontOption)font.value=fontOption.value;const px=Math.round(parseFloat(style.fontSize)||16),sizeOption=[...size.options].find(option=>Number(option.value)===px);if(sizeOption)size.value=sizeOption.value;const rgb=style.color.match(/\d+/g);if(rgb&&rgb.length>=3)color.value='#'+rgb.slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('')}const outline=segments.length>0&&segments.every(item=>item.node.parentElement?.closest('.text-workspace-outline-text')) ;$('textWorkspaceOutline').setAttribute('aria-pressed',String(outline))}
+function syncTextWorkspaceToolbarFromSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(!editor.contains(range.commonAncestorContainer))return;const segments=getTextWorkspaceSelectedSegments(range,editor);const node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;if(element){const style=getComputedStyle(element),font=$('textWorkspaceFont'),size=$('textWorkspaceSize'),color=$('textWorkspaceColor'),family=style.fontFamily.replace(/^["']|["']$/g,'');const fontOption=[...font.options].find(option=>option.value.toLowerCase()===family.toLowerCase()||style.fontFamily.toLowerCase().includes(option.value.toLowerCase()));if(fontOption)font.value=fontOption.value;const px=Math.round(parseFloat(style.fontSize)||16),sizeOption=[...size.options].find(option=>Number(option.value)===px);if(sizeOption)size.value=sizeOption.value;const rgb=style.color.match(/\d+/g);if(rgb&&rgb.length>=3)color.value='#'+rgb.slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('')}const isOutlined=node=>{for(let parent=node.parentElement;parent&&parent!==editor;parent=parent.parentElement){if(parent.classList.contains('text-workspace-outline-reset'))return false;if(parent.classList.contains('text-workspace-outline-text'))return true}return false};const outline=segments.length>0&&segments.every(item=>isOutlined(item.node));$('textWorkspaceOutline').setAttribute('aria-pressed',String(outline))}
 document.addEventListener('selectionchange',()=>{rememberTextWorkspaceSelection();syncTextWorkspaceToolbarFromSelection()});
 document.querySelectorAll('[data-text-command]').forEach(button=>{button.addEventListener('mousedown',event=>event.preventDefault());button.onclick=()=>{restoreTextWorkspaceSelection();textWorkspaceCommand(button.dataset.textCommand);rememberTextWorkspaceSelection()}});
 $('textWorkspaceFont').onchange=()=>{if(restoreTextWorkspaceSelection())textWorkspaceCommand('fontName',$('textWorkspaceFont').value)};
@@ -2291,22 +2291,36 @@ $('textWorkspaceOutline').onclick=()=>{
  try{
   const segments=getTextWorkspaceSelectedSegments(range,editor);
   if(!segments.length)return;
-  const isOutlined=item=>!!item.node.parentElement?.closest('.text-workspace-outline-text');
-  const turnOff=segments.every(isOutlined);
+  const isOutlined=node=>{
+   for(let parent=node.parentElement;parent&&parent!==editor;parent=parent.parentElement){
+    if(parent.classList.contains('text-workspace-outline-reset'))return false;
+    if(parent.classList.contains('text-workspace-outline-text'))return true;
+   }
+   return false;
+  };
+  const turnOff=segments.every(item=>isOutlined(item.node));
   const selectedNodes=[];
   for(let i=segments.length-1;i>=0;i--){
    const item=segments[i],textNode=item.node;
    if(item.end<textNode.nodeValue.length)textNode.splitText(item.end);
    const selected=item.start>0?textNode.splitText(item.start):textNode;
+   const reset=selected.parentElement?.closest('.text-workspace-outline-reset');
    if(turnOff){
-    const oldWrapper=selected.parentElement?.closest('.text-workspace-outline-text');
-    if(oldWrapper&&editor.contains(oldWrapper)){
-     // Remove the legacy wrapper itself: older builds could accidentally apply it to a whole row.
-     const parent=oldWrapper.parentNode;
-     while(oldWrapper.firstChild)parent.insertBefore(oldWrapper.firstChild,oldWrapper);
-     oldWrapper.remove();
-    }
+    // Keep any older row-wide outline wrapper intact; visually reset only the selected text.
+    const resetSpan=document.createElement('span');
+    resetSpan.className='text-workspace-outline-reset';
+    resetSpan.style.webkitTextFillColor='currentColor';
+    resetSpan.style.webkitTextStroke='0';
+    resetSpan.style.textShadow='none';
+    selected.parentNode.insertBefore(resetSpan,selected);
+    resetSpan.append(selected);
    }else{
+    // If this text was individually reset before, remove that reset before applying outline.
+    if(reset&&editor.contains(reset)){
+     const parent=reset.parentNode;
+     while(reset.firstChild)parent.insertBefore(reset.firstChild,reset);
+     reset.remove();
+    }
     const wrapper=document.createElement('span');
     wrapper.className='text-workspace-outline-text';
     wrapper.style.webkitTextFillColor='transparent';
