@@ -3537,4 +3537,38 @@ document.addEventListener('click',e=>{
 .edit-filter-choices::-webkit-scrollbar-thumb{background:rgba(190,150,170,.55);border-radius:99px}
 .edit-filter-choices::-webkit-scrollbar-track{background:transparent}
 </style>
+<style id="edit-work-filter-scroll-fix-v1">
+
+/* Artwork edit dialog: give its filter rail a definite scroll viewport. */
+#workEditModal #editWorkImageEditor,
+#workEditModal #editWorkImageEditor .edit-filter-block{
+  min-width:0!important;
+  max-width:100%!important;
+}
+#workEditModal #editWorkFilterChoices{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  justify-content:flex-start!important;
+  align-items:flex-start!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  overflow-x:scroll!important;
+  overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-x!important;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;
+  padding:6px 2px 9px!important;
+}
+#workEditModal #editWorkFilterChoices .edit-filter-choice{
+  display:block!important;
+  flex:0 0 54px!important;
+  width:54px!important;
+  min-width:54px!important;
+}
+#workEditModal #editWorkFilterChoices::-webkit-scrollbar{display:block!important;height:4px}
+#workEditModal #editWorkFilterChoices::-webkit-scrollbar-thumb{background:rgba(190,150,170,.55);border-radius:99px}
+</style>
 </body></html>
