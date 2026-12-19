@@ -25,6 +25,7 @@ button:hover{border-color:#c8b3d0;background:#fbf8fc}.primary{background:#9275a1
 .design-trigger{position:absolute;right:-2px;top:-35px;padding:6px 10px;background:#fff;border:1px solid #e4d9e8;border-radius:9px;box-shadow:0 3px 10px #5b456015;font-size:11px;white-space:nowrap}
 .handle{position:absolute;width:9px;height:9px;border-radius:50%;background:white;border:1.5px solid #9676a4;z-index:3}
 .rotate-handle{position:absolute;left:calc(50% - 11px);top:-39px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;padding:0;background:#fff;border:1px solid #cdbbd4;color:#8d7099;font-size:14px;line-height:1;cursor:grab;box-shadow:0 2px 7px #5b456018;z-index:4}.rotate-handle:active{cursor:grabbing}.rotate-stem{position:absolute;left:calc(50% - .5px);top:-18px;width:1px;height:18px;background:#bda9c6;pointer-events:none}
+.move-handle{position:absolute;left:-34px;top:-4px;width:26px;height:26px;padding:0;border-radius:8px;display:grid;place-items:center;background:#fff;border:1px solid #cdbbd4;color:#8d7099;font-size:14px;line-height:1;cursor:grab;box-shadow:0 2px 7px #5b456018;z-index:4}.move-handle:active{cursor:grabbing}
 .nw{left:-5px;top:-5px;cursor:nwse-resize}.n{left:calc(50% - 4px);top:-5px;cursor:ns-resize}.ne{right:-5px;top:-5px;cursor:nesw-resize}.e{right:-5px;top:calc(50% - 4px);cursor:ew-resize}.se{right:-5px;bottom:-5px;cursor:nwse-resize}.s{left:calc(50% - 4px);bottom:-5px;cursor:ns-resize}.sw{left:-5px;bottom:-5px;cursor:nesw-resize}.w{left:-5px;top:calc(50% - 4px);cursor:ew-resize}
 .panel{position:fixed;z-index:100;top:0;left:0;transform:none;width:232px;padding:13px;background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 10px 30px #47354c20;font-size:12px}
 .panel h3{font-size:12px;margin:0 0 10px}.field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0;color:#766c7a}.field input[type=color]{width:48px;height:27px;padding:2px;border:1px solid var(--line);border-radius:6px;background:white}.field input[type=range]{width:105px}.field select{border:1px solid var(--line);border-radius:7px;padding:5px;color:inherit;background:white}
@@ -45,7 +46,7 @@ button:hover{border-color:#c8b3d0;background:#fbf8fc}.primary{background:#9275a1
 <section class="canvas-wrap">
 <div class="canvas-label">TEXT CARD CONTENT AREA · 內部內容區</div>
 <div class="canvas" id="canvas"><div class="hint" id="hint">按「新增內框」，再於這個區域拖曳畫出框<span>選取框後可移動、縮放、旋轉，並點擊框內直接輸入</span></div></div>
-<p class="notes">測試方式：新增內框 → 拖曳畫出大小 → 點框內輸入文字 → 拖曳框邊移動 → 拉控制點縮放 → 拖曳框上方「↻」旋轉 → 點「設計」調整外觀。資料暫存在這個瀏覽器的本機儲存空間。</p>
+<p class="notes">測試方式：新增內框 → 拖曳畫出大小 → 點框內輸入文字 → 拖曳左上角「✥」自由移動 → 拉控制點縮放 → 拖曳框上方「↻」旋轉 → 點「設計」調整外觀。資料暫存在這個瀏覽器的本機儲存空間。</p>
 </section>
 </main>
 <script>
@@ -55,8 +56,9 @@ const drawBtn=document.getElementById('drawBtn');let drawing=false,start=null,ac
 const id=()=> 'f'+Math.random().toString(36).slice(2,9);
 const say=s=>status.textContent=s;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-function select(el){active=el;canvas.querySelectorAll('.frame').forEach(f=>f.classList.toggle('selected',f===el));canvas.querySelectorAll('.design-trigger,.handle,.rotate-handle,.rotate-stem').forEach(n=>n.remove());document.querySelectorAll('.panel').forEach(n=>n.remove());if(!el)return;
+function select(el){active=el;canvas.querySelectorAll('.frame').forEach(f=>f.classList.toggle('selected',f===el));canvas.querySelectorAll('.design-trigger,.handle,.rotate-handle,.rotate-stem,.move-handle').forEach(n=>n.remove());document.querySelectorAll('.panel').forEach(n=>n.remove());if(!el)return;
 const design=document.createElement('button');design.className='design-trigger';design.textContent='✧ 設計';design.addEventListener('pointerdown',e=>e.stopPropagation());design.addEventListener('click',e=>{e.stopPropagation();openPanel(el)});el.append(design);
+const move=document.createElement('button');move.type='button';move.className='move-handle';move.title='拖曳移動內框';move.textContent='✥';el.append(move);move.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();beginMove(e,el)});
 const stem=document.createElement('i');stem.className='rotate-stem';el.append(stem);
 const rotate=document.createElement('button');rotate.type='button';rotate.className='rotate-handle';rotate.title='拖曳旋轉內框';rotate.textContent='↻';el.append(rotate);rotate.addEventListener('pointerdown',beginRotate);
 ['nw','n','ne','e','se','s','sw','w'].forEach(pos=>{const h=document.createElement('i');h.className='handle '+pos;h.dataset.handle=pos;el.append(h);h.addEventListener('pointerdown',beginResize)});
