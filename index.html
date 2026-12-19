@@ -3104,4 +3104,168 @@ document.addEventListener('click',e=>{
   #colorStudioModal .color-studio-controls{grid-template-columns:1fr}
 }
 
-</style></body></html>
+</style>
+<style id="profile-modal-visual-refresh-v1">
+/* Refined profile editor — preserve the original fields and behavior. */
+#profileModal .dialog{
+  box-sizing:border-box;
+  width:min(520px,calc(100vw - 36px));
+  max-height:min(90vh,820px);
+  overflow-y:auto;
+  padding:27px 28px 22px;
+  border:1px solid rgba(238,222,231,.94);
+  border-radius:26px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(246,226,235,.58),transparent 42%),
+    linear-gradient(155deg,#fffefd 0%,#fff9fb 58%,#faf7fc 100%);
+  box-shadow:0 26px 78px rgba(69,47,60,.22),inset 0 1px rgba(255,255,255,.95);
+}
+#profileModal .dialog>h2{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 21px;
+  padding:0 0 15px;
+  border-bottom:1px solid rgba(226,211,221,.78);
+  color:#765e6b;
+  font-size:23px;
+  font-weight:650;
+  letter-spacing:.2px;
+}
+#profileModal .dialog>h2:after{
+  content:"PERSONAL SPACE  ✧";
+  margin-left:auto;
+  color:#b29aa7;
+  font:600 8px/1.4 Arial,sans-serif;
+  letter-spacing:1.35px;
+  white-space:nowrap;
+}
+#profileModal .dialog>.field{
+  display:block;
+  margin:16px 0;
+}
+#profileModal .dialog>.field>span,
+#profileModal .avatar-editor-controls .field>span{
+  display:block;
+  margin:0 0 7px;
+  color:#927b88;
+  font-size:11px;
+  font-weight:650;
+  letter-spacing:.35px;
+}
+#profileModal .dialog>.field input,
+#profileModal .dialog>.field textarea,
+#profileModal .avatar-editor-controls select{
+  box-sizing:border-box;
+  width:100%;
+  min-height:44px;
+  padding:11px 13px;
+  border:1px solid #ecdee6;
+  border-radius:13px;
+  outline:none;
+  background:rgba(255,255,255,.88);
+  color:#685662;
+  font:inherit;
+  font-size:13px;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+#profileModal .dialog>.field textarea{min-height:92px;line-height:1.7;resize:vertical}
+#profileModal .dialog>.field input:focus,
+#profileModal .dialog>.field textarea:focus,
+#profileModal .avatar-editor-controls select:focus{
+  border-color:#d9afc1;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(217,175,193,.16);
+}
+#profileModal .avatar-editor{
+  gap:13px;
+  margin:13px 0 19px;
+  padding:17px 16px 15px;
+  border:1px solid rgba(231,214,224,.9);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(250,242,247,.84));
+  box-shadow:inset 0 1px rgba(255,255,255,.95);
+}
+#profileModal .avatar-editor-frame{
+  width:150px;
+  height:150px;
+  border:5px solid rgba(255,255,255,.98);
+  box-shadow:0 8px 24px rgba(166,124,146,.2),0 0 0 1px rgba(224,203,216,.8);
+}
+#profileModal .avatar-editor-hint{
+  max-width:290px;
+  color:#a28d98;
+  font-size:10px;
+  line-height:1.6;
+}
+#profileModal .avatar-editor-controls{gap:12px}
+#profileModal .avatar-editor-controls select{
+  min-height:42px;
+  padding:9px 11px;
+  font-size:12px;
+}
+#profileModal .avatar-editor-controls input[type=range]{accent-color:#d39ab2}
+#profileModal .avatar-editor-controls .color-studio-open,
+#profileModal #avatarResetBtn{
+  min-height:36px;
+  padding:8px 13px;
+  border:1px solid #eadce5;
+  border-radius:12px;
+  background:rgba(255,255,255,.86);
+  color:#896f7e;
+  font-size:11px;
+}
+#profileModal .avatar-editor-actions{width:100%;display:flex;justify-content:center}
+#profileModal .dialog>.actions{
+  position:sticky;
+  bottom:-22px;
+  display:flex;
+  justify-content:flex-end;
+  gap:9px;
+  margin:20px -28px -22px;
+  padding:14px 28px 18px;
+  border-top:1px solid rgba(226,211,221,.72);
+  background:linear-gradient(180deg,rgba(255,251,253,.9),rgba(255,249,252,.99));
+  backdrop-filter:blur(12px);
+}
+#profileModal .dialog>.actions button{
+  min-width:86px;
+  min-height:39px;
+  padding:9px 16px;
+  border-radius:13px;
+  font-size:11px;
+}
+#profileModal .dialog>.actions .primary{
+  border:1px solid #d9a9bd;
+  background:linear-gradient(135deg,#dbaec1,#c995ad);
+  color:#fff;
+  box-shadow:0 5px 13px rgba(193,139,164,.2);
+}
+#profileModal .dialog>.actions .secondary{
+  border:1px solid #eadde5;
+  background:rgba(255,255,255,.88);
+  color:#927b88;
+}
+@media(max-width:520px){
+  #profileModal .dialog{
+    width:calc(100vw - 24px);
+    max-height:92vh;
+    padding:21px 17px 18px;
+    border-radius:22px;
+  }
+  #profileModal .dialog>h2{font-size:21px;margin-bottom:17px}
+  #profileModal .dialog>h2:after{font-size:7px;letter-spacing:.9px}
+  #profileModal .avatar-editor{padding:14px 12px}
+  #profileModal .avatar-editor-frame{width:136px;height:136px}
+  #profileModal .dialog>.actions{
+    bottom:-18px;
+    margin:18px -17px -18px;
+    padding:12px 17px 15px;
+  }
+}
+@media(max-width:360px){
+  #profileModal .dialog>h2:after{content:"PROFILE ✧"}
+}
+</style>
+
+</body></html>
