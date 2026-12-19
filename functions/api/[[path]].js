@@ -386,6 +386,7 @@ export async function onRequest(context) {
         const ids = Array.isArray(item.items) ? item.items.slice(0, 20).map(entry => {
           if (typeof entry === 'string' && existingIds.has(entry)) return entry;
           if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+            if (entry.type === 'color' && /^#[0-9a-f]{6}$/i.test(String(entry.color || ''))) return { type: 'color', color: String(entry.color).toLowerCase() };
             const url = imageUrl(entry.url);
             if (!url) return null;
             const clamp = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
