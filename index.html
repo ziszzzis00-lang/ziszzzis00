@@ -2081,7 +2081,6 @@ function textWorkspaceTagPageBg(category){const o=(theme.overrides||{})[category
 function renderTextWorkspaceRegion(root,region){
  const article=document.createElement('article');const mode=['glass','tag','custom'].includes(region.textCardMode)?region.textCardMode:'custom';article.className='collage-region collage-region-text-workspace'+(mode==='tag'?' has-tag-shadow':'');article.dataset.regionId=region.id;article.style.setProperty('--text-card-accent',textWorkspaceTagColor(region.category));
  const card=document.createElement('div');
- const mode=['glass','tag','custom'].includes(region.textCardMode)?region.textCardMode:'custom';
  card.className='text-workspace-card'+(region.textCardDecor!==false&&mode==='legacy'?' has-decoration':'')+(mode==='glass'?' is-glass':mode==='tag'?' is-tag':'');
  const bg=textWorkspaceCardBackground(mode,region.category,region.textCardBg);
  card.style.background=bg;if(['glass','tag'].includes(mode)){card.style.backdropFilter='blur(14px) saturate(125%)';card.style.webkitBackdropFilter='blur(14px) saturate(125%)';card.style.boxShadow='0 12px 28px rgba(55,45,60,.16), 0 26px 56px rgba(55,45,60,.12)'}const borderWidth=Math.max(0,Math.min(8,Number(region.textCardBorderWidth??(region.textCardBorder===false?0:1))));card.style.border=borderWidth>0?borderWidth+'px solid '+(/^#[0-9a-f]{6}$/i.test(region.textCardBorderColor||'')?region.textCardBorderColor:'#eadfe5'):'1px solid transparent';card.style.borderRadius=Math.max(0,Math.min(32,Number(region.textCardRadius??18)))+'px';
