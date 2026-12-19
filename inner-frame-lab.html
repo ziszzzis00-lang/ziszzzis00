@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>內框功能・獨立測試室</title>
+<style>
+:root{color-scheme:light;--ink:#514b55;--muted:#8b8490;--line:#e9e3eb;--accent:#a78ab5;--paper:#fbf9fc}
+*{box-sizing:border-box}body{margin:0;background:#f5f1f6;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
+.shell{max-width:980px;margin:34px auto;padding:0 22px}.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}
+.kicker{font-size:11px;letter-spacing:.18em;color:#a28eaa}.head h1{font-size:23px;font-weight:600;margin:7px 0 4px}.head p{font-size:13px;color:var(--muted);margin:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px #5b45600a}
+button{font:inherit;cursor:pointer;border:1px solid #e8e0eb;background:#fff;color:#665c6d;border-radius:10px;padding:9px 14px;font-size:12px;transition:.15s}
+button:hover{border-color:#c8b3d0;background:#fbf8fc}.primary{background:#9275a1;color:white;border-color:#9275a1}.primary:hover{background:#82658f;color:white}
+.status{margin-left:auto;align-self:center;font-size:11px;color:#958b99;padding:0 8px}
+.canvas-wrap{margin-top:17px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 12px 36px #5b45600a}
+.canvas-label{font-size:11px;color:#9b909f;letter-spacing:.08em;margin:0 0 10px 3px}
+.canvas{height:480px;position:relative;overflow:hidden;border:1px dashed #dcd2e0;border-radius:12px;background-color:#fff;background-image:linear-gradient(#eee9f1 1px,transparent 1px),linear-gradient(90deg,#eee9f1 1px,transparent 1px);background-size:24px 24px;touch-action:none}
+.canvas.drawing{cursor:crosshair}.hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#b2a8b7;font-size:13px;pointer-events:none}.hint span{display:block;font-size:11px;margin-top:7px}
+.frame{position:absolute;min-width:70px;min-height:54px;border:1.5px solid #a78ab5;border-radius:10px;background:rgba(255,255,255,.88);box-shadow:0 5px 16px #5b456014;touch-action:auto}
+.frame.selected{outline:1px solid #a78ab5;outline-offset:2px}
+.frame-content{width:100%;height:100%;min-height:inherit;padding:13px 15px;outline:none;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;cursor:text}
+.frame-content:empty:before{content:"在這個框裡直接輸入文字…";color:#b9b1bd;pointer-events:none}
+.design-trigger{position:absolute;left:-2px;top:-35px;padding:6px 10px;background:#fff;border:1px solid #e4d9e8;border-radius:9px;box-shadow:0 3px 10px #5b456015;font-size:11px;white-space:nowrap}
+.handle{position:absolute;width:9px;height:9px;border-radius:50%;background:white;border:1.5px solid #9676a4;z-index:3}
+.nw{left:-5px;top:-5px;cursor:nwse-resize}.n{left:calc(50% - 4px);top:-5px;cursor:ns-resize}.ne{right:-5px;top:-5px;cursor:nesw-resize}.e{right:-5px;top:calc(50% - 4px);cursor:ew-resize}.se{right:-5px;bottom:-5px;cursor:nwse-resize}.s{left:calc(50% - 4px);bottom:-5px;cursor:ns-resize}.sw{left:-5px;bottom:-5px;cursor:nesw-resize}.w{left:-5px;top:calc(50% - 4px);cursor:ew-resize}
+.panel{position:absolute;z-index:20;top:-3px;left:0;transform:translateY(-100%);width:232px;padding:13px;background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 10px 30px #47354c20;font-size:12px}
+.panel h3{font-size:12px;margin:0 0 10px}.field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0;color:#766c7a}.field input[type=color]{width:48px;height:27px;padding:2px;border:1px solid var(--line);border-radius:6px;background:white}.field input[type=range]{width:105px}.field select{border:1px solid var(--line);border-radius:7px;padding:5px;color:inherit;background:white}
+.notes{font-size:11px;color:#9a909e;line-height:1.7;margin:13px 3px 0}
+@media(max-width:600px){.shell{margin:20px auto;padding:0 12px}.head{display:block}.head h1{font-size:20px}.status{width:100%;margin:2px 0 0;padding:4px}.canvas{height:420px}.canvas-wrap{padding:10px}.toolbar{gap:6px}.toolbar button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="head"><div><div class="kicker">EXPERIMENTAL · TEXT CARD</div><h1>內框功能測試室 ✧</h1><p>獨立原型，不會修改正式文字卡片內容。</p></div></header>
+<nav class="toolbar" aria-label="內框工具">
+<button class="primary" id="drawBtn">＋ 新增內框</button>
+<button id="saveBtn">儲存測試</button>
+<button id="reloadBtn">重新載入</button>
+<button id="clearBtn">清空測試</button>
+<span class="status" id="status">準備就緒</span>
+</nav>
+<section class="canvas-wrap">
+<div class="canvas-label">TEXT CARD CONTENT AREA · 內部內容區</div>
+<div class="canvas" id="canvas"><div class="hint" id="hint">按「新增內框」，再於這個區域拖曳畫出框<span>選取框後可移動、縮放，並點擊框內直接輸入</span></div></div>
+<p class="notes">測試方式：新增內框 → 拖曳畫出大小 → 點框內輸入文字 → 拖曳框邊移動 → 拉控制點縮放 → 點框左上角「設計」調整外觀。資料暫存在這個瀏覽器的本機儲存空間。</p>
+</section>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('canvas'),hint=document.getElementById('hint'),status=document.getElementById('status');
+const drawBtn=document.getElementById('drawBtn');let drawing=false,start=null,active=null,mode=null,gesture=null,frames=[];
+const id=()=> 'f'+Math.random().toString(36).slice(2,9);
+const say=s=>status.textContent=s;
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+function select(el){active=el;canvas.querySelectorAll('.frame').forEach(f=>f.classList.toggle('selected',f===el));canvas.querySelectorAll('.design-trigger,.panel,.handle').forEach(n=>n.remove());if(!el)return;
+const design=document.createElement('button');design.className='design-trigger';design.textContent='✧ 設計';design.addEventListener('pointerdown',e=>e.stopPropagation());design.addEventListener('click',e=>{e.stopPropagation();openPanel(el)});el.append(design);
+['nw','n','ne','e','se','s','sw','w'].forEach(pos=>{const h=document.createElement('i');h.className='handle '+pos;h.dataset.handle=pos;el.append(h);h.addEventListener('pointerdown',beginResize)});
+}
+function openPanel(el){el.querySelector('.panel')?.remove();const p=document.createElement('div');p.className='panel';p.innerHTML='<h3>內框外觀</h3><label class="field">背景顏色 <input type="color" data-prop="bg"></label><label class="field">邊框顏色 <input type="color" data-prop="border"></label><label class="field">邊框樣式 <select data-prop="style"><option value="solid">實線</option><option value="dashed">虛線</option><option value="dotted">點線</option><option value="double">雙線</option><option value="none">無邊框</option></select></label><label class="field">圓角 <input type="range" min="0" max="32" value="10" data-prop="radius"></label><label class="field">透明度 <input type="range" min="20" max="100" value="88" data-prop="opacity"></label>';
+el.append(p);p.querySelector('[data-prop=bg]').value=el.dataset.bg||'#ffffff';p.querySelector('[data-prop=border]').value=el.dataset.border||'#a78ab5';p.querySelector('[data-prop=style]').value=el.dataset.style||'solid';p.querySelector('[data-prop=radius]').value=el.dataset.radius||10;p.querySelector('[data-prop=opacity]').value=el.dataset.opacity||88;
+p.addEventListener('input',e=>{const k=e.target.dataset.prop;if(!k)return;const v=e.target.value;el.dataset[k]=v;if(k==='bg')el.style.backgroundColor=hexRgba(v,Number(el.dataset.opacity||88));if(k==='opacity')el.style.backgroundColor=hexRgba(el.dataset.bg||'#ffffff',Number(v));if(k==='border')el.style.borderColor=v;if(k==='style')el.style.borderStyle=v;if(k==='radius')el.style.borderRadius=v+'px';});
+}
+function hexRgba(hex,a){const n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+(a/100)+')'}
+function makeFrame(x,y,w,h){const el=document.createElement('div');el.className='frame';el.dataset.id=id();Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});const content=document.createElement('div');content.className='frame-content';content.contentEditable='true';content.spellcheck=true;el.append(content);el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.handle,.panel'))return;if(el!==active)select(el);if(e.target===el){beginMove(e,el)}});el.addEventListener('click',e=>{if(e.target===el)content.focus()});canvas.append(el);hint.hidden=true;select(el);return el}
+function point(e){const r=canvas.getBoundingClientRect();return{x:clamp(e.clientX-r.left,0,r.width),y:clamp(e.clientY-r.top,0,r.height)}}
+drawBtn.addEventListener('click',()=>{drawing=!drawing;drawBtn.classList.toggle('primary',drawing);canvas.classList.toggle('drawing',drawing);say(drawing?'請在內容區拖曳畫出內框':'已取消新增');});
+canvas.addEventListener('pointerdown',e=>{if(!drawing||e.target!==canvas)return;start=point(e);gesture={type:'draw',x:start.x,y:start.y};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!gesture||gesture.type!=='draw')return;const p=point(e),x=Math.min(gesture.x,p.x),y=Math.min(gesture.y,p.y),w=Math.abs(p.x-gesture.x),h=Math.abs(p.y-gesture.y);let ghost=canvas.querySelector('.ghost');if(!ghost){ghost=document.createElement('div');ghost.className='frame ghost';ghost.style.pointerEvents='none';canvas.append(ghost)}Object.assign(ghost.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',background:'#fff9',border:'1px dashed #9275a1'});});
+canvas.addEventListener('pointerup',e=>{if(!gesture||gesture.type!=='draw')return;const p=point(e),x=Math.min(gesture.x,p.x),y=Math.min(gesture.y,p.y),w=Math.abs(p.x-gesture.x),h=Math.abs(p.y-gesture.y);canvas.querySelector('.ghost')?.remove();gesture=null;if(w>24&&h>24){makeFrame(x,y,w,h);say('內框已建立');}else say('拖曳範圍太小，請再試一次');drawing=false;drawBtn.classList.remove('primary');canvas.classList.remove('drawing');});
+function beginMove(e,el){if(drawing)return;const r=el.getBoundingClientRect(),c=canvas.getBoundingClientRect();gesture={type:'move',el,x:e.clientX,y:e.clientY,left:r.left-c.left,top:r.top-c.top};el.setPointerCapture(e.pointerId);e.preventDefault()}
+function beginResize(e){const el=e.currentTarget.closest('.frame'),r=el.getBoundingClientRect(),c=canvas.getBoundingClientRect();gesture={type:'resize',el,handle:e.currentTarget.dataset.handle,x:e.clientX,y:e.clientY,left:r.left-c.left,top:r.top-c.top,width:r.width,height:r.height};el.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()}
+document.addEventListener('pointermove',e=>{if(!gesture||gesture.type==='draw')return;const g=gesture,dx=e.clientX-g.x,dy=e.clientY-g.y;if(g.type==='move'){g.el.style.left=clamp(g.left+dx,0,canvas.clientWidth-g.el.offsetWidth)+'px';g.el.style.top=clamp(g.top+dy,0,canvas.clientHeight-g.el.offsetHeight)+'px'}else{let l=g.left,t=g.top,w=g.width,h=g.height;if(g.handle.includes('e'))w=Math.max(70,g.width+dx);if(g.handle.includes('s'))h=Math.max(54,g.height+dy);if(g.handle.includes('w')){w=Math.max(70,g.width-dx);l=g.left+(g.width-w)}if(g.handle.includes('n')){h=Math.max(54,g.height-dy);t=g.top+(g.height-h)}g.el.style.left=clamp(l,0,canvas.clientWidth-70)+'px';g.el.style.top=clamp(t,0,canvas.clientHeight-54)+'px';g.el.style.width=Math.min(w,canvas.clientWidth-parseFloat(g.el.style.left))+'px';g.el.style.height=Math.min(h,canvas.clientHeight-parseFloat(g.el.style.top))+'px'}});
+document.addEventListener('pointerup',()=>{if(gesture&&gesture.type!=='draw')gesture=null});
+canvas.addEventListener('pointerdown',e=>{if(e.target===canvas)select(null)});
+function snapshot(){return [...canvas.querySelectorAll('.frame')].map(el=>({id:el.dataset.id,x:parseFloat(el.style.left),y:parseFloat(el.style.top),w:parseFloat(el.style.width),h:parseFloat(el.style.height),html:el.querySelector('.frame-content').innerHTML,bg:el.dataset.bg||'#ffffff',border:el.dataset.border||'#a78ab5',style:el.dataset.style||'solid',radius:el.dataset.radius||'10',opacity:el.dataset.opacity||'88'}))}
+function save(){localStorage.setItem('innerFrameLab_v1',JSON.stringify(snapshot()));say('已儲存 '+new Date().toLocaleTimeString())}
+function load(){const raw=localStorage.getItem('innerFrameLab_v1');if(!raw){say('目前沒有已儲存的測試');return}try{const data=JSON.parse(raw);canvas.querySelectorAll('.frame').forEach(e=>e.remove());data.forEach(d=>{const el=makeFrame(d.x,d.y,d.w,d.h);el.dataset.id=d.id;el.dataset.bg=d.bg;el.dataset.border=d.border;el.dataset.style=d.style;el.dataset.radius=d.radius;el.dataset.opacity=d.opacity;el.style.backgroundColor=hexRgba(d.bg,Number(d.opacity));el.style.borderColor=d.border;el.style.borderStyle=d.style;el.style.borderRadius=d.radius+'px';el.querySelector('.frame-content').innerHTML=d.html});select(null);hint.hidden=data.length>0?true:false;say('重新載入完成 · '+data.length+' 個內框')}catch(err){say('讀取失敗：資料格式有誤')}}
+document.getElementById('saveBtn').addEventListener('click',save);document.getElementById('reloadBtn').addEventListener('click',load);document.getElementById('clearBtn').addEventListener('click',()=>{if(!confirm('清除這個測試頁的內框資料？'))return;canvas.querySelectorAll('.frame').forEach(e=>e.remove());localStorage.removeItem('innerFrameLab_v1');select(null);hint.hidden=false;say('測試資料已清除')});
+load();
+})();
+</script>
+</body></html>
