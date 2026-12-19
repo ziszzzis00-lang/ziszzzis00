@@ -546,7 +546,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-workspace-toolbar input[type=color]{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:32px;height:32px;padding:4px;border:1px solid #e7d7df;border-radius:9px;background:#fff;overflow:hidden;cursor:pointer}.text-workspace-toolbar input[type=color]::-webkit-color-swatch-wrapper{padding:0}.text-workspace-toolbar input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}.text-workspace-toolbar input[type=color]::-moz-color-swatch{border:0;border-radius:5px}.text-workspace-outline-text{-webkit-text-fill-color:transparent;-webkit-text-stroke:1px currentColor;text-shadow:none}
 .text-workspace-title-toolbar{margin:0 0 8px}.text-workspace-title-toolbar select:first-child{flex:1;min-width:130px;max-width:220px}.text-workspace-title-toolbar select:nth-child(2){min-width:76px;max-width:88px}.text-workspace-title-toolbar input[type=color]{flex:none;width:32px;height:32px}.text-workspace-title-toolbar button{flex:none}.text-workspace-title-input{margin-top:0}.text-workspace-title-input input{font-family:Georgia,serif}.text-workspace-title-input input.is-outline{-webkit-text-fill-color:transparent;-webkit-text-stroke:1px currentColor;text-shadow:none}.text-workspace-title-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:end}.text-workspace-title-tools .field{margin:0}.text-workspace-title-tools input[type=color]{width:100%;height:36px}.text-workspace-card-head.is-outline{-webkit-text-fill-color:transparent;-webkit-text-stroke:1px currentColor;text-shadow:none}
 .text-workspace-toolbar input[type=range]{width:105px;min-width:88px;accent-color:#d99bb1;cursor:pointer}
-.text-workspace-toolbar button[aria-pressed="false"]{background:#f4eef1;color:#b5a4ac;border-color:#eee7eb}
+.text-workspace-toolbar button[aria-pressed="false"]{background:#fff;color:#806b75;border-color:#eadfe5}
 .text-workspace-toolbar button[aria-pressed="true"]{background:#f8edf1;border-color:#e7c7d3;color:#946c7c}
 .text-workspace-hint{margin:0 0 9px;color:#a18d96;font-size:10px;line-height:1.6}
 .text-workspace-control{position:relative}.text-workspace-swatches-icon{display:block;width:19px;height:19px}.text-workspace-toolbar #textWorkspaceBorder[aria-pressed="false"]{background:#fff;border-color:#eadfe5;color:#8b747e}.text-workspace-toolbar #textWorkspaceBorder[aria-pressed="true"]{background:#f8edf1;border-color:#e7c7d3;color:#946c7c}
@@ -1349,7 +1349,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
    </div>
    <span class="toolbar-separator" aria-hidden="true">｜｜</span>
    <div class="text-workspace-tool-group text-workspace-image-group">
-    <button type="button" id="textWorkspaceAddInnerFrame" class="text-inner-frame-add" title="新增內框" aria-label="新增內框">▧</button><button type="button" id="textWorkspaceInsertImage" title="插入圖片網址" aria-label="插入圖片網址"><svg class="text-workspace-image-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><path d="m5 17 4.5-4.5 3.2 3 2.4-2.2 4 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" id="textWorkspaceAddInnerFrame" class="text-inner-frame-add" title="新增內框" aria-label="新增內框"><svg class="text-inner-frame-add-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" id="textWorkspaceInsertImage" title="插入圖片網址" aria-label="插入圖片網址"><svg class="text-workspace-image-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><path d="m5 17 4.5-4.5 3.2 3 2.4-2.2 4 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    </div>
    <span class="toolbar-separator" aria-hidden="true">｜｜</span>
    <div class="text-workspace-tool-group text-workspace-card-tools">
@@ -2259,12 +2259,96 @@ $('textWorkspaceRadiusValue').oninput=updateTextWorkspaceEditorStyle;
 let textWorkspaceSavedRange=null;
 function rememberTextWorkspaceSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(editor.contains(range.commonAncestorContainer))textWorkspaceSavedRange=range.cloneRange()}
 function restoreTextWorkspaceSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!textWorkspaceSavedRange||!editor.contains(textWorkspaceSavedRange.commonAncestorContainer))return false;const node=textWorkspaceSavedRange.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement,inner=element?.closest('.text-inner-frame-content');(inner||editor).focus();selection.removeAllRanges();selection.addRange(textWorkspaceSavedRange);return true}
-function syncTextWorkspaceToolbarFromSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const node=selection.anchorNode;if(!node||!editor.contains(node))return;const element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;if(!element)return;const style=getComputedStyle(element),font=$('textWorkspaceFont'),size=$('textWorkspaceSize'),color=$('textWorkspaceColor'),family=style.fontFamily.replace(/^["']|["']$/g,'');const fontOption=[...font.options].find(option=>option.value.toLowerCase()===family.toLowerCase()||style.fontFamily.toLowerCase().includes(option.value.toLowerCase()));if(fontOption)font.value=fontOption.value;const px=Math.round(parseFloat(style.fontSize)||16),sizeOption=[...size.options].find(option=>Number(option.value)===px);if(sizeOption)size.value=sizeOption.value;const rgb=style.color.match(/\d+/g);if(rgb&&rgb.length>=3)color.value='#'+rgb.slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('');const outline=!!element.closest('.text-workspace-outline-text')||style.webkitTextFillColor==='rgba(0, 0, 0, 0)'||style.webkitTextFillColor==='transparent';$('textWorkspaceOutline').setAttribute('aria-pressed',String(outline))}
+function getTextWorkspaceSelectedSegments(range,editor){
+ const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);
+ const segments=[];let node;
+ while((node=walker.nextNode())){
+  if(!node.nodeValue)continue;
+  const frame=node.parentElement?.closest('.text-inner-frame');
+  if(frame&&!node.parentElement?.closest('.text-inner-frame-content'))continue;
+  let start=-1,end=-1;
+  for(let offset=0;offset<=node.nodeValue.length;offset++){
+   let position;
+   try{position=range.comparePoint(node,offset)}catch(error){continue}
+   if(position===0){if(start<0)start=offset;end=offset}
+  }
+  if(start>=0&&end>start)segments.push({node,start,end});
+ }
+ return segments;
+}
+function syncTextWorkspaceToolbarFromSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(!editor.contains(range.commonAncestorContainer))return;const segments=getTextWorkspaceSelectedSegments(range,editor);const node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;if(element){const style=getComputedStyle(element),font=$('textWorkspaceFont'),size=$('textWorkspaceSize'),color=$('textWorkspaceColor'),family=style.fontFamily.replace(/^["']|["']$/g,'');const fontOption=[...font.options].find(option=>option.value.toLowerCase()===family.toLowerCase()||style.fontFamily.toLowerCase().includes(option.value.toLowerCase()));if(fontOption)font.value=fontOption.value;const px=Math.round(parseFloat(style.fontSize)||16),sizeOption=[...size.options].find(option=>Number(option.value)===px);if(sizeOption)size.value=sizeOption.value;const rgb=style.color.match(/\d+/g);if(rgb&&rgb.length>=3)color.value='#'+rgb.slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('')}const isOutlined=node=>{for(let parent=node.parentElement;parent&&parent!==editor;parent=parent.parentElement){if(parent.classList.contains('text-workspace-outline-reset'))return false;if(parent.classList.contains('text-workspace-outline-text'))return true}return false};const outline=segments.length>0&&segments.every(item=>isOutlined(item.node));$('textWorkspaceOutline').setAttribute('aria-pressed',String(outline))}
 document.addEventListener('selectionchange',()=>{rememberTextWorkspaceSelection();syncTextWorkspaceToolbarFromSelection()});
+const textWorkspaceEditor=$('textWorkspaceEditor');
+if(textWorkspaceEditor){
+ const syncAfterSelection=()=>requestAnimationFrame(()=>{rememberTextWorkspaceSelection();syncTextWorkspaceToolbarFromSelection()});
+ textWorkspaceEditor.addEventListener('mouseup',syncAfterSelection);
+ textWorkspaceEditor.addEventListener('keyup',syncAfterSelection);
+ textWorkspaceEditor.addEventListener('touchend',syncAfterSelection,{passive:true});
+}
 document.querySelectorAll('[data-text-command]').forEach(button=>{button.addEventListener('mousedown',event=>event.preventDefault());button.onclick=()=>{restoreTextWorkspaceSelection();textWorkspaceCommand(button.dataset.textCommand);rememberTextWorkspaceSelection()}});
 $('textWorkspaceFont').onchange=()=>{if(restoreTextWorkspaceSelection())textWorkspaceCommand('fontName',$('textWorkspaceFont').value)};
 $('textWorkspaceSize').onchange=()=>{if(!restoreTextWorkspaceSelection())return;const editor=$('textWorkspaceEditor');document.execCommand('fontSize',false,'7');editor.querySelectorAll('font[size="7"]').forEach(node=>{const span=document.createElement('span');span.style.fontSize=$('textWorkspaceSize').value+'px';while(node.firstChild)span.append(node.firstChild);node.replaceWith(span)});rememberTextWorkspaceSelection()};
-$('textWorkspaceOutline').onmousedown=event=>event.preventDefault();$('textWorkspaceOutline').onclick=()=>{if(!restoreTextWorkspaceSelection())return;const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(!editor.contains(range.commonAncestorContainer)||range.collapsed)return;try{const existing=range.commonAncestorContainer.parentElement?.closest('.text-workspace-outline-text');if(existing&&editor.contains(existing)){const parent=existing.parentNode;while(existing.firstChild)parent.insertBefore(existing.firstChild,existing);existing.remove()}else{const wrapper=document.createElement('span');wrapper.className='text-workspace-outline-text';wrapper.style.webkitTextFillColor='transparent';wrapper.style.webkitTextStroke='1px currentColor';wrapper.append(range.extractContents());range.insertNode(wrapper)}selection.removeAllRanges();rememberTextWorkspaceSelection()}catch(error){console.warn('鏤空文字套用失敗',error)}};
+$('textWorkspaceOutline').onmousedown=event=>event.preventDefault();
+$('textWorkspaceOutline').onclick=()=>{
+ if(!restoreTextWorkspaceSelection())return;
+ const editor=$('textWorkspaceEditor'),selection=window.getSelection();
+ if(!selection||!selection.rangeCount)return;
+ const range=selection.getRangeAt(0);
+ if(!editor.contains(range.commonAncestorContainer)||range.collapsed)return;
+ try{
+  const segments=getTextWorkspaceSelectedSegments(range,editor);
+  if(!segments.length)return;
+  const isOutlined=node=>{
+   for(let parent=node.parentElement;parent&&parent!==editor;parent=parent.parentElement){
+    if(parent.classList.contains('text-workspace-outline-reset'))return false;
+    if(parent.classList.contains('text-workspace-outline-text'))return true;
+   }
+   return false;
+  };
+  const turnOff=segments.every(item=>isOutlined(item.node));
+  const selectedNodes=[];
+  for(let i=segments.length-1;i>=0;i--){
+   const item=segments[i],textNode=item.node;
+   if(item.end<textNode.nodeValue.length)textNode.splitText(item.end);
+   const selected=item.start>0?textNode.splitText(item.start):textNode;
+   const reset=selected.parentElement?.closest('.text-workspace-outline-reset');
+   if(turnOff){
+    // Keep any older row-wide outline wrapper intact; visually reset only the selected text.
+    const resetSpan=document.createElement('span');
+    resetSpan.className='text-workspace-outline-reset';
+    resetSpan.style.webkitTextFillColor='currentColor';
+    resetSpan.style.webkitTextStroke='0';
+    resetSpan.style.textShadow='none';
+    selected.parentNode.insertBefore(resetSpan,selected);
+    resetSpan.append(selected);
+   }else{
+    // If this text was individually reset before, remove that reset before applying outline.
+    if(reset&&editor.contains(reset)){
+     const parent=reset.parentNode;
+     while(reset.firstChild)parent.insertBefore(reset.firstChild,reset);
+     reset.remove();
+    }
+    const wrapper=document.createElement('span');
+    wrapper.className='text-workspace-outline-text';
+    wrapper.style.webkitTextFillColor='transparent';
+    wrapper.style.webkitTextStroke='1px currentColor';
+    wrapper.style.textShadow='none';
+    selected.parentNode.insertBefore(wrapper,selected);
+    wrapper.append(selected);
+   }
+   selectedNodes.unshift(selected);
+  }
+  if(selectedNodes.length){
+   const updatedRange=document.createRange();
+   updatedRange.setStart(selectedNodes[0],0);
+   updatedRange.setEnd(selectedNodes[selectedNodes.length-1],selectedNodes[selectedNodes.length-1].nodeValue.length);
+   selection.removeAllRanges();
+   selection.addRange(updatedRange);
+   textWorkspaceSavedRange=updatedRange.cloneRange();
+   syncTextWorkspaceToolbarFromSelection();
+  }
+ }catch(error){console.warn('鏤空文字切換失敗',error)}
+};
 $('textWorkspaceColor').oninput=()=>{if(restoreTextWorkspaceSelection())textWorkspaceCommand('foreColor',$('textWorkspaceColor').value)};
 $('textWorkspaceInsertImage').onclick=()=>{$('textWorkspaceImagePanel').hidden=!$('textWorkspaceImagePanel').hidden};
 $('textWorkspaceImageUrl').oninput=()=>{const url=$('textWorkspaceImageUrl').value.trim(),preview=$('textWorkspaceImagePreview'),hint=$('textWorkspaceImageHint'),button=$('insertTextWorkspaceImage');button.disabled=true;preview.hidden=true;hint.hidden=false;preview.onload=()=>{preview.hidden=false;hint.hidden=true;button.disabled=false};preview.onerror=()=>{preview.hidden=true;hint.textContent='圖片無法載入，請確認網址是圖片直連。';hint.hidden=false;button.disabled=true};if(validHttpsImageUrl(url)){hint.textContent='正在載入圖片預覽……';preview.src=url}else{preview.removeAttribute('src');hint.textContent='請貼上有效的 HTTPS 圖片直連網址。'}};

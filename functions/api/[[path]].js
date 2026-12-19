@@ -52,6 +52,9 @@ function cleanTextHtml(value) {
       return '<img src="' + src.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="' + alt.slice(0,100) + '">';
     }
     const styles = [];
+    const classMatch = rawAttrs.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const allowedClasses = new Set(['text-workspace-outline-text','text-workspace-outline-reset']);
+    const safeClasses = classMatch ? (classMatch[1] || classMatch[2] || '').split(/\s+/).filter(value => allowedClasses.has(value)) : [];
     const styleMatch = rawAttrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
     const style = styleMatch ? (styleMatch[1] || styleMatch[2] || '') : '';
     const align = style.match(/text-align\s*:\s*(left|center|right)\b/i);
@@ -66,15 +69,18 @@ function cleanTextHtml(value) {
     if (weight) styles.push('font-weight:' + weight[1].toLowerCase());
     const fontStyle = style.match(/(?:^|;)\s*font-style\s*:\s*(italic|oblique|normal)\s*(?:;|$)/i);
     if (fontStyle) styles.push('font-style:' + fontStyle[1].toLowerCase());
-    const textFill = style.match(/(?:^|;)\s*-webkit-text-fill-color\s*:\s*(transparent|#[0-9a-f]{3,8})\s*(?:;|$)/i);
+    const textFill = style.match(/(?:^|;)\s*-webkit-text-fill-color\s*:\s*(transparent|currentColor|#[0-9a-f]{3,8})\s*(?:;|$)/i);
     if (textFill) styles.push('-webkit-text-fill-color:' + textFill[1].toLowerCase());
-    const textStroke = style.match(/(?:^|;)\s*-webkit-text-stroke\s*:\s*(\d{1,2}(?:\.\d+)?px)\s+(currentColor|#[0-9a-f]{3,8})\s*(?:;|$)/i);
-    if (textStroke && Number.parseFloat(textStroke[1]) <= 4) styles.push('-webkit-text-stroke:' + textStroke[1] + ' ' + textStroke[2]);
+    const textStroke = style.match(/(?:^|;)\s*-webkit-text-stroke\s*:\s*(0|\d{1,2}(?:\.\d+)?px)(?:\s+(currentColor|#[0-9a-f]{3,8}))?\s*(?:;|$)/i);
+    if (textStroke && (textStroke[1] === '0' || Number.parseFloat(textStroke[1]) <= 4)) styles.push('-webkit-text-stroke:' + textStroke[1] + (textStroke[2] ? ' ' + textStroke[2] : ''));
+    const textShadow = style.match(/(?:^|;)\s*text-shadow\s*:\s*none\s*(?:;|$)/i);
+    if (textShadow) styles.push('text-shadow:none');
     const sizeMatch = rawAttrs.match(/\bsize\s*=\s*["']?([1-7])\b/i);
     const colorMatch = rawAttrs.match(/\bcolor\s*=\s*["']?(#[0-9a-f]{3,8})["']?/i);
     const faceMatch = rawAttrs.match(/\bface\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
     const face = faceMatch && (faceMatch[1] || faceMatch[2] || faceMatch[3] || '');
-    let attrs = styles.length ? ' style="' + styles.join(';') + '"' : '';
+    let attrs = safeClasses.length ? ' class="' + safeClasses.join(' ') + '"' : '';
+    if (styles.length) attrs += ' style="' + styles.join(';') + '"';
     if (name === 'font') {
       if (sizeMatch) attrs += ' size="' + sizeMatch[1] + '"';
       if (colorMatch) attrs += ' color="' + colorMatch[1] + '"';
