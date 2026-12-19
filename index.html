@@ -2059,6 +2059,10 @@ function openCollageImageEditor(region,slot,cell){
 $('collageImageUrl').addEventListener('input',()=>{
  const value=$('collageImageUrl').value.trim();if(/^https:\/\//i.test(value)){$('collageCropImage').src=value}
 });
+$('collageCellEyedropper').addEventListener('click',async()=>{
+ if(!window.isSecureContext||!window.EyeDropper){alert('目前瀏覽器不支援跨視窗吸管取色，仍可使用色票選色。');return}
+ try{const result=await new window.EyeDropper().open();$('collageCellColor').value=result.sRGBHex;$('collageCellColor').dispatchEvent(new Event('input',{bubbles:true}));}catch(error){if(error?.name!=='AbortError')alert('吸管取色暫時無法使用，請改用色票選擇。')}
+});
 $('collageImageZoom').addEventListener('input',e=>{collageCrop.scale=Number(e.target.value)||1;updateCollageCropPreview()});$('collageImageFilter').addEventListener('change',e=>{collageCrop.filter=e.target.value;updateCollageCropPreview()});
 $('collageCropFrame').addEventListener('pointerdown',e=>{
  const cropImage=$('collageCropImage');
