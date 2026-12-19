@@ -526,17 +526,20 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .collage-region-text-workspace{position:relative;flex:1 1 100%;width:100%;max-width:100%;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .text-workspace-card{position:relative;box-sizing:border-box;width:100%;max-width:none;margin:0;padding:26px 30px;border:1px solid rgba(255,255,255,.78);border-radius:18px;box-shadow:0 12px 34px rgba(73,52,61,.08);overflow:hidden;min-width:0}
 .text-workspace-card.is-glass:before,.text-workspace-card.is-tag:before{content:"";position:absolute;inset:0;z-index:0;display:block!important;pointer-events:none;border-radius:inherit;background:none;opacity:0}
-.text-workspace-card.is-tag:before{
- opacity:.82;
+.text-workspace-card.is-glass:after{content:"";position:absolute;inset:0;z-index:0;display:block!important;pointer-events:none;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.34),transparent 32%,transparent 72%,rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.52)}
+/* Dappled light belongs to the card's outer shadow only; never paint the card face. */
+.collage-region-text-workspace.has-tag-shadow{isolation:isolate;overflow:visible}
+.collage-region-text-workspace.has-tag-shadow:before{
+ content:"";position:absolute;z-index:0;pointer-events:none;
+ inset:-13px -9px;border-radius:27px;filter:blur(13px);opacity:.78;
  background:
-  radial-gradient(ellipse 34px 23px at 13% 19%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 32%,white) 0%,transparent 76%),
-  radial-gradient(ellipse 24px 34px at 31% 72%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 24%,white) 0%,transparent 78%),
-  radial-gradient(ellipse 42px 25px at 56% 27%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 28%,white) 0%,transparent 78%),
-  radial-gradient(ellipse 27px 37px at 78% 67%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 30%,white) 0%,transparent 78%),
-  radial-gradient(ellipse 19px 19px at 92% 18%,rgba(255,255,255,.82) 0%,transparent 75%);
- filter:blur(7px);
+  radial-gradient(ellipse 8% 30% at 10% 18%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 42%,#fff1cf) 0%,transparent 76%),
+  radial-gradient(ellipse 12% 25% at 27% 83%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 34%,#fff4dc) 0%,transparent 78%),
+  radial-gradient(ellipse 9% 32% at 51% 13%,rgba(255,247,220,.86) 0%,transparent 77%),
+  radial-gradient(ellipse 13% 28% at 76% 82%,color-mix(in srgb,var(--text-card-accent,#e9a9bd) 38%,#fff1d5) 0%,transparent 78%),
+  radial-gradient(ellipse 8% 24% at 94% 23%,rgba(255,255,255,.82) 0%,transparent 78%);
 }
-.text-workspace-card.is-glass:after,.text-workspace-card.is-tag:after{content:"";position:absolute;inset:0;z-index:0;display:block!important;pointer-events:none;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.34),transparent 32%,transparent 72%,rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.52)}
+.collage-region-text-workspace.has-tag-shadow>.text-workspace-card{z-index:1}
 .text-workspace-card.has-decoration:before,.text-workspace-card.has-decoration:after{content:"";position:absolute;width:42px;height:58px;border-radius:7px;top:-22px;right:24px;transform:rotate(28deg);background:var(--text-card-accent,#e9a9bd);opacity:.14;pointer-events:none}
 .text-workspace-card.has-decoration:after{right:48px;top:-28px;transform:rotate(28deg);background:var(--text-card-second,#dceee4);opacity:.55}
 .text-workspace-card-body{position:relative;z-index:1;min-width:0;color:var(--ink);font-size:14px;line-height:1.9;overflow-wrap:anywhere}
@@ -1560,7 +1563,7 @@ function createCollageOrderPreview(region){
   const mode=['glass','tag','custom'].includes(region.textCardMode)?region.textCardMode:'custom';
   card.className='collage-order-text-preview text-workspace-card'+(region.textCardDecor!==false&&mode==='legacy'?' has-decoration':'')+(mode==='glass'?' is-glass':mode==='tag'?' is-tag':'');const bg=textWorkspaceCardBackground(mode,region.category,region.textCardBg);card.style.background=bg;if(mode==='glass'||mode==='tag'){card.style.backdropFilter='blur(14px) saturate(125%)';card.style.webkitBackdropFilter='blur(14px) saturate(125%)';card.style.boxShadow='0 12px 28px rgba(55,45,60,.16), 0 26px 56px rgba(55,45,60,.12)'}
   const borderWidth=Math.max(0,Math.min(8,Number(region.textCardBorderWidth??(region.textCardBorder===false?0:1))));card.style.border=borderWidth>0?borderWidth+'px solid '+(/^#[0-9a-f]{6}$/i.test(region.textCardBorderColor||'')?region.textCardBorderColor:'#eadfe5'):'1px solid transparent';card.style.borderRadius=Math.max(0,Math.min(32,Number(region.textCardRadius??18)))+'px';
-  card.style.setProperty('--text-card-accent',textWorkspaceTagColor(region.category));card.style.setProperty('--text-card-second',textWorkspaceTagColor(region.category));if(mode==='tag')card.style.backgroundImage=textWorkspaceDappledLight(region.category);if(mode==='tag')card.style.backgroundImage='linear-gradient(145deg,rgba(255,255,255,.12),transparent 55%),radial-gradient(ellipse at 18% 22%,color-mix(in srgb,'+textWorkspaceTagColor(region.category)+' 18%,white),transparent 38%)';
+  card.style.setProperty('--text-card-accent',textWorkspaceTagColor(region.category));card.style.setProperty('--text-card-second',textWorkspaceTagColor(region.category));
   if(region.name){const heading=document.createElement('div');heading.className='text-workspace-card-head';heading.textContent=region.name;heading.style.fontSize=Math.max(12,Math.min(48,Number(region.textTitleSize)||18))+'px';heading.style.color=/^#[0-9a-f]{6}$/i.test(region.textTitleColor||'')?region.textTitleColor:'#806b75';heading.style.fontWeight=region.textTitleBold===false?'400':'700';heading.style.fontFamily=region.textTitleFont||'Georgia, serif';card.append(heading)}
   const body=document.createElement('div');body.className='text-workspace-card-body';body.innerHTML=region.textBody||'';card.append(body);preview.append(card);
  }else{
@@ -2076,7 +2079,7 @@ function orderedCollagesForCategory(category){
 function textWorkspaceTagColor(category){const o=(theme.overrides||{})[category]||{};return /^#[0-9a-f]{6}$/i.test(o.bg||'')?o.bg:(/^#[0-9a-f]{6}$/i.test(theme.tag||'')?theme.tag:'#e8f2eb')}
 function textWorkspaceTagPageBg(category){const o=(theme.overrides||{})[category]||{};return /^#[0-9a-f]{6}$/i.test(o.pageBg||'')?o.pageBg:(/^#[0-9a-f]{6}$/i.test(theme.bg||'')?theme.bg:'#ffffff')}
 function renderTextWorkspaceRegion(root,region){
- const article=document.createElement('article');article.className='collage-region collage-region-text-workspace';article.dataset.regionId=region.id;
+ const article=document.createElement('article');const mode=['glass','tag','custom'].includes(region.textCardMode)?region.textCardMode:'custom';article.className='collage-region collage-region-text-workspace'+(mode==='tag'?' has-tag-shadow':'');article.dataset.regionId=region.id;article.style.setProperty('--text-card-accent',textWorkspaceTagColor(region.category));
  const card=document.createElement('div');
  const mode=['glass','tag','custom'].includes(region.textCardMode)?region.textCardMode:'custom';
  card.className='text-workspace-card'+(region.textCardDecor!==false&&mode==='legacy'?' has-decoration':'')+(mode==='glass'?' is-glass':mode==='tag'?' is-tag':'');
@@ -2146,7 +2149,7 @@ function textWorkspaceDappledLight(category){
   'linear-gradient(145deg,rgba(255,255,255,.10),transparent 58%)'
  ].join(',');
 }
-function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor'),borderWidth=Number($('textWorkspaceBorderValue').value)||0,mode=$('textWorkspaceColorPanel').dataset.mode||'custom',category=$('textWorkspaceCategory').value;editor.style.boxSizing='border-box';editor.style.background=textWorkspaceCardBackground(mode,category,$('textWorkspaceBg').value);editor.style.backgroundImage=mode==='tag'?textWorkspaceDappledLight(category):'none';editor.style.backgroundSize='100% 100%';editor.style.backdropFilter=['glass','tag'].includes(mode)?'blur(14px) saturate(125%)':'';editor.style.webkitBackdropFilter=['glass','tag'].includes(mode)?'blur(14px) saturate(125%)':'';editor.style.border=borderWidth>0?borderWidth+'px solid '+(mode==='glass'?'rgba(255,255,255,.48)':$('textWorkspaceBorderColor').value):'1px solid transparent';editor.style.boxShadow=['glass','tag'].includes(mode)?'0 12px 28px rgba(55,45,60,.16), 0 26px 56px rgba(55,45,60,.12)':'';editor.style.borderRadius=Number($('textWorkspaceRadiusValue').value)+'px';$('textWorkspaceCustomColor').hidden=mode!=='custom';document.querySelectorAll('[data-text-card-mode]').forEach(button=>button.classList.toggle('is-selected',button.dataset.textCardMode===mode));$('textWorkspaceBorderEnabled').checked=borderWidth>0;if(borderWidth>0)$('textWorkspaceBorder').dataset.lastWidth=String(borderWidth);$('textWorkspaceBorderValueLabel').textContent=borderWidth+' px';$('textWorkspaceRadiusValueLabel').textContent=Number($('textWorkspaceRadiusValue').value)+' px';$('textWorkspaceBorder').setAttribute('aria-pressed',String(borderWidth>0));}
+function updateTextWorkspaceEditorStyle(){const editor=$('textWorkspaceEditor'),borderWidth=Number($('textWorkspaceBorderValue').value)||0,mode=$('textWorkspaceColorPanel').dataset.mode||'custom',category=$('textWorkspaceCategory').value;editor.style.boxSizing='border-box';editor.style.background=textWorkspaceCardBackground(mode,category,$('textWorkspaceBg').value);editor.style.backgroundImage='none';editor.style.backgroundSize='auto';editor.style.backdropFilter=['glass','tag'].includes(mode)?'blur(14px) saturate(125%)':'';editor.style.webkitBackdropFilter=['glass','tag'].includes(mode)?'blur(14px) saturate(125%)':'';editor.style.border=borderWidth>0?borderWidth+'px solid '+(mode==='glass'?'rgba(255,255,255,.48)':$('textWorkspaceBorderColor').value):'1px solid transparent';editor.style.boxShadow=['glass','tag'].includes(mode)?'0 12px 28px rgba(55,45,60,.16), 0 26px 56px rgba(55,45,60,.12)':'';editor.style.borderRadius=Number($('textWorkspaceRadiusValue').value)+'px';$('textWorkspaceCustomColor').hidden=mode!=='custom';document.querySelectorAll('[data-text-card-mode]').forEach(button=>button.classList.toggle('is-selected',button.dataset.textCardMode===mode));$('textWorkspaceBorderEnabled').checked=borderWidth>0;if(borderWidth>0)$('textWorkspaceBorder').dataset.lastWidth=String(borderWidth);$('textWorkspaceBorderValueLabel').textContent=borderWidth+' px';$('textWorkspaceRadiusValueLabel').textContent=Number($('textWorkspaceRadiusValue').value)+' px';$('textWorkspaceBorder').setAttribute('aria-pressed',String(borderWidth>0));}
 $('textWorkspaceBg').oninput=updateTextWorkspaceEditorStyle;
 document.querySelectorAll('[data-text-card-mode]').forEach(button=>button.onclick=()=>{$('textWorkspaceColorPanel').dataset.mode=button.dataset.textCardMode;updateTextWorkspaceEditorStyle()});
 $('textWorkspaceCategory').addEventListener('change',updateTextWorkspaceEditorStyle);
