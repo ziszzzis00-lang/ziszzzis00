@@ -1595,7 +1595,7 @@ function syncCollageLayoutFields(){
  syncEditCollageButtons();
 }
 function syncEditCollageButtons(){
- const ratio=$('collageRatio').value,layout=$('collageLayout').value,banner=layout==='banner',seven=isCollageSevenLayout(layout);
+ const ratio=$('collageRatio').value,layout=$('collageLayout').value,banner=layout==='banner',fullBleed=layout==='fullBleed',seven=isCollageSevenLayout(layout);
  const base=ratio==='16 / 9'?'9 / 16':ratio==='4 / 3'?'3 / 4':ratio==='3 / 2'?'2 / 3':ratio==='5 / 4'?'4 / 5':ratio;
  document.querySelectorAll('[data-edit-ratio]').forEach(button=>{button.classList.toggle('is-selected',button.dataset.editRatio===base);button.disabled=banner||seven});
  $('editCollageDirection').textContent=ratio==='1 / 1'?'□　正方形':(['16 / 9','4 / 3','3 / 2','5 / 4','7 / 5'].includes(ratio)?'↔　橫向':'↔　直向');
