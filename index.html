@@ -2259,7 +2259,24 @@ $('textWorkspaceRadiusValue').oninput=updateTextWorkspaceEditorStyle;
 let textWorkspaceSavedRange=null;
 function rememberTextWorkspaceSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(editor.contains(range.commonAncestorContainer))textWorkspaceSavedRange=range.cloneRange()}
 function restoreTextWorkspaceSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!textWorkspaceSavedRange||!editor.contains(textWorkspaceSavedRange.commonAncestorContainer))return false;const node=textWorkspaceSavedRange.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement,inner=element?.closest('.text-inner-frame-content');(inner||editor).focus();selection.removeAllRanges();selection.addRange(textWorkspaceSavedRange);return true}
-function syncTextWorkspaceToolbarFromSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const node=selection.anchorNode;if(!node||!editor.contains(node))return;const element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;if(!element)return;const style=getComputedStyle(element),font=$('textWorkspaceFont'),size=$('textWorkspaceSize'),color=$('textWorkspaceColor'),family=style.fontFamily.replace(/^["']|["']$/g,'');const fontOption=[...font.options].find(option=>option.value.toLowerCase()===family.toLowerCase()||style.fontFamily.toLowerCase().includes(option.value.toLowerCase()));if(fontOption)font.value=fontOption.value;const px=Math.round(parseFloat(style.fontSize)||16),sizeOption=[...size.options].find(option=>Number(option.value)===px);if(sizeOption)size.value=sizeOption.value;const rgb=style.color.match(/\d+/g);if(rgb&&rgb.length>=3)color.value='#'+rgb.slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('');const outline=!!element.closest('.text-workspace-outline-text')||style.webkitTextFillColor==='rgba(0, 0, 0, 0)'||style.webkitTextFillColor==='transparent';$('textWorkspaceOutline').setAttribute('aria-pressed',String(outline))}
+function getTextWorkspaceSelectedSegments(range,editor){
+ const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);
+ const segments=[];let node;
+ while((node=walker.nextNode())){
+  if(!node.nodeValue)continue;
+  const frame=node.parentElement?.closest('.text-inner-frame');
+  if(frame&&!node.parentElement?.closest('.text-inner-frame-content'))continue;
+  let start=-1,end=-1;
+  for(let offset=0;offset<=node.nodeValue.length;offset++){
+   let position;
+   try{position=range.comparePoint(node,offset)}catch(error){continue}
+   if(position===0){if(start<0)start=offset;end=offset}
+  }
+  if(start>=0&&end>start)segments.push({node,start,end});
+ }
+ return segments;
+}
+function syncTextWorkspaceToolbarFromSelection(){const editor=$('textWorkspaceEditor'),selection=window.getSelection();if(!editor||!selection||!selection.rangeCount)return;const range=selection.getRangeAt(0);if(!editor.contains(range.commonAncestorContainer))return;const segments=getTextWorkspaceSelectedSegments(range,editor);const node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;if(element){const style=getComputedStyle(element),font=$('textWorkspaceFont'),size=$('textWorkspaceSize'),color=$('textWorkspaceColor'),family=style.fontFamily.replace(/^["']|["']$/g,'');const fontOption=[...font.options].find(option=>option.value.toLowerCase()===family.toLowerCase()||style.fontFamily.toLowerCase().includes(option.value.toLowerCase()));if(fontOption)font.value=fontOption.value;const px=Math.round(parseFloat(style.fontSize)||16),sizeOption=[...size.options].find(option=>Number(option.value)===px);if(sizeOption)size.value=sizeOption.value;const rgb=style.color.match(/\d+/g);if(rgb&&rgb.length>=3)color.value='#'+rgb.slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('')}const outline=segments.length>0&&segments.every(item=>{const marker=item.node.parentElement?.closest('.text-workspace-outline-text, .text-workspace-outline-reset');return marker?.classList.contains('text-workspace-outline-text')&&!item.node.parentElement?.closest('.text-workspace-outline-reset')});$('textWorkspaceOutline').setAttribute('aria-pressed',String(outline))}
 document.addEventListener('selectionchange',()=>{rememberTextWorkspaceSelection();syncTextWorkspaceToolbarFromSelection()});
 document.querySelectorAll('[data-text-command]').forEach(button=>{button.addEventListener('mousedown',event=>event.preventDefault());button.onclick=()=>{restoreTextWorkspaceSelection();textWorkspaceCommand(button.dataset.textCommand);rememberTextWorkspaceSelection()}});
 $('textWorkspaceFont').onchange=()=>{if(restoreTextWorkspaceSelection())textWorkspaceCommand('fontName',$('textWorkspaceFont').value)};
@@ -2272,45 +2289,32 @@ $('textWorkspaceOutline').onclick=()=>{
  const range=selection.getRangeAt(0);
  if(!editor.contains(range.commonAncestorContainer)||range.collapsed)return;
  try{
-  const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);
-  const segments=[];
-  let node;
-  while((node=walker.nextNode())){
-   if(!node.nodeValue||!range.intersectsNode(node))continue;
-   const start=range.startContainer===node?range.startOffset:0;
-   const end=range.endContainer===node?range.endOffset:node.nodeValue.length;
-   if(end>start)segments.push({node,start,end});
-  }
+  const segments=getTextWorkspaceSelectedSegments(range,editor);
   if(!segments.length)return;
-  const isOutlined=segment=>{
-   const marker=segment.node.parentElement?.closest('.text-workspace-outline-text, .text-workspace-outline-reset');
-   return marker?.classList.contains('text-workspace-outline-text')||false;
+  const isOutlined=item=>{
+   const reset=item.node.parentElement?.closest('.text-workspace-outline-reset');
+   if(reset)return false;
+   return !!item.node.parentElement?.closest('.text-workspace-outline-text');
   };
   const turnOff=segments.every(isOutlined);
-  if(turnOff){
-   const wrappers=new Set();
-   segments.forEach(item=>{
-    let wrapper=item.node.parentElement?.closest('.text-workspace-outline-text');
-    if(wrapper&&editor.contains(wrapper))wrappers.add(wrapper);
-   });
-   const outermost=[...wrappers].filter(wrapper=>![...wrappers].some(other=>other!==wrapper&&other.contains(wrapper)));
-   outermost.forEach(wrapper=>{
-    const parent=wrapper.parentNode;
-    while(wrapper.firstChild)parent.insertBefore(wrapper.firstChild,wrapper);
-    wrapper.remove();
-   });
-   const updatedRange=range.cloneRange();
-   selection.removeAllRanges();
-   selection.addRange(updatedRange);
-   textWorkspaceSavedRange=updatedRange.cloneRange();
-   syncTextWorkspaceToolbarFromSelection();
-   return;
-  }
   const selectedNodes=[];
   for(let i=segments.length-1;i>=0;i--){
    const item=segments[i],textNode=item.node;
    if(item.end<textNode.nodeValue.length)textNode.splitText(item.end);
    const selected=item.start>0?textNode.splitText(item.start):textNode;
+   if(turnOff){
+    const oldWrapper=selected.parentElement?.closest('.text-workspace-outline-text');
+    if(oldWrapper&&editor.contains(oldWrapper)){
+     // Legacy versions sometimes wrapped an entire line for a one-character selection.
+     // Unwrap that oversized wrapper so the accidental row-wide effect is removed.
+     const wrapperTextLength=oldWrapper.textContent?.length||0;
+     if(wrapperTextLength>selected.nodeValue.length){
+      const parent=oldWrapper.parentNode;
+      while(oldWrapper.firstChild)parent.insertBefore(oldWrapper.firstChild,oldWrapper);
+      oldWrapper.remove();
+     }
+    }
+   }
    const wrapper=document.createElement('span');
    wrapper.className=turnOff?'text-workspace-outline-reset':'text-workspace-outline-text';
    if(turnOff){
