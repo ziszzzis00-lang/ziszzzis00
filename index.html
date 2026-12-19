@@ -1275,6 +1275,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 .text-inner-frame{position:absolute;left:8%;top:12%;width:42%;height:38%;min-width:90px;min-height:70px;z-index:4;border:2px solid #a78ab5;border-radius:10px;background:rgba(255,255,255,.88);box-shadow:0 5px 16px rgba(73,52,61,.12);transform-origin:center;overflow:visible;padding:0;box-sizing:border-box}
 .text-inner-frame.is-selected{outline:1px dashed #b58fa2;outline-offset:5px}
 .text-inner-frame-content{width:100%;height:100%;min-height:0;overflow:auto;padding:10px;border-radius:inherit;outline:none;color:#49343d;font:13px/1.7 "Noto Sans TC",sans-serif;overflow-wrap:anywhere}
+.text-workspace-editor>.text-inner-frame-caret-anchor{position:relative;z-index:1;display:block;min-height:1.9em;margin:0;padding:2px 0;outline:none;cursor:text;}
 .text-inner-frame-content:empty:before{content:"在框內輸入文字或插入圖片……";color:#b7a5ad;pointer-events:none}
 .text-inner-frame-content img{max-width:100%;height:auto;border-radius:6px}
 .text-inner-frame-tools{position:absolute;right:0;top:-31px;display:flex;gap:4px;z-index:8}
@@ -2155,7 +2156,14 @@ function createTextInnerFrame(data={}){
  frame.style.left=(Number(data.x)||8)+'%';frame.style.top=(Number(data.y)||12)+'%';frame.style.width=(Number(data.w)||42)+'%';frame.style.height=(Number(data.h)||38)+'%';frame.style.transform='rotate('+(Number(data.rotation)||0)+'deg)';frame.dataset.rotation=String(Number(data.rotation)||0);frame.style.background=data.bg||'rgba(255,255,255,.88)';frame.dataset.bg=data.bg||'#ffffff';frame.style.border=(Number(data.borderWidth)||2)+'px '+(data.style||'solid')+' '+(data.border||'#a78ab5');frame.dataset.border=data.border||'#a78ab5';frame.dataset.style=data.style||'solid';frame.dataset.borderWidth=String(Number(data.borderWidth)||2);frame.dataset.radius=String(Number(data.radius)||10);frame.dataset.opacity=String(Number(data.opacity)||88);frame.style.borderRadius=(Number(data.radius)||10)+'px';frame.style.opacity=(Number(data.opacity)||88)/100;
  const content=document.createElement('div');content.className='text-inner-frame-content';content.contentEditable='true';content.innerHTML=data.html||'';
  const tools=document.createElement('div');tools.className='text-inner-frame-tools';const move=document.createElement('button');move.type='button';move.textContent='✥';move.title='拖曳移動';const design=document.createElement('button');design.type='button';design.textContent='⚙';design.title='框線設計';const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='刪除內框';tools.append(move,design,remove);
- const resize=document.createElement('button');resize.type='button';resize.className='text-inner-frame-resize';resize.title='拖曳調整大小';const rotate=document.createElement('button');rotate.type='button';rotate.className='text-inner-frame-rotate';rotate.textContent='↻';rotate.title='拖曳旋轉；雙擊回正';frame.append(content,tools,rotate,resize);editor.append(frame);selectTextInnerFrame(frame);
+ const resize=document.createElement('button');resize.type='button';resize.className='text-inner-frame-resize';resize.title='拖曳調整大小';const rotate=document.createElement('button');rotate.type='button';rotate.className='text-inner-frame-rotate';rotate.textContent='↻';rotate.title='拖曳旋轉；雙擊回正';frame.append(content,tools,rotate,resize);editor.append(frame);
+ // Keep a real editable line after absolutely-positioned frames so the outer editor
+ // can always place its caret and continue typing.
+ editor.querySelectorAll(':scope > .text-inner-frame-caret-anchor').forEach(node=>node.remove());
+ const caretAnchor=document.createElement('p');caretAnchor.className='text-inner-frame-caret-anchor';caretAnchor.contentEditable='true';caretAnchor.innerHTML='<br>';editor.append(caretAnchor);
+ selectTextInnerFrame(frame);
+ const caretRange=document.createRange();caretRange.selectNodeContents(caretAnchor);caretRange.collapse(true);
+ const selection=window.getSelection();selection.removeAllRanges();selection.addRange(caretRange);caretAnchor.focus();
  frame.addEventListener('pointerdown',()=>selectTextInnerFrame(frame));remove.onclick=()=>{frame.remove();if(textInnerFrameSelected===frame)textInnerFrameSelected=null};
  design.onclick=()=>openTextInnerFrameDesign(frame);
 
@@ -2261,7 +2269,7 @@ $('textWorkspaceBorderValue').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceRadiusValue').oninput=updateTextWorkspaceEditorStyle;
 $('saveTextWorkspace').onclick=async()=>{
  if(!isAdmin)return;const category=editingTextWorkspaceId?collages.find(item=>item.id===editingTextWorkspaceId)?.category:$('textWorkspaceCategory').value;
- const frameData=collectTextInnerFrames();const bodyNode=$('textWorkspaceEditor').cloneNode(true);bodyNode.querySelectorAll('.text-inner-frame').forEach(node=>node.remove());const body=bodyNode.innerHTML.trim();if(!body&&!frameData.some(frame=>frame.html.trim())){alert('先寫一點文字、插入圖片或新增有內容的內框再儲存喔！');return}
+ const frameData=collectTextInnerFrames();const bodyNode=$('textWorkspaceEditor').cloneNode(true);bodyNode.querySelectorAll('.text-inner-frame,.text-inner-frame-caret-anchor').forEach(node=>node.remove());const body=bodyNode.innerHTML.trim();if(!body&&!frameData.some(frame=>frame.html.trim())){alert('先寫一點文字、插入圖片或新增有內容的內框再儲存喔！');return}
  if(body.length>16000||frameData.some(frame=>frame.html.length>6000)){alert('內容稍微太長了，請精簡一些再儲存。');return}
  const name=$('textWorkspaceName').value.trim(),bg=$('textWorkspaceBg').value,cardMode=$('textWorkspaceColorPanel').dataset.mode||'glass';
  const borderWidth=Number($('textWorkspaceBorderValue').value)||0;const data={name,category,textBody:body,textFrames:frameData,textCardMode:cardMode,textTitleFont:$('textWorkspaceTitleFont').value||'Georgia',textTitleSize:Number($('textWorkspaceTitleSize').value)||18,textTitleColor:$('textWorkspaceTitleColor').value,textTitleBold:$('textWorkspaceTitleBold').checked,textTitleOutline:$('textWorkspaceTitleOutline').checked,textCardBg:bg,textCardBorder:borderWidth>0,textCardBorderWidth:borderWidth,textCardBorderColor:$('textWorkspaceBorderColor').value,textCardShadow:$('textWorkspaceShadowToggle').getAttribute('aria-pressed')==='true',textCardRadius:Number($('textWorkspaceRadiusValue').value)||0,layout:'textWorkspace',ratio:'1 / 1',items:[]};
