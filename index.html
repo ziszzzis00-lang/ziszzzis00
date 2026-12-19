@@ -2078,14 +2078,13 @@ $('collageCropFrame').addEventListener('pointermove',e=>{
 ['pointerup','pointercancel','lostpointercapture'].forEach(type=>$('collageCropFrame').addEventListener(type,()=>{collageCropPointer=null}));
 $('saveCollageImageBtn').onclick=async()=>{
  const url=$('collageImageUrl').value.trim();
- let parsed;
- try{parsed=new URL(url);if(parsed.protocol!=='https:'||!parsed.hostname.includes('.')||parsed.username||parsed.password)throw new Error('網址格式不正確')}
- catch{alert('請貼上有效的 HTTPS 圖片直連網址喔。');return}
  const region=collages.find(c=>c.id===editingCollageImage?.regionId);
  if(!region){alert('找不到目前要編輯的拼貼區域，請重新開啟格子。');return}
+ let parsed=null;
+ if(url){try{parsed=new URL(url);if(parsed.protocol!=='https:'||!parsed.hostname.includes('.')||parsed.username||parsed.password)throw new Error('網址格式不正確')}catch{alert('請貼上有效的 HTTPS 圖片直連網址喔。');return}}
  const preview=$('collageCropImage');
- if(!preview.src||preview.src!==parsed.href||!preview.complete||!preview.naturalWidth){
-  $('collageImageHint').textContent='圖片尚未成功載入，請確認網址可公開讀取，等預覽出現後再放入格子。';
+ if(parsed&&(!preview.src||preview.src!==parsed.href||!preview.complete||!preview.naturalWidth)){
+  $('collageImageHint').textContent='圖片尚未成功載入，請確認網址是公開可讀取的圖片直連。';
   alert('圖片還沒有載入完成，請等預覽圖片顯示後再按「放入格子」。');return;
  }
  const btn=$('saveCollageImageBtn');if(btn.disabled)return;
@@ -2094,15 +2093,17 @@ $('saveCollageImageBtn').onclick=async()=>{
  try{
   region.items=Array.isArray(region.items)?region.items:[];
   while(region.items.length<=editingCollageImage.slot)region.items.push(null);
-  region.items[editingCollageImage.slot]={url:parsed.href,x:Math.round(collageCrop.x*10)/10,y:Math.round(collageCrop.y*10)/10,scale:Math.round(collageCrop.scale*100)/100,filter:collageCrop.filter||'original',color:normalizeImageColor(collageCrop.color)};
+  region.items[editingCollageImage.slot]=parsed?{url:parsed.href,x:Math.round(collageCrop.x*10)/10,y:Math.round(collageCrop.y*10)/10,scale:Math.round(collageCrop.scale*100)/100,filter:collageCrop.filter||'original',color:normalizeImageColor(collageCrop.color)}:{type:'color',color:$('collageCellColor').value};
   await saveCollages();
+  collageCellPreviewState=null;
   hide();render();
  }catch(e){
   region.items=previousItems;
-  $('collageImageHint').textContent='儲存沒有成功，圖片仍保留在編輯視窗中，可以再試一次。';
-  alert('圖片儲存失敗：'+(e?.message||'請稍後再試'));
+  $('collageImageHint').textContent='儲存沒有成功，圖片或顏色仍保留在編輯視窗中，可以再試一次。';
+  alert('格子儲存失敗：'+(e?.message||'請稍後再試'));
  }finally{btn.disabled=false;btn.textContent='放入格子 ✧'}
 };
+$('collageImageModal').querySelector('.secondary.close').addEventListener('click',restoreCollageCellPreview);
 let draggedCollageItem=null,draggedAllRegionId=null;
 $('collageBoard').addEventListener('dragstart',e=>{const regionCard=e.target.closest('.collage-region[draggable="true"]');if(isAdmin&&regionCard){draggedAllRegionId=regionCard.dataset.regionId;regionCard.classList.add('is-region-dragging');if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','collage-region:'+draggedAllRegionId)}return;}
 
