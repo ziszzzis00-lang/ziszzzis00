@@ -2164,19 +2164,6 @@ function createTextInnerFrame(data={}){
  let caretAnchor=editor.querySelector(':scope > .text-inner-frame-caret-anchor');
  if(!caretAnchor){caretAnchor=document.createElement('p');caretAnchor.className='text-inner-frame-caret-anchor';caretAnchor.contentEditable='true';caretAnchor.innerHTML='<br>';editor.append(caretAnchor)}
  selectTextInnerFrame(frame);
- // Keep Enter key presses inside the inner frame instead of allowing the
- // parent editor to create or move the caret into the outer text area.
- content.addEventListener('keydown',event=>{
-  if(event.key!=='Enter'||event.isComposing)return;
-  const selection=window.getSelection();
-  if(!selection||!selection.rangeCount||!content.contains(selection.anchorNode))return;
-  event.preventDefault();event.stopPropagation();
-  const range=selection.getRangeAt(0);range.deleteContents();
-  const lineBreak=document.createElement('br');range.insertNode(lineBreak);
-  range.setStartAfter(lineBreak);range.collapse(true);
-  selection.removeAllRanges();selection.addRange(range);
-  content.focus();rememberTextWorkspaceSelection();
- });
  const contentRange=document.createRange();contentRange.selectNodeContents(content);contentRange.collapse(false);
  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(contentRange);content.focus();
  frame.addEventListener('pointerdown',()=>selectTextInnerFrame(frame));remove.onclick=()=>{frame.remove();if(textInnerFrameSelected===frame)textInnerFrameSelected=null};
