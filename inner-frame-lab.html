@@ -55,7 +55,7 @@ const drawBtn=document.getElementById('drawBtn');let drawing=false,start=null,ac
 const id=()=> 'f'+Math.random().toString(36).slice(2,9);
 const say=s=>status.textContent=s;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-function select(el){active=el;canvas.querySelectorAll('.frame').forEach(f=>f.classList.toggle('selected',f===el));canvas.querySelectorAll('.design-trigger,.panel,.handle').forEach(n=>n.remove());if(!el)return;
+function select(el){active=el;canvas.querySelectorAll('.frame').forEach(f=>f.classList.toggle('selected',f===el));canvas.querySelectorAll('.design-trigger,.panel,.handle,.rotate-handle,.rotate-stem').forEach(n=>n.remove());if(!el)return;
 const design=document.createElement('button');design.className='design-trigger';design.textContent='✧ 設計';design.addEventListener('pointerdown',e=>e.stopPropagation());design.addEventListener('click',e=>{e.stopPropagation();openPanel(el)});el.append(design);
 const stem=document.createElement('i');stem.className='rotate-stem';el.append(stem);
 const rotate=document.createElement('button');rotate.type='button';rotate.className='rotate-handle';rotate.title='拖曳旋轉內框';rotate.textContent='↻';el.append(rotate);rotate.addEventListener('pointerdown',beginRotate);
