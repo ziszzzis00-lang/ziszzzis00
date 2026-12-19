@@ -2038,7 +2038,7 @@ function openCollageImageEditor(region,slot,cell){
  collageCellPreviewState={cell,background:cell.style.background,backgroundColor:cell.style.backgroundColor};
  $('collageCellColor').oninput=e=>{cell.style.background='';cell.style.backgroundColor=e.target.value};
  collageCrop={x:current?.x??50,y:current?.y??50,scale:current?.scale??1,filter:current?.filter||'original',color:normalizeImageColor(current?.color)};
- $('collageImageTitle').textContent=current?'調整拼貼圖片 ✧':'加入圖片 ✧';
+ $('collageImageTitle').textContent=current?'調整拼貼圖片 ✧':(rawCurrent?.type==='color'?'調整格子顏色 ✧':'加入圖片 ✧');
  $('collageImageUrl').value=current?.url||'';
  $('collageImageHint').textContent='貼上已上傳圖片的 HTTPS 網址；在圖片上拖曳可調整取景，滑桿可縮放。';
  const frame=$('collageCropFrame');
