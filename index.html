@@ -2092,13 +2092,13 @@ function renderRegionImagePicker(){
  const entries=regionPickerSource==='works'?works.filter(work=>work.category===category).map(work=>({id:work.id,title:work.title||'未命名作品',url:work.previewUrl||work.url,category,kind:'work'})):regionImages.filter(image=>image.category===category).map(image=>({...image,url:image.previewUrl||image.url,kind:'regionImage'}));
  $('regionPickerHint').textContent=entries.length?'點選圖片即可放入目前格子。':'這個標籤目前沒有此來源的圖片。';
  entries.forEach(entry=>{
-  const card=document.createElement('button');card.type='button';card.className='region-picker-card';
+  const card=document.createElement('div');card.className='region-picker-card';card.setAttribute('role','button');card.tabIndex=0;
   const img=document.createElement('img');img.src=entry.url;img.alt='';img.loading='lazy';
   const title=document.createElement('span');title.textContent=entry.title;
   const source=document.createElement('small');source.textContent=entry.kind==='work'?'作品牆':'區域格子上傳';
   card.append(img,title,source);
   if(entry.kind==='regionImage'){const del=document.createElement('button');del.type='button';del.className='region-image-delete';del.textContent='×';del.title='刪除此區域圖片';del.onclick=async event=>{event.stopPropagation();if(!confirm('刪除此區域圖片？所有引用它的格子也會同步清空。'))return;del.disabled=true;try{await api('/api/region-images?id='+encodeURIComponent(entry.id),{method:'DELETE'});regionImages=regionImages.filter(image=>image.id!==entry.id);collages.forEach(region=>{region.items=(region.items||[]).map(item=>item&&typeof item==='object'&&item.type==='regionImage'&&item.imageId===entry.id?null:item)});await loadState();renderRegionImagePicker()}catch(error){alert('刪除區域圖片失敗：'+error.message);del.disabled=false}};card.append(del)}
-  card.addEventListener('click',()=>selectRegionImageEntry(entry));root.append(card);
+  card.addEventListener('click',event=>{if(event.target.closest('.region-image-delete'))return;selectRegionImageEntry(entry)});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRegionImageEntry(entry)}});root.append(card);
  });
 }
 function selectRegionImageEntry(entry){
