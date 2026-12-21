@@ -114,7 +114,7 @@ const SETTINGS_BASE = Symbol('settingsBase');
 async function settings(env) {
   let row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first();
   if (!row) {
-    const initial = { categories: ['All', 'Illustration', 'Photography', 'Daily'], profile: { name: 'My Creative World', bio: 'A little place for everything I create.\\n收藏靈感，也收藏每一個創作瞬間。', avatar: '' }, theme: { bg: '#fffaf7', tag: '#e8f2eb', tagText: '#668675', active: '#e9a9bd', activeText: '#ffffff', accent: '#e9a9bd', overrides: {} } };
+    const initial = { categories: ['All', 'Illustration', 'Photography', 'Daily'], profile: { name: 'My Creative World', bio: 'A little place for everything I create.\n收藏靈感，也收藏每一個創作瞬間。', avatar: '' }, theme: { bg: '#fffaf7', tag: '#e8f2eb', tagText: '#668675', active: '#e9a9bd', activeText: '#ffffff', accent: '#e9a9bd', overrides: {} } };
     await env.DB.prepare('INSERT OR IGNORE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(initial)).run();
     row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first();
   }
