@@ -334,7 +334,7 @@ export async function onRequest(context) {
     if (path === 'views/visitors' && request.method === 'GET') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const day = url.searchParams.get('day');
-      if (day && !/^\\d{4}-\\d{2}-\\d{2}$/.test(day)) return json({ error: '日期格式錯誤' }, 400);
+      if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: '日期格式錯誤' }, 400);
       const unique = await env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM view_events WHERE visitor_hash IS NOT NULL").first();
       if (!day) return json({ uniqueVisitors: Number(unique?.total || 0), visitors: [] });
       const dayCount = await env.DB.prepare("SELECT COUNT(*) AS total FROM view_events WHERE date(viewed_at / 1000, 'unixepoch', '+8 hours') = ?").bind(day).first();
