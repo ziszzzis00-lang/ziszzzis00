@@ -5,15 +5,12 @@ const encoder = new TextEncoder();
 async function sha256(value) { const digest = await crypto.subtle.digest('SHA-256', encoder.encode(value)); return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 async function ensureViewEventsSchema(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL)').run();
+  const info = await env.DB.prepare('PRAGMA table_info(view_events)').all();
+  const existing = new Set((info.results || []).map(column => column.name));
   for (const [column, type] of [['visitor_hash','TEXT'],['user_agent','TEXT'],['referrer','TEXT'],['country','TEXT'],['visitor_type','TEXT'],['device_type','TEXT']]) {
-    try {
-      await env.DB.prepare('ALTER TABLE view_events ADD COLUMN ' + column + ' ' + type).run();
-    } catch (error) {
-      // Existing columns are expected; propagate unrelated database failures.
-      const message = String(error?.message || error || '').toLowerCase();
-      if (!message.includes('duplicate column') && !message.includes('already exists')) throw error;
-    }
+    if (!existing.has(column)) await env.DB.prepare('ALTER TABLE view_events ADD COLUMN ' + column + ' ' + type).run();
   }
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_view_events_viewed_at ON view_events(viewed_at)').run();
 }
 async function getAdminCredential(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_credentials (id INTEGER PRIMARY KEY CHECK (id = 1), username TEXT NOT NULL, salt TEXT NOT NULL, password_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)').run();
@@ -346,11 +343,16 @@ export async function onRequest(context) {
       await ensureViewEventsSchema(env);
       const day = url.searchParams.get('day');
       if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: '日期格式錯誤' }, 400);
-      const unique = await env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM view_events WHERE visitor_hash IS NOT NULL").first();
-      if (!day) return json({ uniqueVisitors: Number(unique?.total || 0), visitors: [] });
-      const dayCount = await env.DB.prepare("SELECT COUNT(*) AS total FROM view_events WHERE date(viewed_at / 1000, 'unixepoch', '+8 hours') = ?").bind(day).first();
-      const rows = await env.DB.prepare("SELECT v.id, v.viewed_at, v.work_id, v.visitor_hash, v.user_agent, v.referrer, v.country, v.visitor_type, v.device_type, w.title AS work_title FROM view_events v LEFT JOIN works w ON w.id = v.work_id WHERE date(v.viewed_at / 1000, 'unixepoch', '+8 hours') = ? ORDER BY v.viewed_at DESC LIMIT 200").bind(day).all();
-      return json({ uniqueVisitors: Number(unique?.total || 0), dayViews: Number(dayCount?.total || 0), visitors: (rows.results || []).map(row => ({ id: row.id, viewedAt: row.viewed_at, workTitle: row.work_title || '', visitorHash: row.visitor_hash ? row.visitor_hash.slice(0, 12) : '', visitorType: row.visitor_type || (row.visitor_hash ? '無法判定' : '舊版紀錄'), deviceType: row.device_type || '未知', source: row.referrer ? (() => { try { return new URL(row.referrer).hostname; } catch { return '外部來源'; } })() : '直接進入／未知', country: row.country || '未知', userAgent: row.user_agent || '' })) });
+      if (!day) {
+        const unique = await env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM view_events WHERE visitor_hash IS NOT NULL").first();
+        return json({ uniqueVisitors: Number(unique?.total || 0), visitors: [] });
+      }
+      const start = Date.parse(day + 'T00:00:00+08:00');
+      const end = start + 86400000;
+      const range = 'viewed_at >= ? AND viewed_at < ?';
+      const dayCount = await env.DB.prepare('SELECT COUNT(*) AS total FROM view_events WHERE ' + range).bind(start, end).first();
+      const rows = await env.DB.prepare('SELECT v.id, v.viewed_at, v.work_id, v.visitor_hash, v.user_agent, v.referrer, v.country, v.visitor_type, v.device_type, w.title AS work_title FROM view_events v LEFT JOIN works w ON w.id = v.work_id WHERE ' + range + ' ORDER BY v.viewed_at DESC LIMIT 200').bind(start, end).all();
+      return json({ dayViews: Number(dayCount?.total || 0), visitors: (rows.results || []).map(row => ({ id: row.id, viewedAt: row.viewed_at, workTitle: row.work_title || '', visitorHash: row.visitor_hash ? row.visitor_hash.slice(0, 12) : '', visitorType: row.visitor_type || (row.visitor_hash ? '無法判定' : '舊版紀錄'), deviceType: row.device_type || '未知', source: row.referrer ? (() => { try { return new URL(row.referrer).hostname; } catch { return '外部來源'; } })() : '直接進入／未知', country: row.country || '未知', userAgent: row.user_agent || '' })) });
     }
     if (path === 'likes' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
