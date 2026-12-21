@@ -105,6 +105,11 @@ function publicImageUrl(stored) {
   // Compatibility for older records that were stored in the previous private R2 bucket.
   return `/api/image/${encodeURIComponent(value)}`;
 }
+function imageVersion(value) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(36);
+}
 async function settings(env) { let row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first(); if (!row) { const initial = { categories: ['All', 'Illustration', 'Photography', 'Daily'], profile: { name: 'My Creative World', bio: 'A little place for everything I create.\n收藏靈感，也收藏每一個創作瞬間。', avatar: '' }, theme: { bg: '#fffaf7', tag: '#e8f2eb', tagText: '#668675', active: '#e9a9bd', activeText: '#ffffff', accent: '#e9a9bd', overrides: {} } }; await env.DB.prepare('INSERT OR IGNORE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(initial)).run(); row = { value: JSON.stringify(initial) }; } return JSON.parse(row.value); }
 const cleanImageColor = value => { let v={}; try { v=typeof value==='string'?JSON.parse(value):(value||{}); } catch {} const clamp=(n,min,max,d)=>Math.max(min,Math.min(max,Number.isFinite(Number(n))?Number(n):d)); return {brightness:clamp(v.brightness,50,150,100),exposure:clamp(v.exposure,-2,2,0),contrast:clamp(v.contrast,50,160,100),saturation:clamp(v.saturation,0,180,100),temperature:clamp(v.temperature,-50,50,0),hue:clamp(v.hue,-180,180,0)}; };
 
@@ -284,9 +289,31 @@ export async function onRequest(context) {
       const visibleIds = new Set(visibleWorkRows.map(w => w.id));
       const visibleCollageIds = new Set(visibleCollages.map(item => item.id));
       const visibleTheme = { ...(data.theme || {}), overrides: Object.fromEntries(Object.entries((data.theme || {}).overrides || {}).filter(([category]) => admin || !privateCategories.includes(category))) };
-      const response = { ...data, categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: visibleWorkRows.map(w => ({ ...w, ...(visuals[w.id] || {}), url: publicImageUrl(w.image_key) })) };
+      const response = { ...data, categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: await Promise.all(visibleWorkRows.map(async w => { const originalUrl = publicImageUrl(w.image_key); const externalImage = /^https:\/\//i.test(String(w.image_key || '')); return { ...w, ...(visuals[w.id] || {}), url: originalUrl, previewUrl: externalImage ? `/api/image-preview/${encodeURIComponent(w.id)}?v=${imageVersion(String(w.image_key))}` : originalUrl }; })) };
       if (!admin) delete response.privateCategories;
       return json(response);
+    }
+    if (path.startsWith('image-preview/') && request.method === 'GET') {
+      const imageId = decodeURIComponent(path.slice('image-preview/'.length));
+      if (!imageId || imageId.length > 128) return new Response('Not found', { status: 404 });
+      const row = await env.DB.prepare('SELECT image_key FROM works WHERE id = ?').bind(imageId).first();
+      if (!row || typeof row.image_key !== 'string' || !/^https:\/\//i.test(row.image_key)) return new Response('Not found', { status: 404 });
+      if (url.searchParams.get('v') !== imageVersion(row.image_key)) return new Response('Not found', { status: 404 });
+      const source = imageUrl(row.image_key);
+      if (!source) return new Response('Not found', { status: 404 });
+      const sourceHost = new URL(source).hostname.toLowerCase();
+      if (sourceHost === url.hostname.toLowerCase() || sourceHost === 'localhost' || sourceHost.endsWith('.local') || sourceHost.endsWith('.pages.dev') || /^\d{1,3}(\.\d{1,3}){3}$/.test(sourceHost)) return new Response('Not found', { status: 404 });
+      try {
+        const optimized = await fetch(source, { cf: { image: { width: 640, quality: 78, fit: 'scale-down', format: 'webp' } } });
+        if (!optimized.ok) return Response.redirect(source, 302);
+        const headers = new Headers(optimized.headers);
+        headers.set('cache-control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+        headers.set('x-content-type-options', 'nosniff');
+        headers.set('x-image-preview', 'optimized');
+        return new Response(optimized.body, { status: 200, headers });
+      } catch {
+        return Response.redirect(source, 302);
+      }
     }
     if (path === 'views' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
