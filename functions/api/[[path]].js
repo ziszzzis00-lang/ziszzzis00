@@ -157,6 +157,32 @@ async function uploadImageToGetPronto(sourceUrl, env) {
   }
   return { url: file.rawUrl || file.secureUrl, previewUrl: file.secureThumbnailUrl || file.rawUrl || file.secureUrl, fileId: file.id || null };
 }
+
+async function uploadImageFileToGetPronto(file, env) {
+  const apiKey = String(env.GETPRONTO_API_KEY || '').trim();
+  if (!apiKey) throw new Error('測試環境尚未設定 Get Pronto API Key。');
+  if (!file || typeof file.arrayBuffer !== 'function' || !file.size) throw new Error('請選擇一張圖片。');
+  if (file.size > 10 * 1024 * 1024) throw new Error('Get Pronto 免費方案單張圖片上限為 10 MB，請先縮小圖片。');
+  const bytes = await file.arrayBuffer(), data = new Uint8Array(bytes);
+  const isJpeg=data[0]===0xff&&data[1]===0xd8&&data[2]===0xff;
+  const isPng=data[0]===0x89&&data[1]===0x50&&data[2]===0x4e&&data[3]===0x47;
+  const isGif=data[0]===0x47&&data[1]===0x49&&data[2]===0x46&&data[3]===0x38;
+  const isWebp=data[0]===0x52&&data[1]===0x49&&data[2]===0x46&&data[3]===0x46&&data.slice(8,12).every((v,i)=>v===[0x57,0x45,0x42,0x50][i]);
+  const mimeType=isJpeg?'image/jpeg':isPng?'image/png':isGif?'image/gif':isWebp?'image/webp':'';
+  if(!mimeType)throw new Error('目前支援 JPG、PNG、WEBP、GIF 圖片，SVG 或其他檔案格式不接受。');
+  const filename=String(file.name||'gallery-image').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120)||'gallery-image';
+  const authHeaders={authorization:'ApiKey '+apiKey,'content-type':'application/json'};
+  const presignResponse=await fetch('https://api.getpronto.io/v1/upload/presign',{method:'POST',headers:authHeaders,body:JSON.stringify({filename,mimetype:mimeType,size:bytes.byteLength})});
+  const presignData=await presignResponse.json().catch(()=>({}));
+  if(!presignResponse.ok||!presignData.uploadUrl||!presignData.pendingUploadId)throw new Error(presignData.error||presignData.message||'Get Pronto 無法建立上傳連結。');
+  const putResponse=await fetch(presignData.uploadUrl,{method:'PUT',headers:{'content-type':mimeType},body:bytes});
+  if(!putResponse.ok)throw new Error('圖片傳送到 Get Pronto 失敗。');
+  const confirmResponse=await fetch('https://api.getpronto.io/v1/upload/confirm',{method:'POST',headers:authHeaders,body:JSON.stringify({pendingUploadId:presignData.pendingUploadId})});
+  const confirmData=await confirmResponse.json().catch(()=>({})),uploaded=confirmData.file;
+  if(!confirmResponse.ok||!uploaded||!(uploaded.rawUrl||uploaded.secureUrl))throw new Error(confirmData.error||confirmData.message||'Get Pronto 未能確認圖片上傳。');
+  return {url:uploaded.rawUrl||uploaded.secureUrl,previewUrl:uploaded.secureThumbnailUrl||uploaded.rawUrl||uploaded.secureUrl,fileId:uploaded.id||null};
+}
+
 async function deleteGetProntoFile(fileId, env) {
   const apiKey = String(env.GETPRONTO_API_KEY || '').trim();
   if (!apiKey || !fileId) return;
@@ -602,10 +628,10 @@ export async function onRequest(context) {
     if (path === 'works' && request.method === 'POST') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const form = await request.formData();
-      const sourceImageUrl = imageUrl(form.get('imageUrl'));
-      if (!sourceImageUrl) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。' }, 400);
+      const imageFile = form.get('imageFile'), sourceImageUrl = imageUrl(form.get('imageUrl'));
+      if (!(imageFile && typeof imageFile.arrayBuffer === 'function' && imageFile.size) && !sourceImageUrl) return json({ error: '請選擇要上傳的圖片。' }, 400);
       let uploadedImage;
-      try { uploadedImage = await uploadImageToGetPronto(sourceImageUrl, env); }
+      try { uploadedImage = imageFile && typeof imageFile.arrayBuffer === 'function' && imageFile.size ? await uploadImageFileToGetPronto(imageFile, env) : await uploadImageToGetPronto(sourceImageUrl, env); }
       catch (error) { return json({ error: error.message || '圖片上傳到 Get Pronto 失敗。' }, 502); }
       const img = uploadedImage.url;
       const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
@@ -625,11 +651,14 @@ export async function onRequest(context) {
       const title = String(form.get('title') || '').slice(0, 120);
       const category = form.has('category') ? (String(form.get('category') || row.category || 'Unsorted').trim().slice(0, 60) || row.category || 'Unsorted') : row.category;
       const ratio = ['1 / 1', '4 / 5', '5 / 4', '3 / 4', '4 / 3', '2 / 3', '3 / 2', '16 / 9', '9 / 16'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1';
-      const newUrlRaw = String(form.get('imageUrl') || '').trim();
+      const newUrlRaw = String(form.get('imageUrl') || '').trim(), imageFile = form.get('imageFile');
       let uploadedImage = null;
-      if (newUrlRaw) {
+      if (imageFile && typeof imageFile.arrayBuffer === 'function' && imageFile.size) {
+        try { uploadedImage = await uploadImageFileToGetPronto(imageFile, env); }
+        catch (error) { return json({ error: error.message || '圖片上傳到 Get Pronto 失敗。' }, 502); }
+      } else if (newUrlRaw) {
         const sourceImageUrl = imageUrl(newUrlRaw);
-        if (!sourceImageUrl) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。' }, 400);
+        if (!sourceImageUrl) return json({ error: '圖片網址無效。' }, 400);
         try { uploadedImage = await uploadImageToGetPronto(sourceImageUrl, env); }
         catch (error) { return json({ error: error.message || '圖片上傳到 Get Pronto 失敗。' }, 502); }
       }
