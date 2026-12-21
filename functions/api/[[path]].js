@@ -184,11 +184,13 @@ async function uploadImageFileToGetPronto(file, env) {
 }
 
 async function deleteGetProntoFile(fileId, env) {
+  if (!fileId) return;
   const apiKey = String(env.GETPRONTO_API_KEY || '').trim();
-  if (!apiKey || !fileId) return;
-  await fetch('https://api.getpronto.io/v1/files/' + encodeURIComponent(fileId), {
+  if (!apiKey) throw new Error('Get Pronto API Key 未設定，無法安全刪除圖床圖片。');
+  const response = await fetch('https://api.getpronto.io/v1/files/' + encodeURIComponent(fileId), {
     method: 'DELETE', headers: { authorization: 'ApiKey ' + apiKey }
   });
+  if (!response.ok && response.status !== 404) throw new Error('Get Pronto 圖片刪除失敗，作品資料已保留，請稍後重試。');
 }
 
 export async function onRequest(context) {
@@ -681,6 +683,10 @@ export async function onRequest(context) {
       if (row) {
         const cfg = await settings(env);
         const imageAsset = cfg.workImageAssets && cfg.workImageAssets[id];
+        if (imageAsset?.fileId) {
+          try { await deleteGetProntoFile(imageAsset.fileId, env); }
+          catch (error) { return json({ error: error.message || 'Get Pronto 圖片刪除失敗，作品尚未刪除。' }, 502); }
+        }
         await env.DB.prepare('DELETE FROM work_likes WHERE work_id = ?').bind(id).run();
         await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run();
 
@@ -694,10 +700,8 @@ export async function onRequest(context) {
         await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)')
           .bind(JSON.stringify(cfg))
           .run();
-        if (imageAsset?.fileId) await deleteGetProntoFile(imageAsset.fileId, env);
       }
 
-      // External image hosting is intentionally left untouched.
       return json({ ok: true });
     }
     // Compatibility endpoint for old R2-based image records only. New images use direct HTTPS URLs.
