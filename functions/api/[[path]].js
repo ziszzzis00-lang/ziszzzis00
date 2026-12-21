@@ -333,7 +333,7 @@ export async function onRequest(context) {
         try { await env.DB.prepare('ALTER TABLE view_events ADD COLUMN ' + column + ' ' + type).run(); } catch {}
       }
       const rows = await env.DB.prepare("SELECT v.id, v.viewed_at, v.work_id, v.visitor_hash, v.user_agent, v.referrer, v.country, v.visitor_type, v.device_type, w.title AS work_title FROM view_events v LEFT JOIN works w ON w.id = v.work_id WHERE v.visitor_hash IS NOT NULL ORDER BY v.viewed_at DESC LIMIT 100").all();
-      const unique = await env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM view_events WHERE visitor_hash IS NOT NULL AND work_id IS NULL").first();
+      const unique = await env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM view_events WHERE visitor_hash IS NOT NULL").first();
       return json({ uniqueVisitors: Number(unique?.total || 0), visitors: (rows.results || []).map(row => ({ id: row.id, viewedAt: row.viewed_at, workTitle: row.work_title || '', visitorHash: row.visitor_hash ? row.visitor_hash.slice(0, 12) : '', visitorType: row.visitor_type || '無法判定', deviceType: row.device_type || '未知', source: row.referrer ? (() => { try { return new URL(row.referrer).hostname; } catch { return '外部來源'; } })() : '直接進入／未知', country: row.country || '未知', userAgent: row.user_agent || '' })) });
     }
     if (path === 'likes' && request.method === 'POST') {
