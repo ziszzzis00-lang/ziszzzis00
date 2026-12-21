@@ -524,7 +524,14 @@ export async function onRequest(context) {
         if(!regionId||!normalizedUrl||!Number.isInteger(slotIndex)||slotIndex<0||slotIndex>100||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId))return json({error:'無效的拼貼愛心資料'},400);
         const config=await settings(env),regions=Array.isArray(config.collages)?config.collages:[];
         const region=regions.find(item=>item.id===regionId),entry=region&&Array.isArray(region.items)?region.items[slotIndex]:null;
-        if(!entry||typeof entry!=='object'||imageUrl(entry.url)!==normalizedUrl)return json({error:'找不到這個拼貼格子'},404);
+        let storedImageUrl='';
+        if(entry&&typeof entry==='object'){
+          if(entry.type==='regionImage'){
+            const asset=(Array.isArray(config.regionImages)?config.regionImages:[]).find(image=>image.id===entry.imageId);
+            storedImageUrl=imageUrl(asset?.url);
+          }else storedImageUrl=imageUrl(entry.url);
+        }
+        if(!entry||!storedImageUrl||storedImageUrl!==normalizedUrl)return json({error:'找不到這個拼貼格子'},404);
         await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
         await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run();
         const legacy=await env.DB.prepare('SELECT image_hash,voter_hash,created_at FROM collage_likes WHERE region_id=?').bind(regionId).all();
