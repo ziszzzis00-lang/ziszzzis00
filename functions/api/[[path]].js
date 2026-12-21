@@ -3,6 +3,18 @@ const cookie = (value, maxAge) => `archive_session=${value}; Path=/; HttpOnly; S
 const clearCookie = 'archive_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0';
 const encoder = new TextEncoder();
 async function sha256(value) { const digest = await crypto.subtle.digest('SHA-256', encoder.encode(value)); return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function ensureViewEventsSchema(env) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL)').run();
+  for (const [column, type] of [['visitor_hash','TEXT'],['user_agent','TEXT'],['referrer','TEXT'],['country','TEXT'],['visitor_type','TEXT'],['device_type','TEXT']]) {
+    try {
+      await env.DB.prepare('ALTER TABLE view_events ADD COLUMN ' + column + ' ' + type).run();
+    } catch (error) {
+      // Existing columns are expected; propagate unrelated database failures.
+      const message = String(error?.message || error || '').toLowerCase();
+      if (!message.includes('duplicate column') && !message.includes('already exists')) throw error;
+    }
+  }
+}
 async function getAdminCredential(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_credentials (id INTEGER PRIMARY KEY CHECK (id = 1), username TEXT NOT NULL, salt TEXT NOT NULL, password_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)').run();
   return await env.DB.prepare('SELECT username, salt, password_hash FROM admin_credentials WHERE id = 1').first();
@@ -289,10 +301,7 @@ export async function onRequest(context) {
         const work = await env.DB.prepare('SELECT id FROM works WHERE id = ?').bind(workId).first();
         if (!work) return json({ error: '找不到這件作品' }, 404);
       }
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL, visitor_hash TEXT, user_agent TEXT, referrer TEXT, country TEXT, visitor_type TEXT, device_type TEXT)').run();
-      for (const [column, type] of [['visitor_hash','TEXT'],['user_agent','TEXT'],['referrer','TEXT'],['country','TEXT'],['visitor_type','TEXT'],['device_type','TEXT']]) {
-        try { await env.DB.prepare('ALTER TABLE view_events ADD COLUMN ' + column + ' ' + type).run(); } catch {}
-      }
+      await ensureViewEventsSchema(env);
       const cookies = (request.headers.get('Cookie') || '').split(';').map(v => v.trim());
       let visitorToken = cookies.find(v => v.startsWith('site_visitor='))?.slice('site_visitor='.length) || '';
       let setVisitorCookie = false;
@@ -328,11 +337,13 @@ export async function onRequest(context) {
     }
     if (path === 'views/days' && request.method === 'GET') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
+      await ensureViewEventsSchema(env);
       const days = await env.DB.prepare("SELECT date(viewed_at / 1000, 'unixepoch', '+8 hours') AS day, COUNT(*) AS total, COUNT(DISTINCT visitor_hash) AS unique_visitors FROM view_events WHERE viewed_at IS NOT NULL AND date(viewed_at / 1000, 'unixepoch', '+8 hours') IS NOT NULL GROUP BY day ORDER BY day DESC LIMIT 730").all();
       return json({ days: (days.results || []).map(row => ({ day: row.day, total: Number(row.total || 0), uniqueVisitors: Number(row.unique_visitors || 0) })) });
     }
     if (path === 'views/visitors' && request.method === 'GET') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
+      await ensureViewEventsSchema(env);
       const day = url.searchParams.get('day');
       if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: '日期格式錯誤' }, 400);
       const unique = await env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM view_events WHERE visitor_hash IS NOT NULL").first();
