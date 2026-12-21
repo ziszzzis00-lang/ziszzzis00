@@ -326,15 +326,20 @@ export async function onRequest(context) {
       const trend = await env.DB.prepare("SELECT date(viewed_at / 1000, 'unixepoch') AS day, COUNT(*) AS count FROM view_events WHERE viewed_at >= ? GROUP BY day ORDER BY day").bind(since).all();
       return json({ siteViews: Number(site?.total || 0), workViews: Number(work?.total || 0), top: (top.results || []).map(row => ({ ...row, url: publicImageUrl(row.image_key) })), trend: trend.results || [] });
     }
+    if (path === 'views/days' && request.method === 'GET') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      const days = await env.DB.prepare("SELECT date(viewed_at / 1000, 'unixepoch', '+8 hours') AS day, COUNT(*) AS total, COUNT(DISTINCT visitor_hash) AS unique_visitors FROM view_events GROUP BY day ORDER BY day DESC LIMIT 730").all();
+      return json({ days: (days.results || []).map(row => ({ day: row.day, total: Number(row.total || 0), uniqueVisitors: Number(row.unique_visitors || 0) })) });
+    }
     if (path === 'views/visitors' && request.method === 'GET') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL, visitor_hash TEXT, user_agent TEXT, referrer TEXT, country TEXT, visitor_type TEXT, device_type TEXT)').run();
-      for (const [column, type] of [['visitor_hash','TEXT'],['user_agent','TEXT'],['referrer','TEXT'],['country','TEXT'],['visitor_type','TEXT'],['device_type','TEXT']]) {
-        try { await env.DB.prepare('ALTER TABLE view_events ADD COLUMN ' + column + ' ' + type).run(); } catch {}
-      }
-      const rows = await env.DB.prepare("SELECT v.id, v.viewed_at, v.work_id, v.visitor_hash, v.user_agent, v.referrer, v.country, v.visitor_type, v.device_type, w.title AS work_title FROM view_events v LEFT JOIN works w ON w.id = v.work_id WHERE v.visitor_hash IS NOT NULL ORDER BY v.viewed_at DESC LIMIT 100").all();
+      const day = url.searchParams.get('day');
+      if (day && !/^\\d{4}-\\d{2}-\\d{2}$/.test(day)) return json({ error: '日期格式錯誤' }, 400);
       const unique = await env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM view_events WHERE visitor_hash IS NOT NULL").first();
-      return json({ uniqueVisitors: Number(unique?.total || 0), visitors: (rows.results || []).map(row => ({ id: row.id, viewedAt: row.viewed_at, workTitle: row.work_title || '', visitorHash: row.visitor_hash ? row.visitor_hash.slice(0, 12) : '', visitorType: row.visitor_type || '無法判定', deviceType: row.device_type || '未知', source: row.referrer ? (() => { try { return new URL(row.referrer).hostname; } catch { return '外部來源'; } })() : '直接進入／未知', country: row.country || '未知', userAgent: row.user_agent || '' })) });
+      if (!day) return json({ uniqueVisitors: Number(unique?.total || 0), visitors: [] });
+      const dayCount = await env.DB.prepare("SELECT COUNT(*) AS total FROM view_events WHERE date(viewed_at / 1000, 'unixepoch', '+8 hours') = ?").bind(day).first();
+      const rows = await env.DB.prepare("SELECT v.id, v.viewed_at, v.work_id, v.visitor_hash, v.user_agent, v.referrer, v.country, v.visitor_type, v.device_type, w.title AS work_title FROM view_events v LEFT JOIN works w ON w.id = v.work_id WHERE v.visitor_hash IS NOT NULL AND date(v.viewed_at / 1000, 'unixepoch', '+8 hours') = ? ORDER BY v.viewed_at DESC LIMIT 200").bind(day).all();
+      return json({ uniqueVisitors: Number(unique?.total || 0), dayViews: Number(dayCount?.total || 0), visitors: (rows.results || []).map(row => ({ id: row.id, viewedAt: row.viewed_at, workTitle: row.work_title || '', visitorHash: row.visitor_hash ? row.visitor_hash.slice(0, 12) : '', visitorType: row.visitor_type || '無法判定', deviceType: row.device_type || '未知', source: row.referrer ? (() => { try { return new URL(row.referrer).hostname; } catch { return '外部來源'; } })() : '直接進入／未知', country: row.country || '未知', userAgent: row.user_agent || '' })) });
     }
     if (path === 'likes' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
