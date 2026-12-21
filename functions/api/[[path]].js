@@ -328,7 +328,7 @@ export async function onRequest(context) {
     }
     if (path === 'views/days' && request.method === 'GET') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
-      const days = await env.DB.prepare("SELECT date(viewed_at / 1000, 'unixepoch', '+8 hours') AS day, COUNT(*) AS total, COUNT(DISTINCT visitor_hash) AS unique_visitors FROM view_events GROUP BY day ORDER BY day DESC LIMIT 730").all();
+      const days = await env.DB.prepare("SELECT date(viewed_at / 1000, 'unixepoch', '+8 hours') AS day, COUNT(*) AS total, COUNT(DISTINCT visitor_hash) AS unique_visitors FROM view_events WHERE viewed_at IS NOT NULL AND date(viewed_at / 1000, 'unixepoch', '+8 hours') IS NOT NULL GROUP BY day ORDER BY day DESC LIMIT 730").all();
       return json({ days: (days.results || []).map(row => ({ day: row.day, total: Number(row.total || 0), uniqueVisitors: Number(row.unique_visitors || 0) })) });
     }
     if (path === 'views/visitors' && request.method === 'GET') {
