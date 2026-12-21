@@ -272,16 +272,20 @@ export async function onRequest(context) {
       return json({ ok: true }, 200, { 'set-cookie': clearCookie });
     }
     if (path === 'state' && request.method === 'GET') {
-      const data = await settings(env);
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
-      const rows = await env.DB.prepare('SELECT w.id, w.title, w.category, w.ratio, w.image_key, COALESCE(l.likes, 0) AS likes FROM works w LEFT JOIN (SELECT work_id, COUNT(*) AS likes FROM work_likes GROUP BY work_id) l ON l.work_id = w.id ORDER BY w.created_at DESC').all();
+      const [, , , data] = await Promise.all([
+        env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run(),
+        env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run(),
+        env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run(),
+        settings(env)
+      ]);
+      const [rows, likeTotal, admin] = await Promise.all([
+        env.DB.prepare('SELECT w.id, w.title, w.category, w.ratio, w.image_key, COALESCE(l.likes, 0) AS likes FROM works w LEFT JOIN (SELECT work_id, COUNT(*) AS likes FROM work_likes GROUP BY work_id) l ON l.work_id = w.id ORDER BY w.created_at DESC').all(),
+        env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) + (SELECT COUNT(*) FROM collage_slot_likes) AS total').first(),
+        isAdmin(request, env)
+      ]);
       const workRows = rows.results || []; const savedOrder = Array.isArray(data.workOrder) ? data.workOrder : []; const positions = new Map(savedOrder.map((id, index) => [id, index]));
       workRows.sort((a, b) => { const ai = positions.has(a.id) ? positions.get(a.id) : Number.MAX_SAFE_INTEGER; const bi = positions.has(b.id) ? positions.get(b.id) : Number.MAX_SAFE_INTEGER; return ai - bi; });
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run();
-      const likeTotal = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) + (SELECT COUNT(*) FROM collage_slot_likes) AS total').first();
       const visuals = data.workVisuals && typeof data.workVisuals === 'object' ? data.workVisuals : {};
-      const admin = await isAdmin(request, env);
       const privateCategories = Array.isArray(data.privateCategories) ? data.privateCategories : [];
       const visibleWorkRows = admin ? workRows : workRows.filter(w => !privateCategories.includes(w.category));
       const visibleCollages = admin ? (data.collages || []) : (data.collages || []).filter(item => !privateCategories.includes(item.category));
@@ -304,13 +308,18 @@ export async function onRequest(context) {
       const sourceHost = new URL(source).hostname.toLowerCase();
       if (sourceHost === url.hostname.toLowerCase() || sourceHost === 'localhost' || sourceHost.endsWith('.local') || sourceHost.endsWith('.pages.dev') || /^\d{1,3}(\.\d{1,3}){3}$/.test(sourceHost)) return new Response('Not found', { status: 404 });
       try {
+        const cache = caches.default;
+        const cached = await cache.match(request);
+        if (cached) return cached;
         const optimized = await fetch(source, { cf: { image: { width: 640, quality: 78, fit: 'scale-down', format: 'webp' } } });
         if (!optimized.ok) return Response.redirect(source, 302);
         const headers = new Headers(optimized.headers);
-        headers.set('cache-control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+        headers.set('cache-control', 'public, max-age=31536000, s-maxage=31536000, immutable');
         headers.set('x-content-type-options', 'nosniff');
-        headers.set('x-image-preview', 'optimized');
-        return new Response(optimized.body, { status: 200, headers });
+        headers.set('x-image-preview', 'preview');
+        const response = new Response(optimized.body, { status: 200, headers });
+        await cache.put(request, response.clone());
+        return response;
       } catch {
         return Response.redirect(source, 302);
       }
