@@ -183,6 +183,18 @@ async function uploadImageFileToGetPronto(file, env) {
   return {url:uploaded.rawUrl||uploaded.secureUrl,previewUrl:uploaded.secureThumbnailUrl||uploaded.rawUrl||uploaded.secureUrl,fileId:uploaded.id||null};
 }
 
+
+function getProntoGalleryPreviewUrl(originalUrl) {
+  try {
+    const url = new URL(originalUrl);
+    if (!['api.getpronto.io', 'cdn.getpronto.io'].includes(url.hostname)) return originalUrl;
+    url.searchParams.set('w', '1600');
+    url.searchParams.set('q', '92');
+    url.searchParams.set('format', 'auto');
+    return url.toString();
+  } catch { return originalUrl; }
+}
+
 async function deleteGetProntoFile(fileId, env) {
   if (!fileId) return;
   const apiKey = String(env.GETPRONTO_API_KEY || '').trim();
@@ -374,7 +386,7 @@ export async function onRequest(context) {
       const visibleIds = new Set(visibleWorkRows.map(w => w.id));
       const visibleCollageIds = new Set(visibleCollages.map(item => item.id));
       const visibleTheme = { ...(data.theme || {}), overrides: Object.fromEntries(Object.entries((data.theme || {}).overrides || {}).filter(([category]) => admin || !privateCategories.includes(category))) };
-      const response = { ...data, categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: await Promise.all(visibleWorkRows.map(async w => { const originalUrl = publicImageUrl(w.image_key); const externalImage = /^https:\/\//i.test(String(w.image_key || '')); return { ...w, ...(visuals[w.id] || {}), url: originalUrl, previewUrl: imageAssets[w.id]?.previewUrl || (externalImage ? `/api/image-preview/${encodeURIComponent(w.id)}?v=${imageVersion(String(w.image_key))}` : originalUrl) }; })) };
+      const response = { ...data, categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: await Promise.all(visibleWorkRows.map(async w => { const originalUrl = publicImageUrl(w.image_key); const externalImage = /^https:\/\//i.test(String(w.image_key || '')); return { ...w, ...(visuals[w.id] || {}), url: originalUrl, previewUrl: imageAssets[w.id]?.fileId ? getProntoGalleryPreviewUrl(originalUrl) : (imageAssets[w.id]?.previewUrl || (externalImage ? `/api/image-preview/${encodeURIComponent(w.id)}?v=${imageVersion(String(w.image_key))}` : originalUrl)) }; })) };
       if (!admin) delete response.privateCategories;
       return json(response);
     }
