@@ -289,9 +289,26 @@ export async function onRequest(context) {
         const work = await env.DB.prepare('SELECT id FROM works WHERE id = ?').bind(workId).first();
         if (!work) return json({ error: '找不到這件作品' }, 404);
       }
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL)').run();
-      await env.DB.prepare('INSERT INTO view_events (work_id, viewed_at) VALUES (?, ?)').bind(workId, Date.now()).run();
-      return json({ ok: true });
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL, visitor_hash TEXT, user_agent TEXT, referrer TEXT, country TEXT, visitor_type TEXT, device_type TEXT)').run();
+      for (const [column, type] of [['visitor_hash','TEXT'],['user_agent','TEXT'],['referrer','TEXT'],['country','TEXT'],['visitor_type','TEXT'],['device_type','TEXT']]) {
+        try { await env.DB.prepare('ALTER TABLE view_events ADD COLUMN ' + column + ' ' + type).run(); } catch {}
+      }
+      const cookies = (request.headers.get('Cookie') || '').split(';').map(v => v.trim());
+      let visitorToken = cookies.find(v => v.startsWith('site_visitor='))?.slice('site_visitor='.length) || '';
+      let setVisitorCookie = false;
+      if (!/^[a-f0-9]{64}$/.test(visitorToken)) {
+        visitorToken = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('');
+        setVisitorCookie = true;
+      }
+      const visitorHash = await sha256(visitorToken);
+      const ua = String(request.headers.get('User-Agent') || '').slice(0, 500);
+      const referrer = String(request.headers.get('Referer') || '').slice(0, 500);
+      const country = String(request.cf?.country || '').slice(0, 8);
+      const bot = /(bot|crawler|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegrambot|headless|lighthouse|pagespeed)/i.test(ua);
+      const visitorType = bot ? '疑似自動化程式' : (ua ? '一般瀏覽器（未能確認真人）' : '無法判定');
+      const deviceType = /ipad|tablet/i.test(ua) ? '平板' : (/mobile|iphone|android/i.test(ua) ? '手機' : (ua ? '電腦' : '未知'));
+      await env.DB.prepare('INSERT INTO view_events (work_id, viewed_at, visitor_hash, user_agent, referrer, country, visitor_type, device_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(workId, Date.now(), visitorHash, ua, referrer, country, visitorType, deviceType).run();
+      return json({ ok: true }, 200, setVisitorCookie ? { 'set-cookie': 'site_visitor=' + visitorToken + '; Path=/; Max-Age=2592000; Secure; SameSite=Lax' } : {});
     }
     if (path === 'views/reset' && request.method === 'POST') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
@@ -308,6 +325,16 @@ export async function onRequest(context) {
       const since = Date.now() - 6 * 86400000;
       const trend = await env.DB.prepare("SELECT date(viewed_at / 1000, 'unixepoch') AS day, COUNT(*) AS count FROM view_events WHERE viewed_at >= ? GROUP BY day ORDER BY day").bind(since).all();
       return json({ siteViews: Number(site?.total || 0), workViews: Number(work?.total || 0), top: (top.results || []).map(row => ({ ...row, url: publicImageUrl(row.image_key) })), trend: trend.results || [] });
+    }
+    if (path === 'views/visitors' && request.method === 'GET') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS view_events (id INTEGER PRIMARY KEY AUTOINCREMENT, work_id TEXT, viewed_at INTEGER NOT NULL, visitor_hash TEXT, user_agent TEXT, referrer TEXT, country TEXT, visitor_type TEXT, device_type TEXT)').run();
+      for (const [column, type] of [['visitor_hash','TEXT'],['user_agent','TEXT'],['referrer','TEXT'],['country','TEXT'],['visitor_type','TEXT'],['device_type','TEXT']]) {
+        try { await env.DB.prepare('ALTER TABLE view_events ADD COLUMN ' + column + ' ' + type).run(); } catch {}
+      }
+      const rows = await env.DB.prepare("SELECT v.id, v.viewed_at, v.work_id, v.visitor_hash, v.user_agent, v.referrer, v.country, v.visitor_type, v.device_type, w.title AS work_title FROM view_events v LEFT JOIN works w ON w.id = v.work_id WHERE v.visitor_hash IS NOT NULL ORDER BY v.viewed_at DESC LIMIT 100").all();
+      const unique = await env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM view_events WHERE visitor_hash IS NOT NULL AND work_id IS NULL").first();
+      return json({ uniqueVisitors: Number(unique?.total || 0), visitors: (rows.results || []).map(row => ({ id: row.id, viewedAt: row.viewed_at, workTitle: row.work_title || '', visitorHash: row.visitor_hash ? row.visitor_hash.slice(0, 12) : '', visitorType: row.visitor_type || '無法判定', deviceType: row.device_type || '未知', source: row.referrer ? (() => { try { return new URL(row.referrer).hostname; } catch { return '外部來源'; } })() : '直接進入／未知', country: row.country || '未知', userAgent: row.user_agent || '' })) });
     }
     if (path === 'likes' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
