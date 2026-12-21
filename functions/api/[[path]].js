@@ -318,7 +318,7 @@ export async function onRequest(context) {
         headers.set('x-content-type-options', 'nosniff');
         headers.set('x-image-preview', 'preview');
         const response = new Response(optimized.body, { status: 200, headers });
-        await cache.put(request, response.clone());
+        await cache.put(request, response.clone()).catch(() => {});
         return response;
       } catch {
         return Response.redirect(source, 302);
