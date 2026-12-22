@@ -211,6 +211,25 @@ body:not(.editing) #collageAddBtn,body:not(.editing) #collageOrderBtn{display:no
 
 
 
+/* Larger lightbox preview while preserving the native size of small originals */
+#imageModal .preview{
+ max-width:min(1200px,92vw);
+ max-height:94vh;
+}
+#imageModal .preview-image-wrap{
+ max-width:100%;
+}
+#imageModal .preview-image-wrap img{
+ width:auto;
+ height:auto;
+ max-width:min(60vw,1100px);
+ max-height:78vh;
+}
+@media(max-width:700px){
+ #imageModal .preview{max-width:96vw;max-height:94vh;padding:9px}
+ #imageModal .preview-image-wrap img{max-width:92vw;max-height:78vh}
+}
+
 /* Gentle artwork protection and a tiny signature in the enlarged preview */
 .preview-image-wrap{position:relative;display:inline-block;max-width:100%;line-height:0;vertical-align:top}
 .preview-image-wrap img{display:block;max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
