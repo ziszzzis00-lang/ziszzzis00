@@ -2508,16 +2508,22 @@ $('textWorkspaceOutline').onclick=()=>{
  }catch(error){console.warn('鏤空文字切換失敗',error)}
 };
 $('textWorkspaceColor').oninput=()=>{if(restoreTextWorkspaceSelection())textWorkspaceCommand('foreColor',$('textWorkspaceColor').value)};
-$('textWorkspaceInsertImage').onclick=()=>{$('textWorkspaceImagePanel').hidden=!$('textWorkspaceImagePanel').hidden};
+$('textWorkspaceInsertImage').addEventListener('mousedown',event=>{event.preventDefault();rememberTextWorkspaceSelection()});
+$('textWorkspaceInsertImage').onclick=()=>{$('textWorkspaceImagePanel').hidden=!$('textWorkspaceImagePanel').hidden;rememberTextWorkspaceSelection()};
+function getTextWorkspaceImageInsertionRange(){
+ const editor=$('textWorkspaceEditor');
+ if(textWorkspaceSavedRange&&editor.contains(textWorkspaceSavedRange.commonAncestorContainer))return textWorkspaceSavedRange.cloneRange();
+ const range=document.createRange();range.selectNodeContents(editor);range.collapse(false);return range;
+}
 function insertTextWorkspaceImageUrl(url){
  if(!validHttpsImageUrl(url))return alert('這張圖片網址無效，請重新選取。');
- if(!restoreTextWorkspaceSelection())return alert('請先點選要插入圖片的文字位置喔！');
- const range=textWorkspaceSavedRange,node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement,target=element?.closest('.text-inner-frame-content')||$('textWorkspaceEditor');
+ const editor=$('textWorkspaceEditor'),range=getTextWorkspaceImageInsertionRange(),node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement,target=element?.closest('.text-inner-frame-content')||editor;
  target.focus();const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
  document.execCommand('insertHTML',false,'<img src="'+escapeHtml(url)+'" alt="">');
  rememberTextWorkspaceSelection();$('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImagePickerModal').classList.remove('show');syncModalScrollLock();
 }
-$('textWorkspaceUploadImage').onclick=()=>{$('textWorkspaceImageFile').value='';$('textWorkspaceImageHint').textContent='支援 JPG、PNG、WEBP、GIF，單張上限 10 MB。';$('textWorkspaceImageFile').click()};
+$('textWorkspaceUploadImage').addEventListener('mousedown',event=>{event.preventDefault();rememberTextWorkspaceSelection()});
+$('textWorkspaceUploadImage').onclick=()=>{rememberTextWorkspaceSelection();$('textWorkspaceImageFile').value='';$('textWorkspaceImageHint').textContent='支援 JPG、PNG、WEBP、GIF，單張上限 10 MB。';$('textWorkspaceImageFile').click()};
 $('textWorkspaceImageFile').addEventListener('change',async()=>{
  const file=$('textWorkspaceImageFile').files?.[0];if(!file)return;
  const category=$('textWorkspaceCategory').value,uploadButton=$('textWorkspaceUploadImage');
@@ -2552,7 +2558,9 @@ function renderTextWorkspaceImagePicker(){
   card.append(img,title,source);card.onclick=()=>insertTextWorkspaceImageUrl(entry.url);root.append(card);
  });
 }
+$('textWorkspaceChooseImage').addEventListener('mousedown',event=>{event.preventDefault();rememberTextWorkspaceSelection()});
 $('textWorkspaceChooseImage').onclick=()=>{
+ rememberTextWorkspaceSelection();
  const select=$('textWorkspacePickerCategory');select.replaceChildren();
  categories.filter(category=>category!=='All').forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;select.append(option)});
  if(!select.options.length){$('textWorkspacePickerHint').textContent='目前沒有可選標籤，請先建立標籤。';$('textWorkspacePickerGrid').replaceChildren();show('textWorkspaceImagePickerModal');return}
@@ -3724,7 +3732,8 @@ document.addEventListener('click',e=>{
 .text-workspace-image-source{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}
 .text-workspace-image-source button{min-height:40px;padding:9px 8px;font-size:11px}
 #textWorkspaceImagePickerModal{z-index:1200}
-#textWorkspaceImagePickerModal .dialog{width:min(900px,calc(100vw - 40px));max-width:900px;max-height:88vh;overflow-y:auto;padding:clamp(16px,3vw,26px)}
+#textWorkspaceImagePickerModal .dialog{box-sizing:border-box;width:min(900px,calc(100vw - 40px));max-width:900px;height:min(86vh,900px);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;padding:clamp(16px,3vw,26px)}
+#textWorkspaceImagePickerModal .region-picker-grid{flex:1 1 auto;min-height:180px;max-height:none;overflow-y:auto}
 #textWorkspaceImagePickerModal .region-picker-filters{grid-template-columns:minmax(150px,.7fr) minmax(0,1.3fr);gap:14px}
 #textWorkspaceImagePickerModal .region-picker-source button{font-size:12px;min-height:44px}
 #textWorkspaceImagePickerModal .region-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;max-height:58vh;padding:4px}
@@ -3736,9 +3745,9 @@ document.addEventListener('click',e=>{
 .text-workspace-upload-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:var(--muted);font-size:11px}
 .text-workspace-upload-progress-meta strong{color:#a66f83;font-variant-numeric:tabular-nums}
 @media(max-width:620px){
- #textWorkspaceImagePickerModal .dialog{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:88dvh;padding:15px}
+ #textWorkspaceImagePickerModal .dialog{width:calc(100vw - 20px);max-width:calc(100vw - 20px);height:88dvh;max-height:88dvh;padding:15px}
  #textWorkspaceImagePickerModal .region-picker-filters{grid-template-columns:1fr;gap:9px}
- #textWorkspaceImagePickerModal .region-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:55dvh}
+ #textWorkspaceImagePickerModal .region-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:none;min-height:0}
  #textWorkspaceImagePickerModal .region-picker-source{width:100%}
  #textWorkspaceImagePickerModal .region-picker-card{padding:5px}
  #textWorkspaceImagePickerModal .region-picker-card span{font-size:10px}
