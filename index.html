@@ -1584,6 +1584,11 @@ function clampPreviewPan(){
  previewPan.x=Math.max(-maxX,Math.min(maxX,previewPan.x));
  previewPan.y=Math.max(-maxY,Math.min(maxY,previewPan.y));
 }
+function updatePreviewFrameSize(){
+ const img=$('largeImage'),preview=$('imageModal').querySelector('.preview');
+ if(!img||!preview)return;
+ preview.classList.toggle('is-wide-landscape',img.naturalWidth>0&&img.naturalWidth/img.naturalHeight>=1.6);
+}
 function renderPreviewTransform(){
  const img=$('largeImage');
  if(!img)return;
@@ -1630,7 +1635,7 @@ let previewWork=null;
 function syncHeartButton(button,w){const liked=hasLiked(w.id);button.classList.toggle('liked',liked);button.querySelector('.heart-icon').textContent=liked?'♥':'♡';button.querySelector('.heart-count').textContent=Number(w.likes||0)}
 function createHeartButton(w,large=false){const button=document.createElement('button');button.className='work-heart'+(large?' large-heart':'');button.type='button';button.dataset.workId=w.id;button.setAttribute('aria-label','喜歡這件作品');button.innerHTML='<span class="heart-icon">♡</span><span class="heart-count">0</span>';syncHeartButton(button,w);button.onpointerdown=e=>e.stopPropagation();button.onclick=e=>{e.preventDefault();e.stopPropagation();likeWork(w,button)};return button}
 function appendInlineAnnotations(parent,description,credits){const notes=[['／',description],['※',credits]].filter(([,value])=>String(value||'').trim());if(!notes.length)return;const wrap=document.createElement('span');wrap.className='inline-annotations';notes.forEach(([label,value])=>{const note=document.createElement('span');note.className='inline-annotation';const caption=document.createElement('span');caption.className='inline-annotation-label';caption.textContent=label;note.append(caption,document.createTextNode(String(value).trim()));wrap.append(note)});parent.append(wrap)}
-function openWorkPreview(w){previewCollage=null;previewWork=w;$('largeHeartBtn').style.display='';const large=$('largeImage');previewZoom=0;previewPan={x:0,y:0};$('previewZoomSlider').value='0';large.onload=()=>renderPreviewTransform();large.src=w.url;large.style.filter=imageFilterCss(w.cropFilter,w.cropColor);const caption=$('largeCaption');caption.replaceChildren();if(w.title){const title=document.createElement('span');title.textContent=w.title;caption.append(title)}const category=w.category||'Unsorted',categoryTheme=theme.overrides&&theme.overrides[category]?theme.overrides[category]:null;const badge=document.createElement('span');badge.className='preview-category-badge';badge.textContent=category;badge.style.setProperty('--preview-category-bg',(categoryTheme&&categoryTheme.bg)||theme.tag||'#e8f2eb');badge.style.setProperty('--preview-category-text',(categoryTheme&&categoryTheme.text)||theme.tagText||'#668675');caption.append(badge);appendInlineAnnotations(caption,w.description,w.credits);syncHeartButton($('largeHeartBtn'),w);show('imageModal');if(large.complete&&large.naturalWidth)renderPreviewTransform();api('/api/views',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:w.id})}).catch(()=>{})}
+function openWorkPreview(w){previewCollage=null;previewWork=w;$('largeHeartBtn').style.display='';const large=$('largeImage');previewZoom=0;previewPan={x:0,y:0};$('previewZoomSlider').value='0';large.onload=()=>{updatePreviewFrameSize();renderPreviewTransform()};large.src=w.url;large.style.filter=imageFilterCss(w.cropFilter,w.cropColor);const caption=$('largeCaption');caption.replaceChildren();if(w.title){const title=document.createElement('span');title.textContent=w.title;caption.append(title)}const category=w.category||'Unsorted',categoryTheme=theme.overrides&&theme.overrides[category]?theme.overrides[category]:null;const badge=document.createElement('span');badge.className='preview-category-badge';badge.textContent=category;badge.style.setProperty('--preview-category-bg',(categoryTheme&&categoryTheme.bg)||theme.tag||'#e8f2eb');badge.style.setProperty('--preview-category-text',(categoryTheme&&categoryTheme.text)||theme.tagText||'#668675');caption.append(badge);appendInlineAnnotations(caption,w.description,w.credits);syncHeartButton($('largeHeartBtn'),w);show('imageModal');if(large.complete&&large.naturalWidth)renderPreviewTransform();api('/api/views',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:w.id})}).catch(()=>{})}
 let previewCollage=null;
 function collageLikeKey(region,item,slotIndex){return 'collage:'+region.id+':slot:'+slotIndex}
 function syncCollageHeart(button,region,item,slotIndex){if(!button)return;const liked=hasLiked(collageLikeKey(region,item,slotIndex));button.classList.toggle('liked',liked);button.querySelector('.heart-icon').textContent=liked?'♥':'♡';button.querySelector('.heart-count').textContent=Number(item.likes||0)}
@@ -1642,7 +1647,7 @@ function syncCollageHeartEverywhere(region,item,slotIndex,button){
 }
 function openCollagePreview(region,item,slotIndex){
  previewWork=null;previewCollage={region,item,slotIndex};const large=$('largeImage'),heart=$('largeHeartBtn');previewZoom=0;previewPan={x:0,y:0};$('previewZoomSlider').value='0';
- heart.style.display='';large.onload=()=>renderPreviewTransform();large.src=item.url;large.style.filter=imageFilterCss(item.filter,item.color);
+ heart.style.display='';large.onload=()=>{updatePreviewFrameSize();renderPreviewTransform()};large.src=item.url;large.style.filter=imageFilterCss(item.filter,item.color);
  $('largeCaption').replaceChildren();syncCollageHeart(heart,region,item,slotIndex);
  show('imageModal');if(large.complete&&large.naturalWidth)renderPreviewTransform();
 }
@@ -4075,24 +4080,38 @@ document.addEventListener('click',e=>{
 @media(max-width:620px){.home-manage-grid .home-manage-card{grid-template-columns:58px minmax(0,1fr);column-gap:7px;padding:5px;}.home-manage-grid .home-manage-card img{width:58px;height:58px}.home-import-grid .home-manage-card{grid-template-columns:46px minmax(0,1fr)}.home-import-grid .home-manage-card img{width:46px;height:46px}}
 </style>
 
-<style id="landscape-preview-frame-real-size-v3">
-/* Increase the desktop landscape preview one more step; keep mobile sizing unchanged. */
+<style id="landscape-preview-frame-real-size-v4">
+/* Let the preview frame hug each image's natural aspect ratio.
+   Only wide landscape images receive the larger viewing area. */
 #imageModal .preview{
   box-sizing:border-box;
-  width:min(1360px,98vw);
-  max-width:min(1360px,98vw);
+  width:auto;
+  max-width:min(94vw,1360px);
 }
 #imageModal .preview-image-wrap{
+  display:inline-block;
+  width:auto;
   max-width:100%;
-  max-height:calc(82vh + 50px);
+  max-height:70vh;
 }
 #imageModal .preview-image-wrap img{
-  max-width:min(98vw,1320px);
-  max-height:calc(82vh + 50px);
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:min(72vw,760px);
+  max-height:70vh;
+  object-fit:contain;
+}
+#imageModal .preview.is-wide-landscape .preview-image-wrap{max-height:calc(82vh + 30px)}
+#imageModal .preview.is-wide-landscape .preview-image-wrap img{
+  max-width:min(96vw,1320px);
+  max-height:calc(82vh + 30px);
 }
 @media(max-width:700px){
-  #imageModal .preview{width:96vw;max-width:96vw}
-  #imageModal .preview-image-wrap{max-width:100%;max-height:78vh}
-  #imageModal .preview-image-wrap img{max-width:92vw;max-height:78vh}
+  #imageModal .preview{width:auto;max-width:96vw}
+  #imageModal .preview-image-wrap,
+  #imageModal .preview.is-wide-landscape .preview-image-wrap{max-width:100%;max-height:78vh}
+  #imageModal .preview-image-wrap img,
+  #imageModal .preview.is-wide-landscape .preview-image-wrap img{max-width:92vw;max-height:78vh}
 }
 </style>
