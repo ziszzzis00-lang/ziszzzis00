@@ -2163,10 +2163,10 @@ $('saveCollageBtn').onclick=async()=>{
 };
 let editingCollageImage=null,collageSelectedReference=null,regionPickerSource='works',collageCrop={x:50,y:50,scale:1,filter:'original',color:normalizeImageColor()},collageCropPointer=null,collageCropAspectRatio=1;
 function collageImageInfo(item){
- if(item&&typeof item==='object'&&item.type==='work'){const work=works.find(w=>w.id===item.workId);if(work)return {url:work.previewUrl||work.url,x:Number(item.x??50),y:Number(item.y??50),scale:Number(item.scale??1),filter:item.filter||'original',color:normalizeImageColor(item.color),reference:{type:'work',workId:work.id}};return null}
+ if(item&&typeof item==='object'&&item.type==='work'){const work=works.find(w=>w.id===item.workId);if(work)return {url:work.url||work.previewUrl,x:Number(item.x??50),y:Number(item.y??50),scale:Number(item.scale??1),filter:item.filter||'original',color:normalizeImageColor(item.color),reference:{type:'work',workId:work.id}};return null}
  if(item&&typeof item==='object'&&item.type==='regionImage'){const asset=regionImages.find(image=>image.id===item.imageId);if(asset)return {url:asset.url||asset.previewUrl,x:Number(item.x??50),y:Number(item.y??50),scale:Number(item.scale??1),filter:item.filter||'original',color:normalizeImageColor(item.color),reference:{type:'regionImage',imageId:asset.id}};return null}
  if(item&&typeof item==='object'&&typeof item.url==='string')return {url:item.url,x:Number(item.x??50),y:Number(item.y??50),scale:Number(item.scale??1),filter:item.filter||'original',color:normalizeImageColor(item.color)};
- if(typeof item==='string'){const work=works.find(w=>w.id===item);if(work)return {url:work.previewUrl||work.url,x:50,y:50,scale:1,legacyId:item,reference:{type:'work',workId:item}}}
+ if(typeof item==='string'){const work=works.find(w=>w.id===item);if(work)return {url:work.url||work.previewUrl,x:50,y:50,scale:1,legacyId:item,reference:{type:'work',workId:item}}}
  return null;
 }
 function renderCollageFilterChoices(){const root=$('collageFilterChoices'),select=$('collageImageFilter'),source=$('collageCropImage');if(!root||!select)return;root.innerHTML='';[...select.options].forEach(option=>{const button=document.createElement('button');button.type='button';button.className='edit-filter-choice'+(option.value===select.value?' is-selected':'');button.setAttribute('aria-pressed',String(option.value===select.value));const thumb=document.createElement('img');thumb.alt='';thumb.src=source.currentSrc||source.src||'';thumb.style.filter=imageFilterCss(option.value,collageCrop.color);const label=document.createElement('span');label.textContent=option.textContent.split(' ')[0];button.append(thumb,label);button.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}))});root.append(button)})}
@@ -2241,7 +2241,7 @@ function fillRegionImageCategorySelect(select){
 }
 function renderRegionImagePicker(){
  const category=$('regionPickerCategory').value,root=$('regionPickerGrid');root.replaceChildren();
- const entries=regionPickerSource==='works'?works.filter(work=>work.category===category).map(work=>({id:work.id,title:work.title||'未命名作品',url:work.previewUrl||work.url,category,kind:'work'})):regionImages.filter(image=>image.category===category).map(image=>({...image,url:image.url||image.previewUrl,kind:'regionImage'}));
+ const entries=regionPickerSource==='works'?works.filter(work=>work.category===category).map(work=>({id:work.id,title:work.title||'未命名作品',url:work.url||work.previewUrl,category,kind:'work'})):regionImages.filter(image=>image.category===category).map(image=>({...image,url:image.url||image.previewUrl,kind:'regionImage'}));
  $('regionPickerHint').textContent=entries.length?'點選圖片即可放入目前格子。':'這個標籤目前沒有此來源的圖片。';
  entries.forEach(entry=>{
   const card=document.createElement('div');card.className='region-picker-card';card.setAttribute('role','button');card.tabIndex=0;
