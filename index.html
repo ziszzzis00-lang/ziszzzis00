@@ -1411,7 +1411,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
    </div>
    <span class="toolbar-separator" aria-hidden="true">｜｜</span>
    <div class="text-workspace-tool-group text-workspace-image-group">
-    <button type="button" id="textWorkspaceAddInnerFrame" class="text-inner-frame-add" title="新增內框" aria-label="新增內框"><svg class="text-inner-frame-add-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" id="textWorkspaceInsertImage" title="插入圖片網址" aria-label="插入圖片網址"><svg class="text-workspace-image-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><path d="m5 17 4.5-4.5 3.2 3 2.4-2.2 4 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" id="textWorkspaceAddInnerFrame" class="text-inner-frame-add" title="新增內框" aria-label="新增內框"><svg class="text-inner-frame-add-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" id="textWorkspaceInsertImage" title="插入圖片" aria-label="插入圖片"><svg class="text-workspace-image-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><path d="m5 17 4.5-4.5 3.2 3 2.4-2.2 4 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    </div>
    <span class="toolbar-separator" aria-hidden="true">｜｜</span>
    <div class="text-workspace-tool-group text-workspace-card-tools">
@@ -1438,10 +1438,16 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
     </div>
    </div>
     <div class="text-workspace-image-panel" id="textWorkspaceImagePanel" hidden>
-   <label class="field"><span>圖片網址（HTTPS 直連）</span><input id="textWorkspaceImageUrl" type="url" placeholder="https://example.com/image.jpg"></label>
-   <div class="text-workspace-image-preview"><img id="textWorkspaceImagePreview" alt="圖片預覽" hidden><span id="textWorkspaceImageHint">貼上網址後會先顯示圖片預覽。</span></div>
-   <div class="actions"><button type="button" class="secondary" id="cancelTextWorkspaceImage">取消</button><button type="button" class="primary" id="insertTextWorkspaceImage" disabled>插入圖片</button></div>
+   <p class="field-hint">選擇上傳新圖片，或從網站已有的圖片中挑選。</p>
+   <div class="text-workspace-image-source">
+    <button type="button" class="secondary" id="textWorkspaceUploadImage">＋ 上傳新圖片</button>
+    <button type="button" class="secondary" id="textWorkspaceChooseImage">▧ 選取現有圖片</button>
+   </div>
+   <input id="textWorkspaceImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+   <p class="field-hint" id="textWorkspaceImageHint">支援 JPG、PNG、WEBP、GIF，單張上限 10 MB。</p>
+   <div class="actions"><button type="button" class="secondary" id="cancelTextWorkspaceImage">取消</button></div>
   </div>
+  <div class="overlay" id="textWorkspaceImagePickerModal"><div class="dialog collage-image-dialog"><h2>選取現有圖片 ✧</h2><div class="region-picker-filters"><label class="field"><span>標籤</span><select id="textWorkspacePickerCategory"></select></label><div class="region-picker-source"><button type="button" class="is-selected" data-text-image-source="works">作品牆</button><button type="button" data-text-image-source="region">區域格子上傳</button></div></div><p class="field-hint" id="textWorkspacePickerHint">選擇圖片即可插入文字卡。</p><div class="region-picker-grid" id="textWorkspacePickerGrid"></div><div class="actions"><button class="secondary close" type="button">關閉</button></div></div></div>
   <input type="checkbox" id="textWorkspaceBorderEnabled" checked hidden>
   <div id="textWorkspaceEditor" class="text-workspace-editor" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true"></div>
   <div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveTextWorkspace" type="button">儲存文字卡片 ✧</button></div>
@@ -2290,7 +2296,7 @@ function openTextWorkspaceEditor(region=null){
  $('textWorkspaceShadowToggle').classList.toggle('is-on',region?.textCardShadow===true);$('textWorkspaceShadowToggle').setAttribute('aria-pressed',String(region?.textCardShadow===true));
  $('textWorkspaceBorderPanel').hidden=true;$('textWorkspaceRadiusPanel').hidden=true;$('textWorkspaceColorPanel').hidden=true;
  $('textWorkspaceBorder').setAttribute('aria-expanded','false');$('textWorkspaceRadius').setAttribute('aria-expanded','false');$('textWorkspaceColors').setAttribute('aria-expanded','false');
- $('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImageUrl').value='';$('textWorkspaceImagePreview').removeAttribute('src');$('textWorkspaceImagePreview').hidden=true;$('textWorkspaceImageHint').hidden=false;$('insertTextWorkspaceImage').disabled=true;updateTextWorkspaceEditorStyle();$('textWorkspaceEditor').focus();show('textWorkspaceModal');
+ $('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImageFile').value='';$('textWorkspaceImageHint').textContent='支援 JPG、PNG、WEBP、GIF，單張上限 10 MB。';updateTextWorkspaceEditorStyle();$('textWorkspaceEditor').focus();show('textWorkspaceModal');
 }
 
 let textInnerFrameSelected=null;
@@ -2492,9 +2498,52 @@ $('textWorkspaceOutline').onclick=()=>{
 };
 $('textWorkspaceColor').oninput=()=>{if(restoreTextWorkspaceSelection())textWorkspaceCommand('foreColor',$('textWorkspaceColor').value)};
 $('textWorkspaceInsertImage').onclick=()=>{$('textWorkspaceImagePanel').hidden=!$('textWorkspaceImagePanel').hidden};
-$('textWorkspaceImageUrl').oninput=()=>{const url=$('textWorkspaceImageUrl').value.trim(),preview=$('textWorkspaceImagePreview'),hint=$('textWorkspaceImageHint'),button=$('insertTextWorkspaceImage');button.disabled=true;preview.hidden=true;hint.hidden=false;preview.onload=()=>{preview.hidden=false;hint.hidden=true;button.disabled=false};preview.onerror=()=>{preview.hidden=true;hint.textContent='圖片無法載入，請確認網址是圖片直連。';hint.hidden=false;button.disabled=true};if(validHttpsImageUrl(url)){hint.textContent='正在載入圖片預覽……';preview.src=url}else{preview.removeAttribute('src');hint.textContent='請貼上有效的 HTTPS 圖片直連網址。'}};
+function insertTextWorkspaceImageUrl(url){
+ if(!validHttpsImageUrl(url))return alert('這張圖片網址無效，請重新選取。');
+ if(!restoreTextWorkspaceSelection())return alert('請先點選要插入圖片的文字位置喔！');
+ const range=textWorkspaceSavedRange,node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement,target=element?.closest('.text-inner-frame-content')||$('textWorkspaceEditor');
+ target.focus();const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+ document.execCommand('insertHTML',false,'<img src="'+escapeHtml(url)+'" alt="">');
+ rememberTextWorkspaceSelection();$('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImagePickerModal').classList.remove('show');syncModalScrollLock();
+}
+$('textWorkspaceUploadImage').onclick=()=>{$('textWorkspaceImageFile').value='';$('textWorkspaceImageHint').textContent='支援 JPG、PNG、WEBP、GIF，單張上限 10 MB。';$('textWorkspaceImageFile').click()};
+$('textWorkspaceImageFile').addEventListener('change',async()=>{
+ const file=$('textWorkspaceImageFile').files?.[0];if(!file)return;
+ const category=$('textWorkspaceCategory').value,uploadButton=$('textWorkspaceUploadImage');
+ if(!category||category==='All'){alert('請先為文字卡選擇一個具體標籤，再上傳圖片。');return}
+ if(file.size>10*1024*1024){alert('圖片不可超過 10 MB。');return}
+ const form=new FormData();form.append('imageFile',file);form.append('category',category);
+ uploadButton.disabled=true;uploadButton.textContent='正在上傳…';$('textWorkspaceImageHint').textContent='圖片上傳中，請稍候…';
+ try{const result=await api('/api/region-images',{method:'POST',body:form});const image=result?.image;if(!image?.url)throw new Error('上傳成功但沒有取得圖片網址。');insertTextWorkspaceImageUrl(image.previewUrl||image.url)}
+ catch(error){$('textWorkspaceImageHint').textContent=error.message||'上傳失敗，請稍後再試。';alert('圖片上傳失敗：'+error.message)}
+ finally{uploadButton.disabled=false;uploadButton.textContent='＋ 上傳新圖片'}
+});
+let textWorkspacePickerSource='works';
+function renderTextWorkspaceImagePicker(){
+ const category=$('textWorkspacePickerCategory').value,root=$('textWorkspacePickerGrid');root.replaceChildren();
+ const entries=textWorkspacePickerSource==='works'
+  ?works.filter(work=>work.category===category).map(work=>({id:work.id,title:work.title||'未命名作品',url:work.previewUrl||work.url,kind:'work'}))
+  :regionImages.filter(item=>item.category===category).map(item=>({id:item.id,title:item.title||'未命名圖片',url:item.previewUrl||item.url,kind:'regionImage'}));
+ $('textWorkspacePickerHint').textContent=entries.length?'點選圖片即可插入文字卡。':'這個標籤目前沒有此來源的圖片。';
+ entries.forEach(entry=>{
+  const card=document.createElement('button');card.type='button';card.className='region-picker-card';
+  const img=document.createElement('img');img.src=entry.url;img.alt='';img.loading='lazy';
+  const title=document.createElement('span');title.textContent=entry.title;
+  const source=document.createElement('small');source.textContent=entry.kind==='work'?'作品牆':'區域格子上傳';
+  card.append(img,title,source);card.onclick=()=>insertTextWorkspaceImageUrl(entry.url);root.append(card);
+ });
+}
+$('textWorkspaceChooseImage').onclick=()=>{
+ const select=$('textWorkspacePickerCategory');select.replaceChildren();
+ categories.filter(category=>category!=='All').forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;select.append(option)});
+ if(!select.options.length){$('textWorkspacePickerHint').textContent='目前沒有可選標籤，請先建立標籤。';$('textWorkspacePickerGrid').replaceChildren();show('textWorkspaceImagePickerModal');return}
+ const current=$('textWorkspaceCategory').value;select.value=categories.includes(current)&&current!=='All'?current:select.options[0].value;
+ textWorkspacePickerSource='works';document.querySelectorAll('[data-text-image-source]').forEach(button=>button.classList.toggle('is-selected',button.dataset.textImageSource===textWorkspacePickerSource));
+ renderTextWorkspaceImagePicker();show('textWorkspaceImagePickerModal');
+};
+$('textWorkspacePickerCategory').addEventListener('change',renderTextWorkspaceImagePicker);
+document.querySelectorAll('[data-text-image-source]').forEach(button=>button.addEventListener('click',()=>{textWorkspacePickerSource=button.dataset.textImageSource;document.querySelectorAll('[data-text-image-source]').forEach(item=>item.classList.toggle('is-selected',item===button));renderTextWorkspaceImagePicker()}));
 $('cancelTextWorkspaceImage').onclick=()=>{$('textWorkspaceImagePanel').hidden=true};
-$('insertTextWorkspaceImage').onclick=()=>{const url=$('textWorkspaceImageUrl').value.trim(),preview=$('textWorkspaceImagePreview');if(!validHttpsImageUrl(url)||preview.hidden||!preview.naturalWidth)return alert('請先確認圖片預覽成功載入喔！');if(!restoreTextWorkspaceSelection())return alert('請先點選要插入圖片的文字位置喔！');const range=textWorkspaceSavedRange,node=range.startContainer,element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement,target=element?.closest('.text-inner-frame-content')||$('textWorkspaceEditor');target.focus();const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);document.execCommand('insertHTML',false,'<img src="'+escapeHtml(url)+'" alt="">');rememberTextWorkspaceSelection();$('textWorkspaceImagePanel').hidden=true;$('textWorkspaceImageUrl').value='';preview.removeAttribute('src');preview.hidden=true;$('textWorkspaceImageHint').hidden=false;$('insertTextWorkspaceImage').disabled=true};
 $('textWorkspaceBorderValue').oninput=updateTextWorkspaceEditorStyle;
 $('textWorkspaceRadiusValue').oninput=updateTextWorkspaceEditorStyle;
 $('saveTextWorkspace').onclick=async()=>{
@@ -3651,6 +3700,13 @@ document.addEventListener('click',e=>{
   position:relative;
   z-index:1;
 }
+</style>
+<style id="text-card-image-source-picker-v1">
+.text-workspace-image-source{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.text-workspace-image-source button{min-height:40px;padding:9px 8px;font-size:11px}
+#textWorkspaceImagePickerModal .dialog{width:min(560px,100%)}
+#textWorkspaceImagePickerModal .region-picker-grid{max-height:50vh}
+@media(max-width:520px){.text-workspace-image-source{grid-template-columns:1fr 1fr;gap:7px}.text-workspace-image-source button{font-size:10px;padding:8px 5px}}
 </style>
 <style id="text-card-custom-shadow-toggle-v1">
 #textWorkspaceShadowToggle{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:36px;margin:9px 0 2px;padding:8px 12px;border:1px solid #eadde5;border-radius:11px;background:rgba(255,255,255,.88);color:#927b87;font:inherit;font-size:11px;transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
