@@ -230,21 +230,18 @@ body:not(.editing) #collageAddBtn,body:not(.editing) #collageOrderBtn{display:no
  #imageModal .preview-image-wrap img{max-width:92vw;max-height:78vh}
 }
 
-/* Simple desktop zoom rail; mobile uses two-finger pinch gestures. */
-#imageModal .preview-zoom-control{
- display:flex;align-items:center;gap:11px;box-sizing:border-box;
- width:100%;margin-top:10px;padding:10px 15px;
- border:1px solid rgba(232,220,227,.9);border-radius:13px;
- background:rgba(255,255,255,.96);color:#927b87;
- font-size:11px;box-shadow:0 3px 12px rgba(90,65,78,.06);
-}
-#imageModal .preview-zoom-control input{
- flex:1;min-width:80px;height:5px;margin:0;
- accent-color:#cb91aa;cursor:pointer;touch-action:pan-x;
-}
+/* Compact zoom control sits between the caption and the heart. */
+#imageModal .preview-caption-row{display:flex;align-items:center;gap:12px}
+#imageModal .preview-caption-row>p{flex:1;min-width:0}
+#imageModal .preview-zoom-control{display:flex;align-items:center;gap:6px;flex:0 1 142px;min-width:92px;margin:0;padding:0;border:0;background:transparent;color:#a18b95;font-size:9px;box-shadow:none}
+#imageModal .preview-zoom-control input{width:100%;min-width:35px;height:4px;margin:0;accent-color:#cb91aa;cursor:pointer;touch-action:pan-x}
+#imageModal .preview-image-wrap{overflow:hidden;max-width:min(88vw,1100px);max-height:78vh}
+#imageModal .preview-image-wrap img{transform-origin:center center;cursor:grab;touch-action:none}
+#imageModal .preview-image-wrap img:active{cursor:grabbing}
 @media(max-width:700px){
  #imageModal .preview-zoom-control{display:none}
- #imageModal .preview-image-wrap img{touch-action:none}
+ #imageModal .preview-caption-row{gap:8px}
+ #imageModal .preview-image-wrap{max-width:92vw;max-height:78vh}
 }
 
 /* Gentle artwork protection and a tiny signature in the enlarged preview */
@@ -1414,7 +1411,7 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 <div class="overlay" id="themeModal"><div class="dialog theme-dialog"><div class="theme-dialog-heading"><div><span class="theme-eyebrow">APPEARANCE · CUSTOMIZE</span><h2>主頁配色</h2><p>挑選一組喜歡的色彩氛圍，或微調主頁的專屬顏色。</p></div><span class="theme-heading-mark" aria-hidden="true">✧</span></div><section class="theme-section"><div class="theme-section-heading"><div><h3>主題色票</h3><p>選擇預設配色，立即套用到主頁。</p></div></div><div class="palette-folders" id="globalPaletteFolders"></div></section><section class="theme-section theme-custom-section"><div class="theme-section-heading"><div><h3>自訂顏色</h3><p>細調背景與標籤的顏色。</p></div><span class="theme-section-note">CUSTOM</span></div><div class="color-settings"><label class="field theme-color-card"><span>主頁背景</span><input type="color" id="bgColor"></label><label class="field theme-color-card"><span>標籤底色</span><input type="color" id="tagColor"></label><label class="field theme-color-card"><span>標籤文字</span><input type="color" id="tagTextColor"></label><button class="secondary" id="applyColors">套用自訂顏色</button></div></section><div class="actions theme-dialog-actions"><button class="secondary close">完成</button></div></div></div>
 <div class="overlay" id="galleryLayoutModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="galleryLayoutTitle"><h2 id="galleryLayoutTitle">作品牆圖片排版</h2><p class="field-hint" id="galleryLayoutHint">調整目前作品牆的圖片顯示方式。</p><label class="field"><span>顯示方式</span><select id="newGalleryLayoutMode"><option value="grid">並排圖片</option><option value="full">單張滿版</option></select></label><label class="field" id="newGalleryLayoutColumnsField"><span>每排顯示幾張</span><select id="newGalleryLayoutColumns"><option value="2">每排 2 張</option><option value="3">每排 3 張</option><option value="4">每排 4 張</option></select></label><p class="field-hint">滿版會讓每張作品橫跨整個作品牆；並排模式可選每排 2、3 或 4 張。</p><div class="gallery-order-preview"><div class="gallery-order-preview-head"><b>預覽排序</b><span>拖曳圖片即可調整順序</span></div><div id="galleryOrderPreview" class="gallery-order-preview-grid"></div><p class="field-hint gallery-order-empty" id="galleryOrderEmpty" hidden>目前這個作品牆還沒有作品。</p></div><div class="actions"><button class="secondary close" type="button">取消</button><button class="primary" id="saveGalleryLayoutBtn" type="button">儲存排版</button></div></div></div>
 <div class="overlay" id="tagsModal"><div class="dialog tag-manager-dialog" role="dialog" aria-modal="true" aria-labelledby="tagManagerTitle"><h2 id="tagManagerTitle">標籤管理</h2><div class="tag-manager-layout"><aside class="tag-manager-sidebar"><div class="tag-manager-section-kicker">CHAPTERS</div><label class="field"><span>選擇要修改的標籤</span><div class="all-category-picker tag-manager-picker" id="tagManagerPicker"><button class="all-category-trigger" id="tagManagerTrigger" type="button" aria-expanded="false">選擇標籤… <span>⌄</span></button><div class="all-category-menu" id="tagManagerMenu" hidden></div></div><select id="renameTagSelect" class="all-category-native" aria-hidden="true" tabindex="-1"></select></label><button class="secondary tag-manager-private-btn" id="togglePrivateTagBtn" type="button">♧ 設定私密狀態</button><p class="field-hint tag-manager-private-hint" id="privateTagStatusHint">可隨時切換公開或私密，私密內容只會提供給管理員。</p><label class="field" id="renameTagNameField"><span>新的標籤名稱</span><input id="renameTagName" placeholder="輸入新名稱"></label><div class="tag-manager-setting-card"><b>標籤文字樣式</b><p class="field-hint">只調整標籤名稱的字體，不會改變標籤顏色或愛心顯示。</p><div class="tag-manager-font-controls"><label class="field"><span>字體大小</span><select id="tagFontSize"><option value="11">小巧 11 px</option><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="15">15 px</option><option value="16">16 px</option><option value="17">17 px</option><option value="18">醒目 18 px</option></select></label><label class="field tag-manager-check-field"><span><input id="tagFontBold" type="checkbox" style="width:auto;margin-right:7px">粗體</span></label><label class="field tag-manager-check-field"><span><input id="tagFontUnderline" type="checkbox" style="width:auto;margin-right:7px">底線</span></label></div></div><div class="actions tag-manager-main-actions"><button class="secondary" id="deleteTagBtn" type="button">刪除標籤</button><button class="primary" id="renameTagBtn" type="button">儲存設定</button></div></aside><section class="tag-manager-settings"><div class="tag-manager-setting-card"><b>此標籤的專屬風格</b><p class="field-hint">每個標籤的顏色與排版分開保存，不會影響其他標籤。</p><div class="topic-palette-grid" id="topicPaletteGrid"></div></div><div class="tag-manager-setting-card"><b>自訂標籤顏色</b><div class="color-settings"><label class="field" id="singleTagPageBgField"><span>頁面背景</span><input type="color" id="singleTagPageBg"></label><label class="field"><span>標籤底色</span><input type="color" id="singleTagColor"></label><label class="field"><span>標籤文字</span><input type="color" id="singleTagText"></label></div></div><div class="actions tag-manager-close-actions"><button class="secondary close" type="button">完成</button></div></section></div></div></div>
-<div class="overlay" id="imageModal"><div class="preview"><div class="preview-image-wrap"><img id="largeImage" alt="作品預覽"><span class="art-signature">© ziszzzis ♡</span></div><div class="preview-caption-row"><p id="largeCaption"></p><button class="work-heart large-heart" id="largeHeartBtn" type="button" aria-label="喜歡這件作品"><span class="heart-icon">♡</span><span class="heart-count">0</span></button></div><div class="preview-zoom-control" id="previewZoomControl"><span>縮小</span><input id="previewZoomSlider" type="range" min="1" max="3.5" step="0.05" value="1" aria-label="圖片縮放"><span>放大</span></div></div></div>
+<div class="overlay" id="imageModal"><div class="preview"><div class="preview-image-wrap"><img id="largeImage" alt="作品預覽"><span class="art-signature">© ziszzzis ♡</span></div><div class="preview-caption-row"><p id="largeCaption"></p><div class="preview-zoom-control" id="previewZoomControl"><span>−</span><input id="previewZoomSlider" type="range" min="1" max="2" step="0.05" value="1" aria-label="圖片縮放"><span>＋</span></div><button class="work-heart large-heart" id="largeHeartBtn" type="button" aria-label="喜歡這件作品"><span class="heart-icon">♡</span><span class="heart-count">0</span></button></div></div></div>
 
 <div class="overlay" id="textWorkspaceModal">
  <div class="dialog text-workspace-dialog" role="dialog" aria-modal="true" aria-labelledby="textWorkspaceTitle">
@@ -1570,18 +1567,34 @@ sunshineLemonade:{name:'太陽のレモネード｜Sunshine Lemonade',desc:'檸�
 
 };
 const LIKED_KEY='zis-liked-works-v1',VOTER_KEY='zis-anonymous-voter-v1';function getVoterId(){let id='';try{id=localStorage.getItem(VOTER_KEY)||'';if(!/^[0-9a-f-]{36}$/i.test(id)){id=crypto.randomUUID();localStorage.setItem(VOTER_KEY,id)}}catch{id=crypto.randomUUID()}return id}function getLikedIds(){try{return JSON.parse(localStorage.getItem(LIKED_KEY)||'[]')}catch{return []}}function hasLiked(id){return getLikedIds().includes(id)}function markLiked(id){try{const ids=getLikedIds();if(!ids.includes(id)){ids.push(id);localStorage.setItem(LIKED_KEY,JSON.stringify(ids))}}catch{}}function unmarkLiked(id){try{localStorage.setItem(LIKED_KEY,JSON.stringify(getLikedIds().filter(x=>x!==id)))}catch{}}
-let previewZoom=1;
-function applyPreviewZoom(value){
+let previewZoom=1,previewPan={x:0,y:0},previewDrag=null;
+function renderPreviewTransform(){
  const img=$('largeImage');
- previewZoom=Math.max(1,Math.min(3.5,Number(value)||1));
+ if(img)img.style.transform='translate('+previewPan.x+'px,'+previewPan.y+'px) scale('+previewZoom+')';
+}
+function applyPreviewZoom(value){
+ previewZoom=Math.max(1,Math.min(2,Number(value)||1));
  const slider=$('previewZoomSlider');
  if(slider)slider.value=String(previewZoom);
- if(img?.naturalWidth){img.style.transformOrigin='center center';img.style.transform='scale('+previewZoom+')';}
+ renderPreviewTransform();
 }
 $('previewZoomSlider').addEventListener('input',event=>applyPreviewZoom(event.target.value));
 (()=>{
- const img=$('largeImage');let pinchStart=0,zoomStart=1;
+ const img=$('largeImage'),frame=img?.parentElement;let pinchStart=0,zoomStart=1;
  const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
+ img.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='touch'||event.button!==0)return;
+  previewDrag={x:event.clientX,y:event.clientY,panX:previewPan.x,panY:previewPan.y};
+  img.setPointerCapture?.(event.pointerId);
+ });
+ img.addEventListener('pointermove',event=>{
+  if(!previewDrag)return;
+  previewPan.x=previewDrag.panX+event.clientX-previewDrag.x;
+  previewPan.y=previewDrag.panY+event.clientY-previewDrag.y;
+  renderPreviewTransform();
+ });
+ const endDrag=()=>{previewDrag=null};
+ img.addEventListener('pointerup',endDrag);img.addEventListener('pointercancel',endDrag);
  img.addEventListener('touchstart',event=>{
   if(event.touches.length===2){pinchStart=distance(event.touches);zoomStart=previewZoom;event.preventDefault()}
  },{passive:false});
@@ -1597,7 +1610,7 @@ let previewWork=null;
 function syncHeartButton(button,w){const liked=hasLiked(w.id);button.classList.toggle('liked',liked);button.querySelector('.heart-icon').textContent=liked?'♥':'♡';button.querySelector('.heart-count').textContent=Number(w.likes||0)}
 function createHeartButton(w,large=false){const button=document.createElement('button');button.className='work-heart'+(large?' large-heart':'');button.type='button';button.dataset.workId=w.id;button.setAttribute('aria-label','喜歡這件作品');button.innerHTML='<span class="heart-icon">♡</span><span class="heart-count">0</span>';syncHeartButton(button,w);button.onpointerdown=e=>e.stopPropagation();button.onclick=e=>{e.preventDefault();e.stopPropagation();likeWork(w,button)};return button}
 function appendInlineAnnotations(parent,description,credits){const notes=[['／',description],['※',credits]].filter(([,value])=>String(value||'').trim());if(!notes.length)return;const wrap=document.createElement('span');wrap.className='inline-annotations';notes.forEach(([label,value])=>{const note=document.createElement('span');note.className='inline-annotation';const caption=document.createElement('span');caption.className='inline-annotation-label';caption.textContent=label;note.append(caption,document.createTextNode(String(value).trim()));wrap.append(note)});parent.append(wrap)}
-function openWorkPreview(w){previewCollage=null;previewWork=w;$('largeHeartBtn').style.display='';const large=$('largeImage'),visual={x:50,y:50,scale:1};previewZoom=1;$('previewZoomSlider').value='1';large.onload=()=>setPanImage(large,large,visual);large.src=w.url;large.style.filter=imageFilterCss(w.cropFilter,w.cropColor);const caption=$('largeCaption');caption.replaceChildren();if(w.title){const title=document.createElement('span');title.textContent=w.title;caption.append(title)}const category=w.category||'Unsorted',categoryTheme=theme.overrides&&theme.overrides[category]?theme.overrides[category]:null;const badge=document.createElement('span');badge.className='preview-category-badge';badge.textContent=category;badge.style.setProperty('--preview-category-bg',(categoryTheme&&categoryTheme.bg)||theme.tag||'#e8f2eb');badge.style.setProperty('--preview-category-text',(categoryTheme&&categoryTheme.text)||theme.tagText||'#668675');caption.append(badge);appendInlineAnnotations(caption,w.description,w.credits);syncHeartButton($('largeHeartBtn'),w);show('imageModal');if(large.complete&&large.naturalWidth)setPanImage(large,large,visual);api('/api/views',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:w.id})}).catch(()=>{})}
+function openWorkPreview(w){previewCollage=null;previewWork=w;$('largeHeartBtn').style.display='';const large=$('largeImage');previewZoom=1;previewPan={x:0,y:0};$('previewZoomSlider').value='1';large.onload=()=>renderPreviewTransform();large.src=w.url;large.style.filter=imageFilterCss(w.cropFilter,w.cropColor);const caption=$('largeCaption');caption.replaceChildren();if(w.title){const title=document.createElement('span');title.textContent=w.title;caption.append(title)}const category=w.category||'Unsorted',categoryTheme=theme.overrides&&theme.overrides[category]?theme.overrides[category]:null;const badge=document.createElement('span');badge.className='preview-category-badge';badge.textContent=category;badge.style.setProperty('--preview-category-bg',(categoryTheme&&categoryTheme.bg)||theme.tag||'#e8f2eb');badge.style.setProperty('--preview-category-text',(categoryTheme&&categoryTheme.text)||theme.tagText||'#668675');caption.append(badge);appendInlineAnnotations(caption,w.description,w.credits);syncHeartButton($('largeHeartBtn'),w);show('imageModal');if(large.complete&&large.naturalWidth)renderPreviewTransform();api('/api/views',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:w.id})}).catch(()=>{})}
 let previewCollage=null;
 function collageLikeKey(region,item,slotIndex){return 'collage:'+region.id+':slot:'+slotIndex}
 function syncCollageHeart(button,region,item,slotIndex){if(!button)return;const liked=hasLiked(collageLikeKey(region,item,slotIndex));button.classList.toggle('liked',liked);button.querySelector('.heart-icon').textContent=liked?'♥':'♡';button.querySelector('.heart-count').textContent=Number(item.likes||0)}
@@ -1608,7 +1621,7 @@ function syncCollageHeartEverywhere(region,item,slotIndex,button){
  if(previewCollage&&collageLikeKey(previewCollage.region,previewCollage.item,previewCollage.slotIndex)===key)syncCollageHeart($('largeHeartBtn'),region,item,slotIndex);
 }
 function openCollagePreview(region,item,slotIndex){
- previewWork=null;previewCollage={region,item,slotIndex};const large=$('largeImage'),visual={x:50,y:50,scale:1},heart=$('largeHeartBtn');previewZoom=1;$('previewZoomSlider').value='1';
+ previewWork=null;previewCollage={region,item,slotIndex};const large=$('largeImage'),heart=$('largeHeartBtn');previewZoom=1;previewPan={x:0,y:0};$('previewZoomSlider').value='1';
  heart.style.display='';large.onload=()=>setPanImage(large,large,visual);large.src=item.url;large.style.filter=imageFilterCss(item.filter,item.color);
  $('largeCaption').replaceChildren();syncCollageHeart(heart,region,item,slotIndex);
  show('imageModal');if(large.complete&&large.naturalWidth)setPanImage(large,large,visual);
