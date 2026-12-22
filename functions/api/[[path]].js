@@ -217,8 +217,8 @@ function getProntoGalleryPreviewUrl(originalUrl) {
   try {
     const url = new URL(originalUrl);
     if (!['api.getpronto.io', 'cdn.getpronto.io'].includes(url.hostname)) return originalUrl;
-    url.searchParams.set('w', '2200');
-    url.searchParams.set('q', '94');
+    url.searchParams.set('w', '3000');
+    url.searchParams.set('q', '100');
     url.searchParams.set('format', 'auto');
     return url.toString();
   } catch { return originalUrl; }
