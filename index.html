@@ -235,8 +235,8 @@ body:not(.editing) #collageAddBtn,body:not(.editing) #collageOrderBtn{display:no
 #imageModal .preview-caption-row>p{flex:1;min-width:0}
 #imageModal .preview-zoom-control{display:flex;align-items:center;gap:6px;flex:0 1 142px;min-width:92px;margin:0;padding:0;border:0;background:transparent;color:#a18b95;font-size:9px;box-shadow:none}
 #imageModal .preview-zoom-control input{width:100%;min-width:35px;height:4px;margin:0;accent-color:#cb91aa;cursor:pointer;touch-action:pan-x}
-#imageModal .preview-image-wrap{display:flex;align-items:center;justify-content:center;overflow:hidden;width:min(88vw,1100px);height:78vh;max-width:min(88vw,1100px);max-height:78vh}
-#imageModal .preview-image-wrap img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;transform-origin:center center;cursor:grab;touch-action:none}
+#imageModal .preview-image-wrap{position:relative;display:inline-block;vertical-align:top;overflow:hidden;width:auto;height:auto;max-width:min(88vw,1100px);max-height:78vh;line-height:0}
+#imageModal .preview-image-wrap img{display:block;width:auto;height:auto;max-width:min(88vw,1100px);max-height:78vh;object-fit:contain;transform-origin:center center;cursor:grab;touch-action:none}
 #imageModal .preview-image-wrap img:active{cursor:grabbing}
 @media(max-width:700px){
  #imageModal .preview-zoom-control{display:none}
@@ -1571,19 +1571,30 @@ let previewZoom=0,previewPan={x:0,y:0},previewDrag=null;
 function previewScale(){
  const img=$('largeImage');
  if(!img?.naturalWidth||!img?.naturalHeight)return 1;
- const fitW=Math.min(img.naturalWidth,img.parentElement.clientWidth||img.naturalWidth);
- const fitH=Math.min(img.naturalHeight,img.parentElement.clientHeight||img.naturalHeight);
- const fit=Math.min(fitW/img.naturalWidth,fitH/img.naturalHeight,1);
+ const fit=Math.min((img.offsetWidth||img.naturalWidth)/img.naturalWidth,(img.offsetHeight||img.naturalHeight)/img.naturalHeight,1);
  return fit>0?1+(1/fit-1)*(previewZoom/100):1;
+}
+function clampPreviewPan(){
+ const img=$('largeImage'),frame=img?.parentElement;
+ if(!img||!frame)return;
+ const scale=previewScale();
+ if(scale<=1.001){previewPan={x:0,y:0};return}
+ const maxX=Math.max(0,(img.offsetWidth*(scale-1))/2);
+ const maxY=Math.max(0,(img.offsetHeight*(scale-1))/2);
+ previewPan.x=Math.max(-maxX,Math.min(maxX,previewPan.x));
+ previewPan.y=Math.max(-maxY,Math.min(maxY,previewPan.y));
 }
 function renderPreviewTransform(){
  const img=$('largeImage');
- if(img)img.style.transform='translate('+previewPan.x+'px,'+previewPan.y+'px) scale('+previewScale()+')';
+ if(!img)return;
+ clampPreviewPan();
+ img.style.transform='translate('+previewPan.x+'px,'+previewPan.y+'px) scale('+previewScale()+')';
 }
 function applyPreviewZoom(value){
  previewZoom=Math.max(0,Math.min(100,Number(value)||0));
  const slider=$('previewZoomSlider');
  if(slider)slider.value=String(previewZoom);
+ if(previewZoom===0)previewPan={x:0,y:0};
  renderPreviewTransform();
 }
 $('previewZoomSlider').addEventListener('input',event=>applyPreviewZoom(event.target.value));
@@ -1597,6 +1608,7 @@ $('previewZoomSlider').addEventListener('input',event=>applyPreviewZoom(event.ta
  });
  img.addEventListener('pointermove',event=>{
   if(!previewDrag)return;
+  if(previewScale()<=1.001){previewPan={x:0,y:0};renderPreviewTransform();return}
   previewPan.x=previewDrag.panX+event.clientX-previewDrag.x;
   previewPan.y=previewDrag.panY+event.clientY-previewDrag.y;
   renderPreviewTransform();
