@@ -4114,3 +4114,15 @@ document.addEventListener('click',e=>{
   #imageModal .preview.is-wide-landscape .preview-image-wrap img{max-width:92vw;max-height:78vh}
 }
 </style>
+
+<style id="landscape-preview-frame-real-size-v8">
+/* Give wide landscape originals a little more room on desktop; keep mobile unchanged. */
+@media(min-width:701px){
+  #imageModal .preview.is-wide-landscape{max-width:min(99vw,1520px)}
+  #imageModal .preview.is-wide-landscape .preview-image-wrap{max-height:calc(88vh + 30px)}
+  #imageModal .preview.is-wide-landscape .preview-image-wrap img{
+    max-width:min(99vw,1480px);
+    max-height:calc(88vh + 30px);
+  }
+}
+</style>
