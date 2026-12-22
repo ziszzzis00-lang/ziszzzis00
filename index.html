@@ -1576,7 +1576,7 @@ function applyPreviewZoom(value){
  previewZoom=Math.max(1,Math.min(3.5,Number(value)||1));
  const slider=$('previewZoomSlider');
  if(slider)slider.value=String(previewZoom);
- if(img?.naturalWidth)setPanImage(img,img,{x:50,y:50,scale:previewZoom});
+ if(img?.naturalWidth){img.style.transformOrigin='center center';img.style.transform='scale('+previewZoom+')';}
 }
 $('previewZoomSlider').addEventListener('input',event=>applyPreviewZoom(event.target.value));
 (()=>{
