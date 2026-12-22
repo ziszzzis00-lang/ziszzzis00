@@ -435,7 +435,7 @@ export async function onRequest(context) {
         const cache = caches.default;
         const cached = await cache.match(request);
         if (cached) return cached;
-        const optimized = await fetch(source, { cf: { image: { width: 640, quality: 78, fit: 'scale-down', format: 'webp' } } });
+        const optimized = await fetch(source, { cf: { image: { width: 1800, quality: 94, fit: 'scale-down', format: 'webp' } } });
         if (!optimized.ok) return Response.redirect(source, 302);
         const headers = new Headers(optimized.headers);
         headers.set('cache-control', 'public, max-age=31536000, s-maxage=31536000, immutable');
