@@ -2543,7 +2543,7 @@ function renderTextWorkspaceUploadedImages(){
   const card=document.createElement('div');card.className='text-workspace-uploaded-card';
   const img=document.createElement('img');img.src=image.previewUrl||image.url;img.alt=image.title||'已上傳圖片';img.loading='lazy';
   const actions=document.createElement('div');actions.className='text-workspace-uploaded-actions';
-  const insert=document.createElement('button');insert.type='button';insert.className='text-workspace-insert-uploaded';insert.textContent='插入圖片';insert.onclick=()=>insertTextWorkspaceImageUrl(image.previewUrl||image.url);
+  const insert=document.createElement('button');insert.type='button';insert.className='text-workspace-insert-uploaded';insert.textContent='插入圖片';insert.onclick=()=>insertTextWorkspaceImageUrl(image.url||image.previewUrl);
   const del=document.createElement('button');del.type='button';del.className='text-workspace-delete-uploaded';del.textContent='刪除';del.title='從圖片庫刪除這張圖片';del.onclick=async()=>{
    if(!confirm('確定刪除這張圖片？雲端原圖會一併刪除；已插入文字卡或其他格子的引用也可能無法顯示。'))return;
    del.disabled=true;try{await api('/api/region-images?id='+encodeURIComponent(image.id)+'&usage=textCard',{method:'DELETE'});regionImages=regionImages.filter(item=>item.id!==image.id);renderTextWorkspaceUploadedImages();renderTextWorkspaceImagePicker()}catch(error){alert('刪除圖片失敗：'+error.message);del.disabled=false}
@@ -2581,6 +2581,10 @@ $('textWorkspaceImageFile').addEventListener('change',async()=>{
  }finally{uploadButton.disabled=false;uploadButton.textContent='＋ 上傳新圖片';$('textWorkspaceImageFile').value=''}
 });
 let textWorkspacePickerSource='works';
+async function refreshTextWorkspaceImageLibrary(){
+ const data=await api('/api/state',{cache:'no-store'});
+ if(Array.isArray(data.regionImages))regionImages=data.regionImages;
+}
 function renderTextWorkspaceImagePicker(){
  renderTextWorkspaceUploadedImages();
  const category=$('textWorkspacePickerCategory').value,root=$('textWorkspacePickerGrid');root.replaceChildren();
@@ -2588,7 +2592,7 @@ function renderTextWorkspaceImagePicker(){
   ?works.filter(work=>work.category===category).map(work=>({id:work.id,title:work.title||'未命名作品',url:work.previewUrl||work.url,kind:'work'}))
   :textWorkspacePickerSource==='region'
    ?regionImages.filter(item=>item.category===category&&(item.usage||'region')==='region').map(item=>({id:item.id,title:item.title||'未命名圖片',url:item.previewUrl||item.url,kind:'regionImage'}))
-   :regionImages.filter(item=>item.category===category&&item.usage==='textCard').map(item=>({id:item.id,title:item.title||'未命名圖片',url:item.previewUrl||item.url,kind:'textCardImage'}));
+   :regionImages.filter(item=>item.category===category&&item.usage==='textCard').map(item=>({id:item.id,title:item.title||'未命名圖片',url:item.url||item.previewUrl,kind:'textCardImage'}));
  $('textWorkspacePickerHint').textContent=entries.length?'點選圖片即可插入文字卡。':'這個標籤目前沒有此來源的圖片。';
  entries.forEach(entry=>{
   const card=document.createElement('div');card.className='region-picker-card';
@@ -2597,14 +2601,16 @@ function renderTextWorkspaceImagePicker(){
   const source=document.createElement('small');source.textContent=entry.kind==='work'?'作品牆':entry.kind==='textCardImage'?'文字卡圖片':'區域格子上傳';
   card.append(img,title,source);
   const actions=document.createElement('div');actions.className='text-workspace-picker-actions';
-  const insert=document.createElement('button');insert.type='button';insert.textContent='插入圖片';insert.onclick=()=>insertTextWorkspaceImageUrl(entry.url);actions.append(insert);
+  const insert=document.createElement('button');insert.type='button';insert.textContent='插入圖片';insert.onclick=()=>insertTextWorkspaceImageUrl(entry.kind==='textCardImage'?(regionImages.find(image=>image.id===entry.id)?.url||entry.url):entry.url);actions.append(insert);
   if(entry.kind==='regionImage'||entry.kind==='textCardImage'){const usage=entry.kind==='textCardImage'?'textCard':'region';const del=document.createElement('button');del.type='button';del.textContent='刪除';del.className='text-workspace-delete-uploaded';del.onclick=async()=>{if(!confirm('確定刪除這張圖片？雲端原圖會一併刪除。'))return;del.disabled=true;try{await api('/api/region-images?id='+encodeURIComponent(entry.id)+'&usage='+usage,{method:'DELETE'});regionImages=regionImages.filter(image=>image.id!==entry.id);renderTextWorkspaceImagePicker()}catch(error){alert('刪除圖片失敗：'+error.message);del.disabled=false}};actions.append(del)}
   card.append(actions);root.append(card);
  });
 }
 $('textWorkspaceChooseImage').addEventListener('mousedown',event=>{event.preventDefault();rememberTextWorkspaceSelection()});
-$('textWorkspaceChooseImage').onclick=()=>{
+$('textWorkspaceChooseImage').onclick=async()=>{
  rememberTextWorkspaceSelection();
+ const chooseButton=$('textWorkspaceChooseImage');chooseButton.disabled=true;
+ try{await refreshTextWorkspaceImageLibrary()}catch(error){console.warn('文字卡圖片庫同步失敗',error)}finally{chooseButton.disabled=false}
  const select=$('textWorkspacePickerCategory');select.replaceChildren();
  ['All',...categories.filter(category=>category!=='All')].forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;select.append(option)});
  if(!select.options.length){$('textWorkspacePickerHint').textContent='目前沒有可選標籤，請先建立標籤。';$('textWorkspacePickerGrid').replaceChildren();show('textWorkspaceImagePickerModal');return}
