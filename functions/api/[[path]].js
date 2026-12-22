@@ -604,7 +604,7 @@ export async function onRequest(context) {
       cfg.regionImages = Array.isArray(cfg.regionImages) ? cfg.regionImages : [];
       cfg.regionImages.unshift(item);
       await saveSettings(env, cfg);
-      return json({ ok: true, image: { id: item.id, title: item.title, category: item.category, url: item.url, previewUrl: item.previewUrl } });
+      return json({ ok: true, image: { id: item.id, title: item.title, category: item.category, usage: item.usage, url: item.url, previewUrl: item.previewUrl } });
     }
     if (path === 'region-images' && request.method === 'DELETE') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
