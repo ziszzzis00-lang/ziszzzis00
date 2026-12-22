@@ -2551,7 +2551,7 @@ $('textWorkspaceImageFile').addEventListener('change',async()=>{
  let completed=0,failed=0;
  try{
   for(let index=0;index<files.length;index++){
-   const file=files[index],form=new FormData();form.append('imageFile',file);form.append('category',category);
+   const file=files[index],form=new FormData();form.append('imageFile',file);form.append('category',category);form.append('usage','textCard');
    label.textContent='正在上傳 '+(index+1)+' / '+files.length+'：'+file.name;
    const result=await uploadWithProgress('/api/region-images',form,value=>{
     const overall=Math.round(((index+value/100)/files.length)*100);
