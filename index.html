@@ -3027,12 +3027,15 @@ function setPanImage(img,frame,visual){
  }
  const bounds=panBounds(img,frame,scale),x=Number.isFinite(Number(visual.x))?Number(visual.x):50,y=Number.isFinite(Number(visual.y))?Number(visual.y):50;
  const tx=(50-x)/50*bounds.x,ty=(50-y)/50*bounds.y;
+ const isCollageCell=frame.classList?.contains('collage-cell');
  img.style.position='absolute';img.style.left='50%';img.style.top='50%';
- img.style.width=bounds.width+'px';img.style.height=bounds.height+'px';
+ // 九宮格圖片不要先以格子大小建立合成圖層，再用 transform 放大；
+ // 直接把縮放後尺寸交給瀏覽器排版，避免放大時只拉伸低解析度圖層。
+ img.style.width=(bounds.width*(isCollageCell?scale:1))+'px';img.style.height=(bounds.height*(isCollageCell?scale:1))+'px';
  img.style.maxWidth='none';img.style.maxHeight='none';img.style.objectFit='fill';img.style.objectPosition='50% 50%';
  img.style.margin='0';img.style.transformOrigin='center center';
- img.style.transition='none';img.style.willChange='transform';
- img.style.transform='translate(-50%,-50%) translate('+tx+'px,'+ty+'px) scale('+scale+')';
+ img.style.transition='none';img.style.willChange=isCollageCell?'auto':'transform';
+ img.style.transform='translate(-50%,-50%) translate('+tx+'px,'+ty+'px)'+(isCollageCell?'':' scale('+scale+')');
 }
 function panVisual(visual,frame,dx,dy,img){
  const bounds=panBounds(img,frame,Number(visual.scale)||1);
