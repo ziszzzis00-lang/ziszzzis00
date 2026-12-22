@@ -2596,7 +2596,7 @@ $('textWorkspaceChooseImage').addEventListener('mousedown',event=>{event.prevent
 $('textWorkspaceChooseImage').onclick=()=>{
  rememberTextWorkspaceSelection();
  const select=$('textWorkspacePickerCategory');select.replaceChildren();
- categories.forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;select.append(option)});
+ ['All',...categories.filter(category=>category!=='All')].forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;select.append(option)});
  if(!select.options.length){$('textWorkspacePickerHint').textContent='目前沒有可選標籤，請先建立標籤。';$('textWorkspacePickerGrid').replaceChildren();show('textWorkspaceImagePickerModal');return}
  const current=$('textWorkspaceCategory').value;select.value=categories.includes(current)?current:select.options[0].value;
  textWorkspacePickerSource='works';document.querySelectorAll('[data-text-image-source]').forEach(button=>button.classList.toggle('is-selected',button.dataset.textImageSource===textWorkspacePickerSource));
@@ -3956,3 +3956,13 @@ document.addEventListener('click',e=>{
 })();
 </script>
 </body></html>
+<style id="home-manage-compact-thumbnails-v1">
+/* Keep management previews as small square thumbnails rather than large card covers. */
+.home-manage-card{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;column-gap:9px;row-gap:4px;}
+.home-manage-card img{width:68px;height:68px;aspect-ratio:1/1;object-fit:cover;}
+.home-manage-card-info{min-width:0;}
+.home-manage-check{top:7px;right:7px;width:20px;height:20px;}
+.home-import-grid .home-manage-card{grid-template-columns:52px minmax(0,1fr);column-gap:7px;padding:5px;}
+.home-import-grid .home-manage-card img{width:52px;height:52px;}
+@media(max-width:620px){.home-manage-grid .home-manage-card{grid-template-columns:58px minmax(0,1fr);column-gap:7px;padding:5px;}.home-manage-grid .home-manage-card img{width:58px;height:58px}.home-import-grid .home-manage-card{grid-template-columns:46px minmax(0,1fr)}.home-import-grid .home-manage-card img{width:46px;height:46px}}
+</style>
