@@ -184,7 +184,7 @@ async function uploadImageToGetPronto(sourceUrl, env) {
   if (!confirmResponse.ok || !file || !(file.rawUrl || file.secureUrl)) {
     throw new Error(confirmData.error || confirmData.message || 'Get Pronto 未能確認圖片上傳。');
   }
-  return { url: file.rawUrl || file.secureUrl, previewUrl: file.secureThumbnailUrl || file.rawUrl || file.secureUrl, fileId: file.id || null };
+  return { url: file.rawUrl || file.secureUrl, previewUrl: getProntoGalleryPreviewUrl(file.rawUrl || file.secureUrl), fileId: file.id || null };
 }
 
 async function uploadImageFileToGetPronto(file, env) {
@@ -217,8 +217,8 @@ function getProntoGalleryPreviewUrl(originalUrl) {
   try {
     const url = new URL(originalUrl);
     if (!['api.getpronto.io', 'cdn.getpronto.io'].includes(url.hostname)) return originalUrl;
-    url.searchParams.set('w', '1600');
-    url.searchParams.set('q', '92');
+    url.searchParams.set('w', '3000');
+    url.searchParams.set('q', '100');
     url.searchParams.set('format', 'auto');
     return url.toString();
   } catch { return originalUrl; }
@@ -417,7 +417,7 @@ export async function onRequest(context) {
       const visibleRegionImageIds = new Set(visibleCollages.flatMap(region => (Array.isArray(region.items) ? region.items : []).filter(entry => entry && typeof entry === 'object' && entry.type === 'regionImage' && typeof entry.imageId === 'string').map(entry => entry.imageId)));
       const visibleRegionImages = (Array.isArray(data.regionImages) ? data.regionImages : []).filter(image => admin || visibleRegionImageIds.has(image.id));
       const visibleTheme = { ...(data.theme || {}), overrides: Object.fromEntries(Object.entries((data.theme || {}).overrides || {}).filter(([category]) => admin || !privateCategories.includes(category))) };
-      const response = { ...data, regionImages: visibleRegionImages.map(({ id, title, category, url, previewUrl, createdAt }) => ({ id, title, category, url, previewUrl, createdAt })), categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: await Promise.all(visibleWorkRows.map(async w => { const originalUrl = publicImageUrl(w.image_key); const externalImage = /^https:\/\//i.test(String(w.image_key || '')); return { ...w, ...(visuals[w.id] || {}), url: originalUrl, previewUrl: imageAssets[w.id]?.fileId ? getProntoGalleryPreviewUrl(originalUrl) : (imageAssets[w.id]?.previewUrl || (externalImage ? `/api/image-preview/${encodeURIComponent(w.id)}?v=${imageVersion(String(w.image_key))}` : originalUrl)) }; })) };
+      const response = { ...data, regionImages: visibleRegionImages.map(({ id, title, category, usage, url, previewUrl, createdAt }) => ({ id, title, category, usage: usage || 'region', url, previewUrl, createdAt })), categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: await Promise.all(visibleWorkRows.map(async w => { const originalUrl = publicImageUrl(w.image_key); const externalImage = /^https:\/\//i.test(String(w.image_key || '')); return { ...w, ...(visuals[w.id] || {}), url: originalUrl, previewUrl: imageAssets[w.id]?.fileId ? getProntoGalleryPreviewUrl(originalUrl) : (imageAssets[w.id]?.previewUrl || (externalImage ? `/api/image-preview/${encodeURIComponent(w.id)}?v=${imageVersion(String(w.image_key))}` : originalUrl)) }; })) };
       if (!admin) delete response.privateCategories;
       return json(response);
     }
@@ -435,7 +435,7 @@ export async function onRequest(context) {
         const cache = caches.default;
         const cached = await cache.match(request);
         if (cached) return cached;
-        const optimized = await fetch(source, { cf: { image: { width: 640, quality: 78, fit: 'scale-down', format: 'webp' } } });
+        const optimized = await fetch(source, { cf: { image: { width: 1800, quality: 94, fit: 'scale-down', format: 'webp' } } });
         if (!optimized.ok) return Response.redirect(source, 302);
         const headers = new Headers(optimized.headers);
         headers.set('cache-control', 'public, max-age=31536000, s-maxage=31536000, immutable');
@@ -593,25 +593,31 @@ export async function onRequest(context) {
 
     if (path === 'region-images' && request.method === 'POST') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
-      const form = await request.formData(), file = form.get('imageFile'), category = String(form.get('category') || '').trim().slice(0, 60);
+      const form = await request.formData(), file = form.get('imageFile'), category = String(form.get('category') || '').trim().slice(0, 60), usage = String(form.get('usage') || 'region').trim();
+      if (!['region', 'textCard'].includes(usage)) return json({ error: '圖片用途無效。' }, 400);
       const cfg = await settings(env);
       if (!category || !(cfg.categories || []).includes(category)) return json({ error: '請先選擇圖片標籤。' }, 400);
       let uploaded;
       try { uploaded = await uploadImageFileToGetPronto(file, env); }
       catch (error) { return json({ error: error.message || '區域圖片上傳失敗。' }, 502); }
-      const item = { id: crypto.randomUUID(), title: String(file.name || '區域圖片').slice(0, 120), category, url: uploaded.url, previewUrl: getProntoGalleryPreviewUrl(uploaded.url), fileId: uploaded.fileId || null, createdAt: Date.now() };
+      const item = { id: crypto.randomUUID(), title: String(file.name || '區域圖片').slice(0, 120), category, usage, url: uploaded.url, previewUrl: getProntoGalleryPreviewUrl(uploaded.url), fileId: uploaded.fileId || null, createdAt: Date.now() };
       cfg.regionImages = Array.isArray(cfg.regionImages) ? cfg.regionImages : [];
       cfg.regionImages.unshift(item);
       await saveSettings(env, cfg);
-      return json({ ok: true, image: { id: item.id, title: item.title, category: item.category, url: item.url, previewUrl: item.previewUrl } });
+      return json({ ok: true, image: { id: item.id, title: item.title, category: item.category, usage: item.usage, url: item.url, previewUrl: item.previewUrl } });
     }
     if (path === 'region-images' && request.method === 'DELETE') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const id = url.searchParams.get('id'); if (!id) return json({ error: '缺少區域圖片編號。' }, 400);
       const cfg = await settings(env), images = Array.isArray(cfg.regionImages) ? cfg.regionImages : [], target = images.find(item => item.id === id);
-      if (target?.fileId) { try { await deleteGetProntoFile(target.fileId, env); } catch (error) { return json({ error: error.message || '區域圖片刪除失敗。' }, 502); } }
+      if (!target) return json({ error: '找不到這張圖片。' }, 404);
+      const requestedUsage = String(url.searchParams.get('usage') || 'region');
+      if (requestedUsage !== (target.usage || 'region')) return json({ error: '圖片用途不符，已取消刪除以保護其他圖片。' }, 409);
+      if (target?.fileId) { try { await deleteGetProntoFile(target.fileId, env); } catch (error) { return json({ error: error.message || '圖片刪除失敗。' }, 502); } }
       cfg.regionImages = images.filter(item => item.id !== id);
-      cfg.collages = (Array.isArray(cfg.collages) ? cfg.collages : []).map(region => ({ ...region, items: (Array.isArray(region.items) ? region.items : []).map(entry => entry && typeof entry === 'object' && entry.type === 'regionImage' && entry.imageId === id ? null : entry) }));
+      if ((target.usage || 'region') === 'region') {
+       cfg.collages = (Array.isArray(cfg.collages) ? cfg.collages : []).map(region => ({ ...region, items: (Array.isArray(region.items) ? region.items : []).map(entry => entry && typeof entry === 'object' && entry.type === 'regionImage' && entry.imageId === id ? null : entry) }));
+      }
       await saveSettings(env, cfg);
       return json({ ok: true });
     }
