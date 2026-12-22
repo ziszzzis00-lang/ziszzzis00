@@ -1594,11 +1594,18 @@ function updatePreviewFrameSize(){
 function loadPreviewImage(url,filter){
  const img=$('largeImage'),preview=$('imageModal').querySelector('.preview'),wrap=img.parentElement,loader=$('previewImageLoader'),token=++previewLoadToken;
  let finished=false;
+ // Lightbox is independent from thumbnail/collage crop positioning: always reset to the complete source image.
+ img.style.width='auto';
+ img.style.height='auto';
+ img.style.objectFit='contain';
+ img.style.objectPosition='50% 50%';
+ img.style.transformOrigin='center center';
+ img.style.transform='none';
+ img.style.filter=filter||'none';
  wrap.classList.add('is-loading');
  img.hidden=true;
  loader.hidden=false;
  loader.innerHTML='<span class="preview-loading-spinner" aria-hidden="true"></span><span class="preview-loading-message">高清大圖載入中，請稍候……</span>';
- img.style.filter=filter||'none';
  const finish=()=>{
   if(finished||token!==previewLoadToken)return;
   finished=true;
