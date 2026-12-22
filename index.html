@@ -1567,7 +1567,7 @@ sunshineLemonade:{name:'太陽のレモネード｜Sunshine Lemonade',desc:'檸�
 
 };
 const LIKED_KEY='zis-liked-works-v1',VOTER_KEY='zis-anonymous-voter-v1';function getVoterId(){let id='';try{id=localStorage.getItem(VOTER_KEY)||'';if(!/^[0-9a-f-]{36}$/i.test(id)){id=crypto.randomUUID();localStorage.setItem(VOTER_KEY,id)}}catch{id=crypto.randomUUID()}return id}function getLikedIds(){try{return JSON.parse(localStorage.getItem(LIKED_KEY)||'[]')}catch{return []}}function hasLiked(id){return getLikedIds().includes(id)}function markLiked(id){try{const ids=getLikedIds();if(!ids.includes(id)){ids.push(id);localStorage.setItem(LIKED_KEY,JSON.stringify(ids))}}catch{}}function unmarkLiked(id){try{localStorage.setItem(LIKED_KEY,JSON.stringify(getLikedIds().filter(x=>x!==id)))}catch{}}
-let previewZoom=0,previewPan={x:0,y:0},previewDrag=null;
+let previewZoom=0,previewPan={x:0,y:0},previewDrag=null,previewLoadToken=0;
 function previewScale(){
  const img=$('largeImage');
  if(!img?.naturalWidth||!img?.naturalHeight)return 1;
@@ -1587,7 +1587,30 @@ function clampPreviewPan(){
 function updatePreviewFrameSize(){
  const img=$('largeImage'),preview=$('imageModal').querySelector('.preview');
  if(!img||!preview)return;
- preview.classList.toggle('is-wide-landscape',img.naturalWidth>0&&img.naturalWidth/img.naturalHeight>=1.6);
+ const ratio=img.naturalWidth>0&&img.naturalHeight>0?img.naturalWidth/img.naturalHeight:0;
+ preview.classList.toggle('is-wide-landscape',ratio>=1.6);
+ preview.classList.toggle('is-medium-landscape',ratio>=1.2&&ratio<1.6);
+}
+function loadPreviewImage(url,filter){
+ const img=$('largeImage'),preview=$('imageModal').querySelector('.preview'),token=++previewLoadToken;
+ let finished=false;
+ const finish=()=>{
+  if(finished||token!==previewLoadToken)return;
+  finished=true;
+  updatePreviewFrameSize();
+  renderPreviewTransform();
+  show('imageModal');
+ };
+ img.onload=finish;
+ img.onerror=()=>{
+  if(finished||token!==previewLoadToken)return;
+  finished=true;
+  preview.classList.remove('is-wide-landscape');
+  show('imageModal');
+ };
+ img.style.filter=filter||'none';
+ img.src=url;
+ if(img.complete&&img.naturalWidth)finish();
 }
 function renderPreviewTransform(){
  const img=$('largeImage');
@@ -1635,7 +1658,7 @@ let previewWork=null;
 function syncHeartButton(button,w){const liked=hasLiked(w.id);button.classList.toggle('liked',liked);button.querySelector('.heart-icon').textContent=liked?'♥':'♡';button.querySelector('.heart-count').textContent=Number(w.likes||0)}
 function createHeartButton(w,large=false){const button=document.createElement('button');button.className='work-heart'+(large?' large-heart':'');button.type='button';button.dataset.workId=w.id;button.setAttribute('aria-label','喜歡這件作品');button.innerHTML='<span class="heart-icon">♡</span><span class="heart-count">0</span>';syncHeartButton(button,w);button.onpointerdown=e=>e.stopPropagation();button.onclick=e=>{e.preventDefault();e.stopPropagation();likeWork(w,button)};return button}
 function appendInlineAnnotations(parent,description,credits){const notes=[['／',description],['※',credits]].filter(([,value])=>String(value||'').trim());if(!notes.length)return;const wrap=document.createElement('span');wrap.className='inline-annotations';notes.forEach(([label,value])=>{const note=document.createElement('span');note.className='inline-annotation';const caption=document.createElement('span');caption.className='inline-annotation-label';caption.textContent=label;note.append(caption,document.createTextNode(String(value).trim()));wrap.append(note)});parent.append(wrap)}
-function openWorkPreview(w){previewCollage=null;previewWork=w;$('largeHeartBtn').style.display='';const large=$('largeImage');previewZoom=0;previewPan={x:0,y:0};$('previewZoomSlider').value='0';large.onload=()=>{updatePreviewFrameSize();renderPreviewTransform()};large.src=w.url;large.style.filter=imageFilterCss(w.cropFilter,w.cropColor);const caption=$('largeCaption');caption.replaceChildren();if(w.title){const title=document.createElement('span');title.textContent=w.title;caption.append(title)}const category=w.category||'Unsorted',categoryTheme=theme.overrides&&theme.overrides[category]?theme.overrides[category]:null;const badge=document.createElement('span');badge.className='preview-category-badge';badge.textContent=category;badge.style.setProperty('--preview-category-bg',(categoryTheme&&categoryTheme.bg)||theme.tag||'#e8f2eb');badge.style.setProperty('--preview-category-text',(categoryTheme&&categoryTheme.text)||theme.tagText||'#668675');caption.append(badge);appendInlineAnnotations(caption,w.description,w.credits);syncHeartButton($('largeHeartBtn'),w);show('imageModal');if(large.complete&&large.naturalWidth)renderPreviewTransform();api('/api/views',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:w.id})}).catch(()=>{})}
+function openWorkPreview(w){previewCollage=null;previewWork=w;$('largeHeartBtn').style.display='';previewZoom=0;previewPan={x:0,y:0};$('previewZoomSlider').value='0';const caption=$('largeCaption');caption.replaceChildren();if(w.title){const title=document.createElement('span');title.textContent=w.title;caption.append(title)}const category=w.category||'Unsorted',categoryTheme=theme.overrides&&theme.overrides[category]?theme.overrides[category]:null;const badge=document.createElement('span');badge.className='preview-category-badge';badge.textContent=category;badge.style.setProperty('--preview-category-bg',(categoryTheme&&categoryTheme.bg)||theme.tag||'#e8f2eb');badge.style.setProperty('--preview-category-text',(categoryTheme&&categoryTheme.text)||theme.tagText||'#668675');caption.append(badge);appendInlineAnnotations(caption,w.description,w.credits);syncHeartButton($('largeHeartBtn'),w);loadPreviewImage(w.url,imageFilterCss(w.cropFilter,w.cropColor));api('/api/views',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:w.id})}).catch(()=>{})}
 let previewCollage=null;
 function collageLikeKey(region,item,slotIndex){return 'collage:'+region.id+':slot:'+slotIndex}
 function syncCollageHeart(button,region,item,slotIndex){if(!button)return;const liked=hasLiked(collageLikeKey(region,item,slotIndex));button.classList.toggle('liked',liked);button.querySelector('.heart-icon').textContent=liked?'♥':'♡';button.querySelector('.heart-count').textContent=Number(item.likes||0)}
@@ -1646,10 +1669,10 @@ function syncCollageHeartEverywhere(region,item,slotIndex,button){
  if(previewCollage&&collageLikeKey(previewCollage.region,previewCollage.item,previewCollage.slotIndex)===key)syncCollageHeart($('largeHeartBtn'),region,item,slotIndex);
 }
 function openCollagePreview(region,item,slotIndex){
- previewWork=null;previewCollage={region,item,slotIndex};const large=$('largeImage'),heart=$('largeHeartBtn');previewZoom=0;previewPan={x:0,y:0};$('previewZoomSlider').value='0';
- heart.style.display='';large.onload=()=>{updatePreviewFrameSize();renderPreviewTransform()};large.src=item.url;large.style.filter=imageFilterCss(item.filter,item.color);
- $('largeCaption').replaceChildren();syncCollageHeart(heart,region,item,slotIndex);
- show('imageModal');if(large.complete&&large.naturalWidth)renderPreviewTransform();
+ previewWork=null;previewCollage={region,item,slotIndex};const heart=$('largeHeartBtn');previewZoom=0;previewPan={x:0,y:0};$('previewZoomSlider').value='0';
+ heart.style.display='';
+ $('largeCaption').replaceChildren();syncCollageHeart(heart,region,item,slotIndex);loadPreviewImage(item.url,imageFilterCss(item.filter,item.color));
+ 
 }
 const collageLikePending=new Set();
 async function likeCollageImage(region,item,slotIndex,button){
@@ -4113,10 +4136,16 @@ document.addEventListener('click',e=>{
   #imageModal .preview-image-wrap img,
   #imageModal .preview.is-wide-landscape .preview-image-wrap img{max-width:92vw;max-height:78vh}
 }
-</style>
 
-<style id="landscape-preview-frame-real-size-v8">
-/* Give wide landscape originals a little more room on desktop; keep mobile unchanged. */
+
+/* Slightly rectangular landscape images: a touch smaller than square-ish previews, without shrinking too far. */
+@media(min-width:701px){
+  #imageModal .preview.is-medium-landscape{max-width:min(90vw,1120px)}
+  #imageModal .preview.is-medium-landscape .preview-image-wrap{max-height:82vh}
+  #imageModal .preview.is-medium-landscape .preview-image-wrap img{max-width:min(90vw,1080px);max-height:82vh}
+}
+
+/* Wide landscape sizing: determine the class before the modal becomes visible. */
 @media(min-width:701px){
   #imageModal .preview.is-wide-landscape{max-width:min(99vw,1520px)}
   #imageModal .preview.is-wide-landscape .preview-image-wrap{max-height:calc(88vh + 30px)}
@@ -4126,3 +4155,5 @@ document.addEventListener('click',e=>{
   }
 }
 </style>
+
+
