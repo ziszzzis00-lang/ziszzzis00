@@ -593,13 +593,14 @@ export async function onRequest(context) {
 
     if (path === 'region-images' && request.method === 'POST') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
-      const form = await request.formData(), file = form.get('imageFile'), category = String(form.get('category') || '').trim().slice(0, 60);
+      const form = await request.formData(), file = form.get('imageFile'), category = String(form.get('category') || '').trim().slice(0, 60), usage = String(form.get('usage') || 'region').trim();
+      if (!['region', 'textCard'].includes(usage)) return json({ error: '圖片用途無效。' }, 400);
       const cfg = await settings(env);
       if (!category || !(cfg.categories || []).includes(category)) return json({ error: '請先選擇圖片標籤。' }, 400);
       let uploaded;
       try { uploaded = await uploadImageFileToGetPronto(file, env); }
       catch (error) { return json({ error: error.message || '區域圖片上傳失敗。' }, 502); }
-      const item = { id: crypto.randomUUID(), title: String(file.name || '區域圖片').slice(0, 120), category, url: uploaded.url, previewUrl: getProntoGalleryPreviewUrl(uploaded.url), fileId: uploaded.fileId || null, createdAt: Date.now() };
+      const item = { id: crypto.randomUUID(), title: String(file.name || '區域圖片').slice(0, 120), category, usage, url: uploaded.url, previewUrl: getProntoGalleryPreviewUrl(uploaded.url), fileId: uploaded.fileId || null, createdAt: Date.now() };
       cfg.regionImages = Array.isArray(cfg.regionImages) ? cfg.regionImages : [];
       cfg.regionImages.unshift(item);
       await saveSettings(env, cfg);
@@ -609,9 +610,14 @@ export async function onRequest(context) {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const id = url.searchParams.get('id'); if (!id) return json({ error: '缺少區域圖片編號。' }, 400);
       const cfg = await settings(env), images = Array.isArray(cfg.regionImages) ? cfg.regionImages : [], target = images.find(item => item.id === id);
-      if (target?.fileId) { try { await deleteGetProntoFile(target.fileId, env); } catch (error) { return json({ error: error.message || '區域圖片刪除失敗。' }, 502); } }
+      if (!target) return json({ error: '找不到這張圖片。' }, 404);
+      const requestedUsage = String(url.searchParams.get('usage') || 'region');
+      if (requestedUsage !== (target.usage || 'region')) return json({ error: '圖片用途不符，已取消刪除以保護其他圖片。' }, 409);
+      if (target?.fileId) { try { await deleteGetProntoFile(target.fileId, env); } catch (error) { return json({ error: error.message || '圖片刪除失敗。' }, 502); } }
       cfg.regionImages = images.filter(item => item.id !== id);
-      cfg.collages = (Array.isArray(cfg.collages) ? cfg.collages : []).map(region => ({ ...region, items: (Array.isArray(region.items) ? region.items : []).map(entry => entry && typeof entry === 'object' && entry.type === 'regionImage' && entry.imageId === id ? null : entry) }));
+      if ((target.usage || 'region') === 'region') {
+       cfg.collages = (Array.isArray(cfg.collages) ? cfg.collages : []).map(region => ({ ...region, items: (Array.isArray(region.items) ? region.items : []).map(entry => entry && typeof entry === 'object' && entry.type === 'regionImage' && entry.imageId === id ? null : entry) }));
+      }
       await saveSettings(env, cfg);
       return json({ ok: true });
     }
