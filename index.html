@@ -1587,7 +1587,9 @@ function clampPreviewPan(){
 function updatePreviewFrameSize(){
  const img=$('largeImage'),preview=$('imageModal').querySelector('.preview');
  if(!img||!preview)return;
- preview.classList.toggle('is-wide-landscape',img.naturalWidth>0&&img.naturalWidth/img.naturalHeight>=1.6);
+ const ratio=img.naturalWidth>0&&img.naturalHeight>0?img.naturalWidth/img.naturalHeight:0;
+ preview.classList.toggle('is-wide-landscape',ratio>=1.6);
+ preview.classList.toggle('is-medium-landscape',ratio>=1.2&&ratio<1.6);
 }
 function loadPreviewImage(url,filter){
  const img=$('largeImage'),preview=$('imageModal').querySelector('.preview'),token=++previewLoadToken;
@@ -4135,6 +4137,13 @@ document.addEventListener('click',e=>{
   #imageModal .preview.is-wide-landscape .preview-image-wrap img{max-width:92vw;max-height:78vh}
 }
 
+
+/* Slightly rectangular landscape images: a touch smaller than square-ish previews, without shrinking too far. */
+@media(min-width:701px){
+  #imageModal .preview.is-medium-landscape{max-width:min(90vw,1120px)}
+  #imageModal .preview.is-medium-landscape .preview-image-wrap{max-height:82vh}
+  #imageModal .preview.is-medium-landscape .preview-image-wrap img{max-width:min(90vw,1080px);max-height:82vh}
+}
 
 /* Wide landscape sizing: determine the class before the modal becomes visible. */
 @media(min-width:701px){
