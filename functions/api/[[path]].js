@@ -110,7 +110,36 @@ function imageVersion(value) {
   for (let i = 0; i < value.length; i++) hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
   return (hash >>> 0).toString(36);
 }
-async function settings(env) { let row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first(); if (!row) { const initial = { categories: ['All', 'Illustration', 'Photography', 'Daily'], profile: { name: 'My Creative World', bio: 'A little place for everything I create.\n收藏靈感，也收藏每一個創作瞬間。', avatar: '' }, theme: { bg: '#fffaf7', tag: '#e8f2eb', tagText: '#668675', active: '#e9a9bd', activeText: '#ffffff', accent: '#e9a9bd', overrides: {} } }; await env.DB.prepare('INSERT OR IGNORE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(initial)).run(); row = { value: JSON.stringify(initial) }; } return JSON.parse(row.value); }
+const SETTINGS_BASE = Symbol('settingsBase');
+async function settings(env) {
+  let row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first();
+  if (!row) {
+    const initial = { categories: ['All', 'Illustration', 'Photography', 'Daily'], profile: { name: 'My Creative World', bio: 'A little place for everything I create.\n收藏靈感，也收藏每一個創作瞬間。', avatar: '' }, theme: { bg: '#fffaf7', tag: '#e8f2eb', tagText: '#668675', active: '#e9a9bd', activeText: '#ffffff', accent: '#e9a9bd', overrides: {} } };
+    await env.DB.prepare('INSERT OR IGNORE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(initial)).run();
+    row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first();
+  }
+  const value = JSON.parse(row.value);
+  Object.defineProperty(value, SETTINGS_BASE, { value: row.value, enumerable: false });
+  return value;
+}
+async function saveSettings(env, next, baseObject = next) {
+  const baseValue = baseObject && baseObject[SETTINGS_BASE];
+  const base = baseValue ? JSON.parse(baseValue) : {};
+  const changed = new Set([...Object.keys(base), ...Object.keys(next)].filter(key => JSON.stringify(base[key]) !== JSON.stringify(next[key])));
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first();
+    if (!row) throw new Error('網站設定尚未初始化，請重新整理後再試。');
+    const current = JSON.parse(row.value);
+    const merged = { ...current };
+    for (const key of changed) {
+      if (Object.prototype.hasOwnProperty.call(next, key)) merged[key] = next[key];
+      else delete merged[key];
+    }
+    const result = await env.DB.prepare('UPDATE settings SET value = ? WHERE id = 1 AND value = ?').bind(JSON.stringify(merged), row.value).run();
+    if (Number(result.meta?.changes || 0) > 0) return merged;
+  }
+  throw new Error('網站資料正在同步，請稍後再儲存一次。');
+}
 const cleanImageColor = value => { let v={}; try { v=typeof value==='string'?JSON.parse(value):(value||{}); } catch {} const clamp=(n,min,max,d)=>Math.max(min,Math.min(max,Number.isFinite(Number(n))?Number(n):d)); return {brightness:clamp(v.brightness,50,150,100),exposure:clamp(v.exposure,-2,2,0),contrast:clamp(v.contrast,50,160,100),saturation:clamp(v.saturation,0,180,100),temperature:clamp(v.temperature,-50,50,0),hue:clamp(v.hue,-180,180,0)}; };
 
 
@@ -385,8 +414,10 @@ export async function onRequest(context) {
       const visibleCategories = admin ? (data.categories || []) : (data.categories || []).filter(category => !privateCategories.includes(category));
       const visibleIds = new Set(visibleWorkRows.map(w => w.id));
       const visibleCollageIds = new Set(visibleCollages.map(item => item.id));
+      const visibleRegionImageIds = new Set(visibleCollages.flatMap(region => (Array.isArray(region.items) ? region.items : []).filter(entry => entry && typeof entry === 'object' && entry.type === 'regionImage' && typeof entry.imageId === 'string').map(entry => entry.imageId)));
+      const visibleRegionImages = (Array.isArray(data.regionImages) ? data.regionImages : []).filter(image => admin || visibleRegionImageIds.has(image.id));
       const visibleTheme = { ...(data.theme || {}), overrides: Object.fromEntries(Object.entries((data.theme || {}).overrides || {}).filter(([category]) => admin || !privateCategories.includes(category))) };
-      const response = { ...data, regionImages: admin ? (Array.isArray(data.regionImages) ? data.regionImages.map(({ id, title, category, url, previewUrl, createdAt }) => ({ id, title, category, url, previewUrl, createdAt })) : []) : [], categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: await Promise.all(visibleWorkRows.map(async w => { const originalUrl = publicImageUrl(w.image_key); const externalImage = /^https:\/\//i.test(String(w.image_key || '')); return { ...w, ...(visuals[w.id] || {}), url: originalUrl, previewUrl: imageAssets[w.id]?.fileId ? getProntoGalleryPreviewUrl(originalUrl) : (imageAssets[w.id]?.previewUrl || (externalImage ? `/api/image-preview/${encodeURIComponent(w.id)}?v=${imageVersion(String(w.image_key))}` : originalUrl)) }; })) };
+      const response = { ...data, regionImages: visibleRegionImages.map(({ id, title, category, url, previewUrl, createdAt }) => ({ id, title, category, url, previewUrl, createdAt })), categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: await Promise.all(visibleWorkRows.map(async w => { const originalUrl = publicImageUrl(w.image_key); const externalImage = /^https:\/\//i.test(String(w.image_key || '')); return { ...w, ...(visuals[w.id] || {}), url: originalUrl, previewUrl: imageAssets[w.id]?.fileId ? getProntoGalleryPreviewUrl(originalUrl) : (imageAssets[w.id]?.previewUrl || (externalImage ? `/api/image-preview/${encodeURIComponent(w.id)}?v=${imageVersion(String(w.image_key))}` : originalUrl)) }; })) };
       if (!admin) delete response.privateCategories;
       return json(response);
     }
@@ -493,7 +524,22 @@ export async function onRequest(context) {
         if(!regionId||!normalizedUrl||!Number.isInteger(slotIndex)||slotIndex<0||slotIndex>100||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId))return json({error:'無效的拼貼愛心資料'},400);
         const config=await settings(env),regions=Array.isArray(config.collages)?config.collages:[];
         const region=regions.find(item=>item.id===regionId),entry=region&&Array.isArray(region.items)?region.items[slotIndex]:null;
-        if(!entry||typeof entry!=='object'||imageUrl(entry.url)!==normalizedUrl)return json({error:'找不到這個拼貼格子'},404);
+        let validImageEntry=false;
+        if(typeof entry==='string'){
+          const work=await env.DB.prepare('SELECT id FROM works WHERE id=?').bind(entry).first();
+          validImageEntry=!!work;
+        }else if(entry&&typeof entry==='object'){
+          if(entry.type==='regionImage'){
+            validImageEntry=(Array.isArray(config.regionImages)?config.regionImages:[]).some(image=>image.id===entry.imageId&&!!imageUrl(image.url));
+          }else if(entry.type==='work'){
+            const work=await env.DB.prepare('SELECT id FROM works WHERE id=?').bind(String(entry.workId||'')).first();
+            validImageEntry=!!work;
+          }else validImageEntry=!!imageUrl(entry.url);
+        }
+        // The browser may submit a lightweight preview URL while the saved slot
+        // stores only a reference ID (or the original URL). Validate the slot's
+        // saved reference, not equality with its display/preview URL.
+        if(!validImageEntry)return json({error:'找不到這個拼貼格子'},404);
         await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
         await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run();
         const legacy=await env.DB.prepare('SELECT image_hash,voter_hash,created_at FROM collage_likes WHERE region_id=?').bind(regionId).all();
@@ -556,7 +602,7 @@ export async function onRequest(context) {
       const item = { id: crypto.randomUUID(), title: String(file.name || '區域圖片').slice(0, 120), category, url: uploaded.url, previewUrl: getProntoGalleryPreviewUrl(uploaded.url), fileId: uploaded.fileId || null, createdAt: Date.now() };
       cfg.regionImages = Array.isArray(cfg.regionImages) ? cfg.regionImages : [];
       cfg.regionImages.unshift(item);
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      await saveSettings(env, cfg);
       return json({ ok: true, image: { id: item.id, title: item.title, category: item.category, url: item.url, previewUrl: item.previewUrl } });
     }
     if (path === 'region-images' && request.method === 'DELETE') {
@@ -566,7 +612,7 @@ export async function onRequest(context) {
       if (target?.fileId) { try { await deleteGetProntoFile(target.fileId, env); } catch (error) { return json({ error: error.message || '區域圖片刪除失敗。' }, 502); } }
       cfg.regionImages = images.filter(item => item.id !== id);
       cfg.collages = (Array.isArray(cfg.collages) ? cfg.collages : []).map(region => ({ ...region, items: (Array.isArray(region.items) ? region.items : []).map(entry => entry && typeof entry === 'object' && entry.type === 'regionImage' && entry.imageId === id ? null : entry) }));
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      await saveSettings(env, cfg);
       return json({ ok: true });
     }
     if (path === 'collages' && request.method === 'POST') {
@@ -632,7 +678,7 @@ export async function onRequest(context) {
         const order = Array.isArray(categoryOrders[category]) ? categoryOrders[category] : [];
         cfg.categoryOrders[category] = [...new Set(order.filter(id => typeof id === 'string' && validIds.has(id)))].slice(0, 120);
       }
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      await saveSettings(env, cfg);
       return json({ ok: true, count: cleaned.length });
     }
     if (path === 'state' && request.method === 'PUT') {
@@ -641,8 +687,8 @@ export async function onRequest(context) {
       const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
       profile.avatarColor = cleanImageColor(profile.avatarColor);
       if (profile.avatar && !imageUrl(profile.avatar) && !String(profile.avatar).startsWith('/api/image/')) return json({ error: '頭像必須使用有效的 HTTPS 圖片網址。' }, 400);
-      const previous = await settings(env); const nextCategories = Array.isArray(body.categories) ? body.categories.slice(0, 80) : []; const privateCategories = Array.isArray(body.privateCategories) ? [...new Set(body.privateCategories.filter(category => typeof category === 'string' && category !== 'All' && nextCategories.includes(category)))].slice(0, 80) : (Array.isArray(previous.privateCategories) ? previous.privateCategories : []); const value = { categories: nextCategories, privateCategories, profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], categoryOrders: previous.categoryOrders && typeof previous.categoryOrders === 'object' ? previous.categoryOrders : {}, workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {}, homeWorkOrder: Array.isArray(previous.homeWorkOrder) ? previous.homeWorkOrder : [] };
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run();
+      const previous = await settings(env); const nextCategories = Array.isArray(body.categories) ? body.categories.slice(0, 80) : []; const privateCategories = Array.isArray(body.privateCategories) ? [...new Set(body.privateCategories.filter(category => typeof category === 'string' && category !== 'All' && nextCategories.includes(category)))].slice(0, 80) : (Array.isArray(previous.privateCategories) ? previous.privateCategories : []); const value = { categories: nextCategories, privateCategories, profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], categoryOrders: previous.categoryOrders && typeof previous.categoryOrders === 'object' ? previous.categoryOrders : {}, workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {}, homeWorkOrder: Array.isArray(previous.homeWorkOrder) ? previous.homeWorkOrder : [], regionImages: Array.isArray(previous.regionImages) ? previous.regionImages : [] };
+      await saveSettings(env, value, previous);
       if (Array.isArray(body.works)) { for (const w of body.works.slice(0, 500)) if (w && typeof w.id === 'string' && typeof w.category === 'string') await env.DB.prepare('UPDATE works SET category = ? WHERE id = ?').bind(w.category.slice(0, 60), w.id).run(); }
       return json({ ok: true });
     }
@@ -654,7 +700,7 @@ export async function onRequest(context) {
       const existing = new Set((rows.results || []).map(row => row.id));
       const cfg = await settings(env);
       cfg.homeWorkOrder = [...new Set(body.order.filter(id => existing.has(id)))];
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      await saveSettings(env, cfg);
       return json({ ok: true, count: cfg.homeWorkOrder.length });
     }
     if (path === 'works/reorder' && request.method === 'POST') {
@@ -665,7 +711,7 @@ export async function onRequest(context) {
       const existing = (rows.results || []).map(row => row.id); const valid = [...new Set(body.order.filter(id => existing.includes(id)))];
       for (const id of existing) if (!valid.includes(id)) valid.push(id);
       const cfg = await settings(env); cfg.workOrder = valid;
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      await saveSettings(env, cfg);
       return json({ ok: true });
     }
     if (path === 'works' && request.method === 'POST') {
@@ -683,7 +729,7 @@ export async function onRequest(context) {
       const cropColor = cleanImageColor(form.get('cropColor'));
       const visual = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter, cropColor, description: String(form.get('description') || '').trim().slice(0,1500), credits: String(form.get('credits') || '').trim().slice(0,300) };
       await env.DB.prepare('INSERT INTO works (id, title, category, ratio, image_key, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, String(form.get('title') || '').slice(0, 120), category, ['1 / 1', '4 / 5', '5 / 4', '3 / 4', '4 / 3', '2 / 3', '3 / 2', '16 / 9', '9 / 16'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1', img, Date.now()).run();
-      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = visual; cfg.workImageAssets = cfg.workImageAssets && typeof cfg.workImageAssets === 'object' ? cfg.workImageAssets : {}; cfg.workImageAssets[id] = { fileId: uploadedImage.fileId, previewUrl: uploadedImage.previewUrl }; if (!cfg.categories.includes(category)) cfg.categories.push(category); const currentRows = await env.DB.prepare('SELECT id FROM works ORDER BY created_at DESC').all(); const currentIds = (currentRows.results || []).map(row => row.id); const previousOrder = Array.isArray(cfg.workOrder) ? cfg.workOrder : []; cfg.workOrder = [id, ...previousOrder.filter(workId => workId !== id && currentIds.includes(workId)), ...currentIds.filter(workId => workId !== id && !previousOrder.includes(workId))]; await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = visual; cfg.workImageAssets = cfg.workImageAssets && typeof cfg.workImageAssets === 'object' ? cfg.workImageAssets : {}; cfg.workImageAssets[id] = { fileId: uploadedImage.fileId, previewUrl: uploadedImage.previewUrl }; if (!cfg.categories.includes(category)) cfg.categories.push(category); const currentRows = await env.DB.prepare('SELECT id FROM works ORDER BY created_at DESC').all(); const currentIds = (currentRows.results || []).map(row => row.id); const previousOrder = Array.isArray(cfg.workOrder) ? cfg.workOrder : []; cfg.workOrder = [id, ...previousOrder.filter(workId => workId !== id && currentIds.includes(workId)), ...currentIds.filter(workId => workId !== id && !previousOrder.includes(workId))]; await saveSettings(env, cfg);
       return json({ ok: true, id });
     }
     if (path === 'works' && request.method === 'PUT') {
@@ -710,7 +756,7 @@ export async function onRequest(context) {
       const clampVisual = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
       const filter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
       const cropColor = cleanImageColor(form.get('cropColor'));
-      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter: filter, cropColor, description: String(form.get('description') || '').trim().slice(0,1500), credits: String(form.get('credits') || '').trim().slice(0,300) }; if (uploadedImage) { cfg.workImageAssets = cfg.workImageAssets && typeof cfg.workImageAssets === 'object' ? cfg.workImageAssets : {}; const previousAsset = cfg.workImageAssets[id]; cfg.workImageAssets[id] = { fileId: uploadedImage.fileId, previewUrl: uploadedImage.previewUrl }; if (previousAsset?.fileId) await deleteGetProntoFile(previousAsset.fileId, env); } if (!cfg.categories.includes(category)) cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter: filter, cropColor, description: String(form.get('description') || '').trim().slice(0,1500), credits: String(form.get('credits') || '').trim().slice(0,300) }; if (uploadedImage) { cfg.workImageAssets = cfg.workImageAssets && typeof cfg.workImageAssets === 'object' ? cfg.workImageAssets : {}; const previousAsset = cfg.workImageAssets[id]; cfg.workImageAssets[id] = { fileId: uploadedImage.fileId, previewUrl: uploadedImage.previewUrl }; if (previousAsset?.fileId) await deleteGetProntoFile(previousAsset.fileId, env); } if (!cfg.categories.includes(category)) cfg.categories.push(category); await saveSettings(env, cfg);
       return json({ ok: true });
     }
     if (path === 'works' && request.method === 'DELETE') {
@@ -738,9 +784,7 @@ export async function onRequest(context) {
         if (cfg.workVisuals && typeof cfg.workVisuals === 'object') delete cfg.workVisuals[id];
         if (cfg.workImageAssets && typeof cfg.workImageAssets === 'object') delete cfg.workImageAssets[id];
 
-        await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)')
-          .bind(JSON.stringify(cfg))
-          .run();
+        await saveSettings(env, cfg);
       }
 
       return json({ ok: true });
