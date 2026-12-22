@@ -184,7 +184,7 @@ async function uploadImageToGetPronto(sourceUrl, env) {
   if (!confirmResponse.ok || !file || !(file.rawUrl || file.secureUrl)) {
     throw new Error(confirmData.error || confirmData.message || 'Get Pronto 未能確認圖片上傳。');
   }
-  return { url: file.rawUrl || file.secureUrl, previewUrl: file.secureThumbnailUrl || file.rawUrl || file.secureUrl, fileId: file.id || null };
+  return { url: file.rawUrl || file.secureUrl, previewUrl: getProntoGalleryPreviewUrl(file.rawUrl || file.secureUrl), fileId: file.id || null };
 }
 
 async function uploadImageFileToGetPronto(file, env) {
@@ -217,8 +217,8 @@ function getProntoGalleryPreviewUrl(originalUrl) {
   try {
     const url = new URL(originalUrl);
     if (!['api.getpronto.io', 'cdn.getpronto.io'].includes(url.hostname)) return originalUrl;
-    url.searchParams.set('w', '1600');
-    url.searchParams.set('q', '92');
+    url.searchParams.set('w', '2200');
+    url.searchParams.set('q', '94');
     url.searchParams.set('format', 'auto');
     return url.toString();
   } catch { return originalUrl; }
