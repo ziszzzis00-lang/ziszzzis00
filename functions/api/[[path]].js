@@ -214,14 +214,9 @@ async function uploadImageFileToGetPronto(file, env) {
 
 
 function getProntoGalleryPreviewUrl(originalUrl) {
-  try {
-    const url = new URL(originalUrl);
-    if (!['api.getpronto.io', 'cdn.getpronto.io'].includes(url.hostname)) return originalUrl;
-    url.searchParams.set('w', '3000');
-    url.searchParams.set('q', '100');
-    url.searchParams.set('format', 'auto');
-    return url.toString();
-  } catch { return originalUrl; }
+  // Preview images should use the uploaded source file directly.
+  // Avoid width/quality transformations so the browser receives original pixels.
+  return originalUrl;
 }
 
 async function deleteGetProntoFile(fileId, env) {
@@ -435,15 +430,8 @@ export async function onRequest(context) {
         const cache = caches.default;
         const cached = await cache.match(request);
         if (cached) return cached;
-        const optimized = await fetch(source, { cf: { image: { width: 1800, quality: 94, fit: 'scale-down', format: 'webp' } } });
-        if (!optimized.ok) return Response.redirect(source, 302);
-        const headers = new Headers(optimized.headers);
-        headers.set('cache-control', 'public, max-age=31536000, s-maxage=31536000, immutable');
-        headers.set('x-content-type-options', 'nosniff');
-        headers.set('x-image-preview', 'preview');
-        const response = new Response(optimized.body, { status: 200, headers });
-        await cache.put(request, response.clone()).catch(() => {});
-        return response;
+        // Preserve the source image's native resolution and encoding.
+        return Response.redirect(source, 302);
       } catch {
         return Response.redirect(source, 302);
       }
