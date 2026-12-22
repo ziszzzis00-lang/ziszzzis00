@@ -1592,9 +1592,9 @@ function updatePreviewFrameSize(){
  preview.classList.toggle('is-medium-landscape',ratio>=1.2&&ratio<1.6);
 }
 function loadPreviewImage(url,filter){
- const img=$('largeImage'),preview=$('imageModal').querySelector('.preview'),loader=$('previewImageLoader'),token=++previewLoadToken;
+ const img=$('largeImage'),preview=$('imageModal').querySelector('.preview'),wrap=img.parentElement,loader=$('previewImageLoader'),token=++previewLoadToken;
  let finished=false;
- preview.classList.add('is-loading');
+ wrap.classList.add('is-loading');
  img.hidden=true;
  loader.hidden=false;
  loader.innerHTML='<span class="preview-loading-spinner" aria-hidden="true"></span><span class="preview-loading-message">高清大圖載入中，請稍候……</span>';
@@ -1603,7 +1603,7 @@ function loadPreviewImage(url,filter){
   if(finished||token!==previewLoadToken)return;
   finished=true;
   updatePreviewFrameSize();
-  preview.classList.remove('is-loading');
+  wrap.classList.remove('is-loading');
   loader.hidden=true;
   img.hidden=false;
   renderPreviewTransform();
@@ -1611,6 +1611,7 @@ function loadPreviewImage(url,filter){
  const fail=()=>{
   if(finished||token!==previewLoadToken)return;
   finished=true;
+  wrap.classList.remove('is-loading');
   preview.classList.remove('is-wide-landscape','is-medium-landscape');
   loader.hidden=false;
   loader.innerHTML='<span class="preview-loading-message">高清大圖暫時載入失敗，請稍後重試。</span><button type="button" class="preview-loading-retry">重新載入</button>';
