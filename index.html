@@ -4075,21 +4075,20 @@ document.addEventListener('click',e=>{
 @media(max-width:620px){.home-manage-grid .home-manage-card{grid-template-columns:58px minmax(0,1fr);column-gap:7px;padding:5px;}.home-manage-grid .home-manage-card img{width:58px;height:58px}.home-import-grid .home-manage-card{grid-template-columns:46px minmax(0,1fr)}.home-import-grid .home-manage-card img{width:46px;height:46px}}
 </style>
 
-<style id="landscape-preview-frame-real-size-v2">
-/* Enlarge the actual landscape preview frame, not only its height limit.
-   The wider image naturally gains about 30px in height at the same aspect ratio. */
+<style id="landscape-preview-frame-real-size-v3">
+/* Increase the desktop landscape preview one more step; keep mobile sizing unchanged. */
 #imageModal .preview{
   box-sizing:border-box;
-  width:min(1240px,96vw);
-  max-width:min(1240px,96vw);
+  width:min(1360px,98vw);
+  max-width:min(1360px,98vw);
 }
 #imageModal .preview-image-wrap{
   max-width:100%;
-  max-height:calc(82vh + 30px);
+  max-height:calc(82vh + 50px);
 }
 #imageModal .preview-image-wrap img{
-  max-width:min(96vw,1200px);
-  max-height:calc(82vh + 30px);
+  max-width:min(98vw,1320px);
+  max-height:calc(82vh + 50px);
 }
 @media(max-width:700px){
   #imageModal .preview{width:96vw;max-width:96vw}
