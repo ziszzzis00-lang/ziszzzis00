@@ -2514,7 +2514,7 @@ $('textWorkspaceImageFile').addEventListener('change',async()=>{
  if(file.size>10*1024*1024){alert('圖片不可超過 10 MB。');return}
  const form=new FormData();form.append('imageFile',file);form.append('category',category);
  uploadButton.disabled=true;uploadButton.textContent='正在上傳…';$('textWorkspaceImageHint').textContent='圖片上傳中，請稍候…';
- try{const result=await api('/api/region-images',{method:'POST',body:form});const image=result?.image;if(!image?.url)throw new Error('上傳成功但沒有取得圖片網址。');insertTextWorkspaceImageUrl(image.previewUrl||image.url)}
+ try{const result=await api('/api/region-images',{method:'POST',body:form});const image=result?.image;if(!image?.url)throw new Error('上傳成功但沒有取得圖片網址。');if(!regionImages.some(item=>item.id===image.id))regionImages.unshift(image);insertTextWorkspaceImageUrl(image.previewUrl||image.url)}
  catch(error){$('textWorkspaceImageHint').textContent=error.message||'上傳失敗，請稍後再試。';alert('圖片上傳失敗：'+error.message)}
  finally{uploadButton.disabled=false;uploadButton.textContent='＋ 上傳新圖片'}
 });
