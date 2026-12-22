@@ -4080,8 +4080,8 @@ document.addEventListener('click',e=>{
 @media(max-width:620px){.home-manage-grid .home-manage-card{grid-template-columns:58px minmax(0,1fr);column-gap:7px;padding:5px;}.home-manage-grid .home-manage-card img{width:58px;height:58px}.home-import-grid .home-manage-card{grid-template-columns:46px minmax(0,1fr)}.home-import-grid .home-manage-card img{width:46px;height:46px}}
 </style>
 
-<style id="landscape-preview-frame-real-size-v6">
-/* Slightly enlarge all image previews while preserving each image's own ratio. */
+<style id="landscape-preview-frame-real-size-v7">
+/* Enlarge non-wide image previews; keep 16:9-style wide previews at their current size. */
 #imageModal .preview{
   box-sizing:border-box;
   width:auto;
@@ -4091,14 +4091,14 @@ document.addEventListener('click',e=>{
   display:inline-block;
   width:auto;
   max-width:100%;
-  max-height:78vh;
+  max-height:86vh;
 }
 #imageModal .preview-image-wrap img{
   display:block;
   width:auto;
   height:auto;
-  max-width:min(88vw,1000px);
-  max-height:78vh;
+  max-width:min(94vw,1200px);
+  max-height:86vh;
   object-fit:contain;
 }
 #imageModal .preview.is-wide-landscape .preview-image-wrap{max-height:calc(84vh + 30px)}
