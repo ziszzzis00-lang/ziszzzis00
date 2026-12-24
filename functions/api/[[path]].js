@@ -105,8 +105,129 @@ function publicImageUrl(stored) {
   // Compatibility for older records that were stored in the previous private R2 bucket.
   return `/api/image/${encodeURIComponent(value)}`;
 }
-async function settings(env) { let row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first(); if (!row) { const initial = { categories: ['All', 'Illustration', 'Photography', 'Daily'], profile: { name: 'My Creative World', bio: 'A little place for everything I create.\n收藏靈感，也收藏每一個創作瞬間。', avatar: '' }, theme: { bg: '#fffaf7', tag: '#e8f2eb', tagText: '#668675', active: '#e9a9bd', activeText: '#ffffff', accent: '#e9a9bd', overrides: {} } }; await env.DB.prepare('INSERT OR IGNORE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(initial)).run(); row = { value: JSON.stringify(initial) }; } return JSON.parse(row.value); }
+function imageVersion(value) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(36);
+}
+const SETTINGS_BASE = Symbol('settingsBase');
+async function settings(env) {
+  let row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first();
+  if (!row) {
+    const initial = { categories: ['All', 'Illustration', 'Photography', 'Daily'], profile: { name: 'My Creative World', bio: 'A little place for everything I create.\n收藏靈感，也收藏每一個創作瞬間。', avatar: '' }, theme: { bg: '#fffaf7', tag: '#e8f2eb', tagText: '#668675', active: '#e9a9bd', activeText: '#ffffff', accent: '#e9a9bd', overrides: {} } };
+    await env.DB.prepare('INSERT OR IGNORE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(initial)).run();
+    row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first();
+  }
+  const value = JSON.parse(row.value);
+  Object.defineProperty(value, SETTINGS_BASE, { value: row.value, enumerable: false });
+  return value;
+}
+async function saveSettings(env, next, baseObject = next) {
+  const baseValue = baseObject && baseObject[SETTINGS_BASE];
+  const base = baseValue ? JSON.parse(baseValue) : {};
+  const changed = new Set([...Object.keys(base), ...Object.keys(next)].filter(key => JSON.stringify(base[key]) !== JSON.stringify(next[key])));
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const row = await env.DB.prepare('SELECT value FROM settings WHERE id = 1').first();
+    if (!row) throw new Error('網站設定尚未初始化，請重新整理後再試。');
+    const current = JSON.parse(row.value);
+    const merged = { ...current };
+    for (const key of changed) {
+      if (Object.prototype.hasOwnProperty.call(next, key)) merged[key] = next[key];
+      else delete merged[key];
+    }
+    const result = await env.DB.prepare('UPDATE settings SET value = ? WHERE id = 1 AND value = ?').bind(JSON.stringify(merged), row.value).run();
+    if (Number(result.meta?.changes || 0) > 0) return merged;
+  }
+  throw new Error('網站資料正在同步，請稍後再儲存一次。');
+}
 const cleanImageColor = value => { let v={}; try { v=typeof value==='string'?JSON.parse(value):(value||{}); } catch {} const clamp=(n,min,max,d)=>Math.max(min,Math.min(max,Number.isFinite(Number(n))?Number(n):d)); return {brightness:clamp(v.brightness,50,150,100),exposure:clamp(v.exposure,-2,2,0),contrast:clamp(v.contrast,50,160,100),saturation:clamp(v.saturation,0,180,100),temperature:clamp(v.temperature,-50,50,0),hue:clamp(v.hue,-180,180,0)}; };
+
+
+async function uploadImageToGetPronto(sourceUrl, env) {
+  const apiKey = String(env.GETPRONTO_API_KEY || '').trim();
+  if (!apiKey) throw new Error('測試環境尚未設定 Get Pronto API Key。');
+  const source = imageUrl(sourceUrl);
+  if (!source) throw new Error('圖片網址無效。');
+  const sourceUrlObject = new URL(source);
+  const host = sourceUrlObject.hostname.toLowerCase();
+  if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.pages.dev') || /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host === '::1') {
+    throw new Error('圖片來源網址不允許使用這個主機。');
+  }
+  const sourceResponse = await fetch(source, { redirect: 'manual', headers: { accept: 'image/*' } });
+  if (sourceResponse.status >= 300 && sourceResponse.status < 400) throw new Error('圖片來源重新導向，請使用直接圖片網址。');
+  if (!sourceResponse.ok) throw new Error('無法讀取原始圖片，請確認圖片網址可公開瀏覽。');
+  const mimeType = (sourceResponse.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!/^image\/(jpeg|png|webp|gif|avif|svg\+xml)$/.test(mimeType)) throw new Error('來源網址不是支援的圖片格式。');
+  const declaredSize = Number(sourceResponse.headers.get('content-length') || 0);
+  if (declaredSize > 10 * 1024 * 1024) throw new Error('Get Pronto 免費方案單張圖片上限為 10 MB，請先縮小圖片。');
+  const bytes = await sourceResponse.arrayBuffer();
+  if (!bytes.byteLength || bytes.byteLength > 10 * 1024 * 1024) throw new Error('圖片大小不可為空，且不能超過 10 MB。');
+  const pathName = sourceUrlObject.pathname.split('/').filter(Boolean).pop() || 'gallery-image';
+  const filename = decodeURIComponent(pathName).replace(/[^a-zA-Z0-9._-]/g, '_').slice(-120) || 'gallery-image';
+  const authHeaders = { authorization: 'ApiKey ' + apiKey, 'content-type': 'application/json' };
+  const presignResponse = await fetch('https://api.getpronto.io/v1/upload/presign', {
+    method: 'POST', headers: authHeaders,
+    body: JSON.stringify({ filename, mimetype: mimeType, size: bytes.byteLength })
+  });
+  const presignData = await presignResponse.json().catch(() => ({}));
+  if (!presignResponse.ok || !presignData.uploadUrl || !presignData.pendingUploadId) {
+    throw new Error(presignData.error || presignData.message || 'Get Pronto 無法建立上傳連結。');
+  }
+  const putResponse = await fetch(presignData.uploadUrl, { method: 'PUT', headers: { 'content-type': mimeType }, body: bytes });
+  if (!putResponse.ok) throw new Error('圖片傳送到 Get Pronto 失敗。');
+  const confirmResponse = await fetch('https://api.getpronto.io/v1/upload/confirm', {
+    method: 'POST', headers: authHeaders,
+    body: JSON.stringify({ pendingUploadId: presignData.pendingUploadId })
+  });
+  const confirmData = await confirmResponse.json().catch(() => ({}));
+  const file = confirmData.file;
+  if (!confirmResponse.ok || !file || !(file.rawUrl || file.secureUrl)) {
+    throw new Error(confirmData.error || confirmData.message || 'Get Pronto 未能確認圖片上傳。');
+  }
+  return { url: file.rawUrl || file.secureUrl, previewUrl: getProntoGalleryPreviewUrl(file.rawUrl || file.secureUrl), fileId: file.id || null };
+}
+
+async function uploadImageFileToGetPronto(file, env) {
+  const apiKey = String(env.GETPRONTO_API_KEY || '').trim();
+  if (!apiKey) throw new Error('測試環境尚未設定 Get Pronto API Key。');
+  if (!file || typeof file.arrayBuffer !== 'function' || !file.size) throw new Error('請選擇一張圖片。');
+  if (file.size > 10 * 1024 * 1024) throw new Error('Get Pronto 免費方案單張圖片上限為 10 MB，請先縮小圖片。');
+  const bytes = await file.arrayBuffer(), data = new Uint8Array(bytes);
+  const isJpeg=data[0]===0xff&&data[1]===0xd8&&data[2]===0xff;
+  const isPng=data[0]===0x89&&data[1]===0x50&&data[2]===0x4e&&data[3]===0x47;
+  const isGif=data[0]===0x47&&data[1]===0x49&&data[2]===0x46&&data[3]===0x38;
+  const isWebp=data[0]===0x52&&data[1]===0x49&&data[2]===0x46&&data[3]===0x46&&data.slice(8,12).every((v,i)=>v===[0x57,0x45,0x42,0x50][i]);
+  const mimeType=isJpeg?'image/jpeg':isPng?'image/png':isGif?'image/gif':isWebp?'image/webp':'';
+  if(!mimeType)throw new Error('目前支援 JPG、PNG、WEBP、GIF 圖片，SVG 或其他檔案格式不接受。');
+  const filename=String(file.name||'gallery-image').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120)||'gallery-image';
+  const authHeaders={authorization:'ApiKey '+apiKey,'content-type':'application/json'};
+  const presignResponse=await fetch('https://api.getpronto.io/v1/upload/presign',{method:'POST',headers:authHeaders,body:JSON.stringify({filename,mimetype:mimeType,size:bytes.byteLength})});
+  const presignData=await presignResponse.json().catch(()=>({}));
+  if(!presignResponse.ok||!presignData.uploadUrl||!presignData.pendingUploadId)throw new Error(presignData.error||presignData.message||'Get Pronto 無法建立上傳連結。');
+  const putResponse=await fetch(presignData.uploadUrl,{method:'PUT',headers:{'content-type':mimeType},body:bytes});
+  if(!putResponse.ok)throw new Error('圖片傳送到 Get Pronto 失敗。');
+  const confirmResponse=await fetch('https://api.getpronto.io/v1/upload/confirm',{method:'POST',headers:authHeaders,body:JSON.stringify({pendingUploadId:presignData.pendingUploadId})});
+  const confirmData=await confirmResponse.json().catch(()=>({})),uploaded=confirmData.file;
+  if(!confirmResponse.ok||!uploaded||!(uploaded.rawUrl||uploaded.secureUrl))throw new Error(confirmData.error||confirmData.message||'Get Pronto 未能確認圖片上傳。');
+  const imageUrl=uploaded.rawUrl||uploaded.secureUrl;return {url:imageUrl,previewUrl:getProntoGalleryPreviewUrl(imageUrl),fileId:uploaded.id||null};
+}
+
+
+function getProntoGalleryPreviewUrl(originalUrl) {
+  // Preview images should use the uploaded source file directly.
+  // Avoid width/quality transformations so the browser receives original pixels.
+  return originalUrl;
+}
+
+async function deleteGetProntoFile(fileId, env) {
+  if (!fileId) return;
+  const apiKey = String(env.GETPRONTO_API_KEY || '').trim();
+  if (!apiKey) throw new Error('Get Pronto API Key 未設定，無法安全刪除圖床圖片。');
+  const response = await fetch('https://api.getpronto.io/v1/files/' + encodeURIComponent(fileId), {
+    method: 'DELETE', headers: { authorization: 'ApiKey ' + apiKey }
+  });
+  if (!response.ok && response.status !== 404) throw new Error('Get Pronto 圖片刪除失敗，作品資料已保留，請稍後重試。');
+}
 
 export async function onRequest(context) {
   const { request, env } = context; const url = new URL(request.url); const path = url.pathname.replace(/^\/api\/?/, '');
@@ -267,26 +388,53 @@ export async function onRequest(context) {
       return json({ ok: true }, 200, { 'set-cookie': clearCookie });
     }
     if (path === 'state' && request.method === 'GET') {
-      const data = await settings(env);
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run();
-      const rows = await env.DB.prepare('SELECT w.id, w.title, w.category, w.ratio, w.image_key, COALESCE(l.likes, 0) AS likes FROM works w LEFT JOIN (SELECT work_id, COUNT(*) AS likes FROM work_likes GROUP BY work_id) l ON l.work_id = w.id ORDER BY w.created_at DESC').all();
+      const [, , , data] = await Promise.all([
+        env.DB.prepare('CREATE TABLE IF NOT EXISTS work_likes (work_id TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (work_id, voter_hash))').run(),
+        env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run(),
+        env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run(),
+        settings(env)
+      ]);
+      const [rows, likeTotal, admin] = await Promise.all([
+        env.DB.prepare('SELECT w.id, w.title, w.category, w.ratio, w.image_key, COALESCE(l.likes, 0) AS likes FROM works w LEFT JOIN (SELECT work_id, COUNT(*) AS likes FROM work_likes GROUP BY work_id) l ON l.work_id = w.id ORDER BY w.created_at DESC').all(),
+        env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) + (SELECT COUNT(*) FROM collage_slot_likes) AS total').first(),
+        isAdmin(request, env)
+      ]);
       const workRows = rows.results || []; const savedOrder = Array.isArray(data.workOrder) ? data.workOrder : []; const positions = new Map(savedOrder.map((id, index) => [id, index]));
       workRows.sort((a, b) => { const ai = positions.has(a.id) ? positions.get(a.id) : Number.MAX_SAFE_INTEGER; const bi = positions.has(b.id) ? positions.get(b.id) : Number.MAX_SAFE_INTEGER; return ai - bi; });
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run();
-      const likeTotal = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM work_likes) + (SELECT COUNT(*) FROM collage_likes) + (SELECT COUNT(*) FROM collage_slot_likes) AS total').first();
       const visuals = data.workVisuals && typeof data.workVisuals === 'object' ? data.workVisuals : {};
-      const admin = await isAdmin(request, env);
+      const imageAssets = data.workImageAssets && typeof data.workImageAssets === 'object' ? data.workImageAssets : {};
       const privateCategories = Array.isArray(data.privateCategories) ? data.privateCategories : [];
       const visibleWorkRows = admin ? workRows : workRows.filter(w => !privateCategories.includes(w.category));
       const visibleCollages = admin ? (data.collages || []) : (data.collages || []).filter(item => !privateCategories.includes(item.category));
       const visibleCategories = admin ? (data.categories || []) : (data.categories || []).filter(category => !privateCategories.includes(category));
       const visibleIds = new Set(visibleWorkRows.map(w => w.id));
       const visibleCollageIds = new Set(visibleCollages.map(item => item.id));
+      const visibleRegionImageIds = new Set(visibleCollages.flatMap(region => (Array.isArray(region.items) ? region.items : []).filter(entry => entry && typeof entry === 'object' && entry.type === 'regionImage' && typeof entry.imageId === 'string').map(entry => entry.imageId)));
+      const visibleRegionImages = (Array.isArray(data.regionImages) ? data.regionImages : []).filter(image => admin || visibleRegionImageIds.has(image.id));
       const visibleTheme = { ...(data.theme || {}), overrides: Object.fromEntries(Object.entries((data.theme || {}).overrides || {}).filter(([category]) => admin || !privateCategories.includes(category))) };
-      const response = { ...data, categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: visibleWorkRows.map(w => ({ ...w, ...(visuals[w.id] || {}), url: publicImageUrl(w.image_key) })) };
+      const response = { ...data, regionImages: visibleRegionImages.map(({ id, title, category, usage, url, previewUrl, createdAt }) => ({ id, title, category, usage: usage || 'region', url, previewUrl: getProntoGalleryPreviewUrl(url || previewUrl), createdAt })), categories: visibleCategories, theme: visibleTheme, collages: visibleCollages, allOrder: (data.allOrder || []).filter(id => visibleCollageIds.has(id)), categoryOrders: Object.fromEntries(Object.entries(data.categoryOrders || {}).filter(([category]) => admin || !privateCategories.includes(category))), workOrder: (data.workOrder || []).filter(id => visibleIds.has(id)), homeWorkOrder: (Array.isArray(data.homeWorkOrder) ? data.homeWorkOrder : []).filter(id => visibleIds.has(id)), workVisuals: Object.fromEntries(Object.entries(visuals).filter(([id]) => visibleIds.has(id))), totalLikes: Number(likeTotal?.total || 0), works: await Promise.all(visibleWorkRows.map(async w => { const originalUrl = publicImageUrl(w.image_key); const externalImage = /^https:\/\//i.test(String(w.image_key || '')); return { ...w, ...(visuals[w.id] || {}), url: originalUrl, previewUrl: imageAssets[w.id]?.fileId ? getProntoGalleryPreviewUrl(originalUrl) : (externalImage ? `/api/image-preview/${encodeURIComponent(w.id)}?v=${imageVersion(String(w.image_key))}` : originalUrl) }; })) };
       if (!admin) delete response.privateCategories;
       return json(response);
+    }
+    if (path.startsWith('image-preview/') && request.method === 'GET') {
+      const imageId = decodeURIComponent(path.slice('image-preview/'.length));
+      if (!imageId || imageId.length > 128) return new Response('Not found', { status: 404 });
+      const row = await env.DB.prepare('SELECT image_key FROM works WHERE id = ?').bind(imageId).first();
+      if (!row || typeof row.image_key !== 'string' || !/^https:\/\//i.test(row.image_key)) return new Response('Not found', { status: 404 });
+      if (url.searchParams.get('v') !== imageVersion(row.image_key)) return new Response('Not found', { status: 404 });
+      const source = imageUrl(row.image_key);
+      if (!source) return new Response('Not found', { status: 404 });
+      const sourceHost = new URL(source).hostname.toLowerCase();
+      if (sourceHost === url.hostname.toLowerCase() || sourceHost === 'localhost' || sourceHost.endsWith('.local') || sourceHost.endsWith('.pages.dev') || /^\d{1,3}(\.\d{1,3}){3}$/.test(sourceHost)) return new Response('Not found', { status: 404 });
+      try {
+        const cache = caches.default;
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        // Preserve the source image's native resolution and encoding.
+        return Response.redirect(source, 302);
+      } catch {
+        return Response.redirect(source, 302);
+      }
     }
     if (path === 'views' && request.method === 'POST') {
       if (!originAllowed(request)) return json({ error: '來源驗證失敗' }, 403);
@@ -364,7 +512,22 @@ export async function onRequest(context) {
         if(!regionId||!normalizedUrl||!Number.isInteger(slotIndex)||slotIndex<0||slotIndex>100||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(voterId))return json({error:'無效的拼貼愛心資料'},400);
         const config=await settings(env),regions=Array.isArray(config.collages)?config.collages:[];
         const region=regions.find(item=>item.id===regionId),entry=region&&Array.isArray(region.items)?region.items[slotIndex]:null;
-        if(!entry||typeof entry!=='object'||imageUrl(entry.url)!==normalizedUrl)return json({error:'找不到這個拼貼格子'},404);
+        let validImageEntry=false;
+        if(typeof entry==='string'){
+          const work=await env.DB.prepare('SELECT id FROM works WHERE id=?').bind(entry).first();
+          validImageEntry=!!work;
+        }else if(entry&&typeof entry==='object'){
+          if(entry.type==='regionImage'){
+            validImageEntry=(Array.isArray(config.regionImages)?config.regionImages:[]).some(image=>image.id===entry.imageId&&!!imageUrl(image.url));
+          }else if(entry.type==='work'){
+            const work=await env.DB.prepare('SELECT id FROM works WHERE id=?').bind(String(entry.workId||'')).first();
+            validImageEntry=!!work;
+          }else validImageEntry=!!imageUrl(entry.url);
+        }
+        // The browser may submit a lightweight preview URL while the saved slot
+        // stores only a reference ID (or the original URL). Validate the slot's
+        // saved reference, not equality with its display/preview URL.
+        if(!validImageEntry)return json({error:'找不到這個拼貼格子'},404);
         await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_likes (region_id TEXT NOT NULL, image_hash TEXT NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, image_hash, voter_hash))').run();
         await env.DB.prepare('CREATE TABLE IF NOT EXISTS collage_slot_likes (region_id TEXT NOT NULL, slot_index INTEGER NOT NULL, voter_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (region_id, slot_index, voter_hash))').run();
         const legacy=await env.DB.prepare('SELECT image_hash,voter_hash,created_at FROM collage_likes WHERE region_id=?').bind(regionId).all();
@@ -416,6 +579,36 @@ export async function onRequest(context) {
       return json({ total: Number(total?.total || 0), top: (top.results || []).map(row => ({ ...row, url: publicImageUrl(row.image_key) })), trend: trend.results || [], categories: config.categories || [], theme: config.theme || {} });
     }
 
+    if (path === 'region-images' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      const form = await request.formData(), file = form.get('imageFile'), category = String(form.get('category') || '').trim().slice(0, 60), usage = String(form.get('usage') || 'region').trim();
+      if (!['region', 'textCard'].includes(usage)) return json({ error: '圖片用途無效。' }, 400);
+      const cfg = await settings(env);
+      if (!category || !(cfg.categories || []).includes(category)) return json({ error: '請先選擇圖片標籤。' }, 400);
+      let uploaded;
+      try { uploaded = await uploadImageFileToGetPronto(file, env); }
+      catch (error) { return json({ error: error.message || '區域圖片上傳失敗。' }, 502); }
+      const item = { id: crypto.randomUUID(), title: String(file.name || '區域圖片').slice(0, 120), category, usage, url: uploaded.url, previewUrl: getProntoGalleryPreviewUrl(uploaded.url), fileId: uploaded.fileId || null, createdAt: Date.now() };
+      cfg.regionImages = Array.isArray(cfg.regionImages) ? cfg.regionImages : [];
+      cfg.regionImages.unshift(item);
+      await saveSettings(env, cfg);
+      return json({ ok: true, image: { id: item.id, title: item.title, category: item.category, usage: item.usage, url: item.url, previewUrl: item.previewUrl } });
+    }
+    if (path === 'region-images' && request.method === 'DELETE') {
+      const denied = await requireAdmin(request, env); if (denied) return denied;
+      const id = url.searchParams.get('id'); if (!id) return json({ error: '缺少區域圖片編號。' }, 400);
+      const cfg = await settings(env), images = Array.isArray(cfg.regionImages) ? cfg.regionImages : [], target = images.find(item => item.id === id);
+      if (!target) return json({ error: '找不到這張圖片。' }, 404);
+      const requestedUsage = String(url.searchParams.get('usage') || 'region');
+      if (requestedUsage !== (target.usage || 'region')) return json({ error: '圖片用途不符，已取消刪除以保護其他圖片。' }, 409);
+      if (target?.fileId) { try { await deleteGetProntoFile(target.fileId, env); } catch (error) { return json({ error: error.message || '圖片刪除失敗。' }, 502); } }
+      cfg.regionImages = images.filter(item => item.id !== id);
+      if ((target.usage || 'region') === 'region') {
+       cfg.collages = (Array.isArray(cfg.collages) ? cfg.collages : []).map(region => ({ ...region, items: (Array.isArray(region.items) ? region.items : []).map(entry => entry && typeof entry === 'object' && entry.type === 'regionImage' && entry.imageId === id ? null : entry) }));
+      }
+      await saveSettings(env, cfg);
+      return json({ ok: true });
+    }
     if (path === 'collages' && request.method === 'POST') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       let body; try { body = await request.json(); } catch { return json({ error: '拼貼資料格式錯誤' }, 400); }
@@ -425,6 +618,7 @@ export async function onRequest(context) {
       const validRatios = new Set(['4 / 5', '3 / 4', '2 / 3', '9 / 16', '16 / 9', '4 / 3', '3 / 2', '5 / 4', '1 / 1', '5 / 7', '7 / 5', '16 / 2']);
       const existingRows = await env.DB.prepare('SELECT id FROM works').all();
       const existingIds = new Set((existingRows.results || []).map(row => row.id));
+      const regionImageIds = new Set((Array.isArray(cfg.regionImages) ? cfg.regionImages : []).map(image => image.id));
       const cleaned = [];
       for (const item of body.collages) {
         if (!item || typeof item.id !== 'string' || !validCategories.has(item.category) || !validLayouts.has(item.layout) || !validRatios.has(item.ratio)) continue;
@@ -432,6 +626,10 @@ export async function onRequest(context) {
           if (typeof entry === 'string' && existingIds.has(entry)) return entry;
           if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
             if (entry.type === 'color' && /^#[0-9a-f]{6}$/i.test(String(entry.color || ''))) return { type: 'color', color: String(entry.color).toLowerCase() };
+            const refClamp = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
+            const refFilter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(entry.filter) ? entry.filter : 'original';
+            if (entry.type === 'work' && existingIds.has(String(entry.workId || ''))) return { type: 'work', workId: String(entry.workId), x: refClamp(entry.x,50,0,100), y: refClamp(entry.y,50,0,100), scale: refClamp(entry.scale,1,1,3), filter: refFilter, color: cleanImageColor(entry.color) };
+            if (entry.type === 'regionImage' && regionImageIds.has(String(entry.imageId || ''))) return { type: 'regionImage', imageId: String(entry.imageId), x: refClamp(entry.x,50,0,100), y: refClamp(entry.y,50,0,100), scale: refClamp(entry.scale,1,1,3), filter: refFilter, color: cleanImageColor(entry.color) };
             const url = imageUrl(entry.url);
             if (!url) return null;
             const clamp = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
@@ -474,7 +672,7 @@ export async function onRequest(context) {
         const order = Array.isArray(categoryOrders[category]) ? categoryOrders[category] : [];
         cfg.categoryOrders[category] = [...new Set(order.filter(id => typeof id === 'string' && validIds.has(id)))].slice(0, 120);
       }
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      await saveSettings(env, cfg);
       return json({ ok: true, count: cleaned.length });
     }
     if (path === 'state' && request.method === 'PUT') {
@@ -483,8 +681,8 @@ export async function onRequest(context) {
       const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
       profile.avatarColor = cleanImageColor(profile.avatarColor);
       if (profile.avatar && !imageUrl(profile.avatar) && !String(profile.avatar).startsWith('/api/image/')) return json({ error: '頭像必須使用有效的 HTTPS 圖片網址。' }, 400);
-      const previous = await settings(env); const nextCategories = Array.isArray(body.categories) ? body.categories.slice(0, 80) : []; const privateCategories = Array.isArray(body.privateCategories) ? [...new Set(body.privateCategories.filter(category => typeof category === 'string' && category !== 'All' && nextCategories.includes(category)))].slice(0, 80) : (Array.isArray(previous.privateCategories) ? previous.privateCategories : []); const value = { categories: nextCategories, privateCategories, profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], categoryOrders: previous.categoryOrders && typeof previous.categoryOrders === 'object' ? previous.categoryOrders : {}, workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {}, homeWorkOrder: Array.isArray(previous.homeWorkOrder) ? previous.homeWorkOrder : [] };
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(value)).run();
+      const previous = await settings(env); const nextCategories = Array.isArray(body.categories) ? body.categories.slice(0, 80) : []; const privateCategories = Array.isArray(body.privateCategories) ? [...new Set(body.privateCategories.filter(category => typeof category === 'string' && category !== 'All' && nextCategories.includes(category)))].slice(0, 80) : (Array.isArray(previous.privateCategories) ? previous.privateCategories : []); const value = { categories: nextCategories, privateCategories, profile, theme: body.theme || {}, workOrder: Array.isArray(previous.workOrder) ? previous.workOrder : [], collages: Array.isArray(previous.collages) ? previous.collages : [], allOrder: Array.isArray(previous.allOrder) ? previous.allOrder : [], categoryOrders: previous.categoryOrders && typeof previous.categoryOrders === 'object' ? previous.categoryOrders : {}, workVisuals: previous.workVisuals && typeof previous.workVisuals === 'object' ? previous.workVisuals : {}, homeWorkOrder: Array.isArray(previous.homeWorkOrder) ? previous.homeWorkOrder : [], regionImages: Array.isArray(previous.regionImages) ? previous.regionImages : [] };
+      await saveSettings(env, value, previous);
       if (Array.isArray(body.works)) { for (const w of body.works.slice(0, 500)) if (w && typeof w.id === 'string' && typeof w.category === 'string') await env.DB.prepare('UPDATE works SET category = ? WHERE id = ?').bind(w.category.slice(0, 60), w.id).run(); }
       return json({ ok: true });
     }
@@ -496,7 +694,7 @@ export async function onRequest(context) {
       const existing = new Set((rows.results || []).map(row => row.id));
       const cfg = await settings(env);
       cfg.homeWorkOrder = [...new Set(body.order.filter(id => existing.has(id)))];
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      await saveSettings(env, cfg);
       return json({ ok: true, count: cfg.homeWorkOrder.length });
     }
     if (path === 'works/reorder' && request.method === 'POST') {
@@ -507,22 +705,25 @@ export async function onRequest(context) {
       const existing = (rows.results || []).map(row => row.id); const valid = [...new Set(body.order.filter(id => existing.includes(id)))];
       for (const id of existing) if (!valid.includes(id)) valid.push(id);
       const cfg = await settings(env); cfg.workOrder = valid;
-      await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      await saveSettings(env, cfg);
       return json({ ok: true });
     }
     if (path === 'works' && request.method === 'POST') {
       const denied = await requireAdmin(request, env); if (denied) return denied;
       const form = await request.formData();
-      const img = imageUrl(form.get('imageUrl'));
-      
-      if (!img) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。圖片需先上傳到公開圖床。' }, 400);
+      const imageFile = form.get('imageFile'), sourceImageUrl = imageUrl(form.get('imageUrl'));
+      if (!(imageFile && typeof imageFile.arrayBuffer === 'function' && imageFile.size) && !sourceImageUrl) return json({ error: '請選擇要上傳的圖片。' }, 400);
+      let uploadedImage;
+      try { uploadedImage = imageFile && typeof imageFile.arrayBuffer === 'function' && imageFile.size ? await uploadImageFileToGetPronto(imageFile, env) : await uploadImageToGetPronto(sourceImageUrl, env); }
+      catch (error) { return json({ error: error.message || '圖片上傳到 Get Pronto 失敗。' }, 502); }
+      const img = uploadedImage.url;
       const id = crypto.randomUUID(); const category = String(form.get('category') || 'Unsorted').trim().slice(0, 60) || 'Unsorted';
       const clampVisual = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
       const cropFilter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
       const cropColor = cleanImageColor(form.get('cropColor'));
       const visual = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter, cropColor, description: String(form.get('description') || '').trim().slice(0,1500), credits: String(form.get('credits') || '').trim().slice(0,300) };
       await env.DB.prepare('INSERT INTO works (id, title, category, ratio, image_key, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, String(form.get('title') || '').slice(0, 120), category, ['1 / 1', '4 / 5', '5 / 4', '3 / 4', '4 / 3', '2 / 3', '3 / 2', '16 / 9', '9 / 16'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1', img, Date.now()).run();
-      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = visual; if (!cfg.categories.includes(category)) cfg.categories.push(category); const currentRows = await env.DB.prepare('SELECT id FROM works ORDER BY created_at DESC').all(); const currentIds = (currentRows.results || []).map(row => row.id); const previousOrder = Array.isArray(cfg.workOrder) ? cfg.workOrder : []; cfg.workOrder = [id, ...previousOrder.filter(workId => workId !== id && currentIds.includes(workId)), ...currentIds.filter(workId => workId !== id && !previousOrder.includes(workId))]; await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = visual; cfg.workImageAssets = cfg.workImageAssets && typeof cfg.workImageAssets === 'object' ? cfg.workImageAssets : {}; cfg.workImageAssets[id] = { fileId: uploadedImage.fileId, previewUrl: uploadedImage.previewUrl }; if (!cfg.categories.includes(category)) cfg.categories.push(category); const currentRows = await env.DB.prepare('SELECT id FROM works ORDER BY created_at DESC').all(); const currentIds = (currentRows.results || []).map(row => row.id); const previousOrder = Array.isArray(cfg.workOrder) ? cfg.workOrder : []; cfg.workOrder = [id, ...previousOrder.filter(workId => workId !== id && currentIds.includes(workId)), ...currentIds.filter(workId => workId !== id && !previousOrder.includes(workId))]; await saveSettings(env, cfg);
       return json({ ok: true, id });
     }
     if (path === 'works' && request.method === 'PUT') {
@@ -533,14 +734,23 @@ export async function onRequest(context) {
       const title = String(form.get('title') || '').slice(0, 120);
       const category = form.has('category') ? (String(form.get('category') || row.category || 'Unsorted').trim().slice(0, 60) || row.category || 'Unsorted') : row.category;
       const ratio = ['1 / 1', '4 / 5', '5 / 4', '3 / 4', '4 / 3', '2 / 3', '3 / 2', '16 / 9', '9 / 16'].includes(form.get('ratio')) ? form.get('ratio') : '1 / 1';
-      const newUrlRaw = String(form.get('imageUrl') || '').trim();
-      const imageKey = newUrlRaw ? imageUrl(newUrlRaw) : row.image_key;
-      if (newUrlRaw && !imageKey) return json({ error: '請貼上有效的 HTTPS 圖片直連網址。' }, 400);
+      const newUrlRaw = String(form.get('imageUrl') || '').trim(), imageFile = form.get('imageFile');
+      let uploadedImage = null;
+      if (imageFile && typeof imageFile.arrayBuffer === 'function' && imageFile.size) {
+        try { uploadedImage = await uploadImageFileToGetPronto(imageFile, env); }
+        catch (error) { return json({ error: error.message || '圖片上傳到 Get Pronto 失敗。' }, 502); }
+      } else if (newUrlRaw) {
+        const sourceImageUrl = imageUrl(newUrlRaw);
+        if (!sourceImageUrl) return json({ error: '圖片網址無效。' }, 400);
+        try { uploadedImage = await uploadImageToGetPronto(sourceImageUrl, env); }
+        catch (error) { return json({ error: error.message || '圖片上傳到 Get Pronto 失敗。' }, 502); }
+      }
+      const imageKey = uploadedImage ? uploadedImage.url : row.image_key;
       await env.DB.prepare('UPDATE works SET title = ?, category = ?, ratio = ?, image_key = ? WHERE id = ?').bind(title, category, ratio, imageKey, id).run();
       const clampVisual = (value, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
       const filter = ['original','cream','soft','pink','vintage','mono','honey','peach','lavender','mint','sky','rosewood','film','dream'].includes(form.get('cropFilter')) ? form.get('cropFilter') : 'original';
       const cropColor = cleanImageColor(form.get('cropColor'));
-      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter: filter, cropColor, description: String(form.get('description') || '').trim().slice(0,1500), credits: String(form.get('credits') || '').trim().slice(0,300) }; if (!cfg.categories.includes(category)) cfg.categories.push(category); await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)').bind(JSON.stringify(cfg)).run();
+      const cfg = await settings(env); cfg.workVisuals = cfg.workVisuals && typeof cfg.workVisuals === 'object' ? cfg.workVisuals : {}; cfg.workVisuals[id] = { cropX: clampVisual(form.get('cropX'),50,0,100), cropY: clampVisual(form.get('cropY'),50,0,100), cropScale: clampVisual(form.get('cropScale'),1,1,3), cropFilter: filter, cropColor, description: String(form.get('description') || '').trim().slice(0,1500), credits: String(form.get('credits') || '').trim().slice(0,300) }; if (uploadedImage) { cfg.workImageAssets = cfg.workImageAssets && typeof cfg.workImageAssets === 'object' ? cfg.workImageAssets : {}; const previousAsset = cfg.workImageAssets[id]; cfg.workImageAssets[id] = { fileId: uploadedImage.fileId, previewUrl: uploadedImage.previewUrl }; if (previousAsset?.fileId) await deleteGetProntoFile(previousAsset.fileId, env); } if (!cfg.categories.includes(category)) cfg.categories.push(category); await saveSettings(env, cfg);
       return json({ ok: true });
     }
     if (path === 'works' && request.method === 'DELETE') {
@@ -552,24 +762,25 @@ export async function onRequest(context) {
 
       const row = await env.DB.prepare('SELECT id FROM works WHERE id = ?').bind(id).first();
       if (row) {
+        const cfg = await settings(env);
+        const imageAsset = cfg.workImageAssets && cfg.workImageAssets[id];
+        if (imageAsset?.fileId) {
+          try { await deleteGetProntoFile(imageAsset.fileId, env); }
+          catch (error) { return json({ error: error.message || 'Get Pronto 圖片刪除失敗，作品尚未刪除。' }, 502); }
+        }
         await env.DB.prepare('DELETE FROM work_likes WHERE work_id = ?').bind(id).run();
         await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run();
 
-        const cfg = await settings(env);
         cfg.workOrder = (Array.isArray(cfg.workOrder) ? cfg.workOrder : [])
           .filter(workId => workId !== id);
         cfg.homeWorkOrder = (Array.isArray(cfg.homeWorkOrder) ? cfg.homeWorkOrder : []).filter(workId => workId !== id);
 
-        if (cfg.workVisuals && typeof cfg.workVisuals === 'object') {
-          delete cfg.workVisuals[id];
-        }
+        if (cfg.workVisuals && typeof cfg.workVisuals === 'object') delete cfg.workVisuals[id];
+        if (cfg.workImageAssets && typeof cfg.workImageAssets === 'object') delete cfg.workImageAssets[id];
 
-        await env.DB.prepare('INSERT OR REPLACE INTO settings (id, value) VALUES (1, ?)')
-          .bind(JSON.stringify(cfg))
-          .run();
+        await saveSettings(env, cfg);
       }
 
-      // External image hosting is intentionally left untouched.
       return json({ ok: true });
     }
     // Compatibility endpoint for old R2-based image records only. New images use direct HTTPS URLs.
