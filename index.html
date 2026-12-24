@@ -1382,6 +1382,20 @@ body.editing .tab.drag-over{outline:1px dashed rgba(255,255,255,.98);outline-off
 /* Raise only the two image-source buttons; keep the category selector in place. */
 .region-picker-source{transform:translateY(-15px)}
 </style>
+
+<style id="home-manage-dialog-taller-v1">
+/* Give the home-display manager more vertical room without changing its layout. */
+.home-manage-dialog{max-height:min(94vh,1000px)}
+.home-manage-grid,.home-import-grid{max-height:60vh}
+@media(max-width:760px){
+  .home-manage-grid{max-height:54vh}
+  .home-import-grid{max-height:46vh}
+}
+@media(max-width:620px){
+  .home-manage-grid{max-height:54vh}
+}
+</style>
+
 </head>
 <body><main class="page">
 <header class="top"><div class="brand brand-only-signature"><small class="brand-signature">love · hope · faith <em>✧</em></small></div><div class="top-actions"><div class="topnote">A LITTLE SPACE FOR MY ART ✿</div><div class="contact-menu-wrap"><button class="contact-link" id="contactBtn" type="button" aria-label="聯絡選單" title="聯絡選單" aria-expanded="false" aria-controls="contactDropdown"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 7 5.5L19 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="contact-dropdown" id="contactDropdown" hidden><button class="contact-menu-option" id="openWorkContact" type="button"><span class="contact-menu-option-icon">✉</span><span>工作聯絡</span><span class="contact-menu-arrow">›</span></button></div></div><details class="admin-tools" id="adminTools"><summary class="edit-mode">✿ 管理工具 <span aria-hidden="true">⌄</span></summary><div class="admin-tools-panel"><button class="edit editing-only" id="themeBtn" type="button">✿ 主頁配色</button><button class="edit-mode editing-only" id="securityBtn" type="button">✿ 安全設定</button><button class="edit-mode editing-only" id="statsDashboardBtn" type="button">✧ 後台數據瀏覽</button></div></details><button class="edit-mode preview-mode-btn" id="visitorPreviewBtn" type="button" aria-pressed="false">◉ 訪客預覽</button><button class="edit-mode" id="editModeBtn" type="button">✿ 管理員登入</button><button class="edit-mode editing-only" id="logoutBtn" type="button">登出</button></div></header>
