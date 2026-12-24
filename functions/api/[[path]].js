@@ -458,8 +458,17 @@ export async function onRequest(context) {
       const ua = String(request.headers.get('User-Agent') || '').slice(0, 500);
       const referrer = String(request.headers.get('Referer') || '').slice(0, 500);
       const country = String(request.cf?.country || '').slice(0, 8);
-      const bot = /(bot|crawler|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegrambot|headless|lighthouse|pagespeed)/i.test(ua);
-      const visitorType = bot ? '疑似自動化程式' : (ua ? '一般瀏覽器（未能確認真人）' : '無法判定');
+      const lowerUa = ua.toLowerCase();
+      // User-Agent classification is a hint only: it can be missing or spoofed.
+      const searchCrawler = /googlebot|google-inspectiontool|bingbot|duckduckbot|baiduspider|yandex(bot|images)|applebot|petalbot|qwantify|sogou/i.test(ua);
+      const socialPreview = /facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|whatsapp|pinterestbot|embedly|vkshare/i.test(ua);
+      const automationTool = /headlesschrome|phantomjs|selenium|webdriver|playwright|puppeteer|cypress|postmanruntime|scrapy|python-requests|python-urllib|aiohttp|httpx|curl\/|wget\/|go-http-client|okhttp|java\//i.test(ua);
+      const genericBot = /\b(bot|crawler|spider|slurp|lighthouse|pagespeed|monitoring|uptime|fetcher|preview)\b/i.test(ua);
+      const visitorType = !ua ? '無法判定'
+        : searchCrawler ? '已知搜尋引擎爬蟲'
+        : socialPreview ? '連結預覽／社群爬蟲'
+        : (automationTool || genericBot) ? '疑似自動化工具'
+        : '一般瀏覽器（真人未驗證）';
       const deviceType = /ipad|tablet/i.test(ua) ? '平板' : (/mobile|iphone|android/i.test(ua) ? '手機' : (ua ? '電腦' : '未知'));
       await env.DB.prepare('INSERT INTO view_events (work_id, viewed_at, visitor_hash, user_agent, referrer, country, visitor_type, device_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(workId, Date.now(), visitorHash, ua, referrer, country, visitorType, deviceType).run();
       return json({ ok: true }, 200, setVisitorCookie ? { 'set-cookie': 'site_visitor=' + visitorToken + '; Path=/; Max-Age=2592000; Secure; SameSite=Lax' } : {});
